@@ -933,3 +933,123 @@ idc_terms_served_value = {
 		add = var:idc_terms_served
 	}
 }
+
+# Interaction scopes: scope:actor intimidates scope:recipient.
+# Chance of success in percent (5-95), used by idc_intimidate_member_interaction.
+idc_intimidation_chance_value = {
+	value = 25
+	# Dread: up to +30
+	add = {
+		value = scope:actor.dread
+		divide = 2
+		max = 30
+	}
+	# Military strength
+	if = {
+		limit = {
+			scope:actor.max_military_strength >= {
+				value = scope:recipient.max_military_strength
+				multiply = 3
+			}
+		}
+		add = 25
+	}
+	else_if = {
+		limit = {
+			scope:actor.max_military_strength >= {
+				value = scope:recipient.max_military_strength
+				multiply = 1.5
+			}
+		}
+		add = 15
+	}
+	else_if = {
+		limit = { scope:actor.max_military_strength >= scope:recipient.max_military_strength }
+		add = 5
+	}
+	else = {
+		add = -20
+	}
+	# Personal prowess: up to +-15
+	add = {
+		value = scope:actor.prowess
+		subtract = scope:recipient.prowess
+		multiply = 1.5
+		min = -15
+		max = 15
+	}
+	# Momentum: up to +10
+	if = {
+		limit = { scope:actor = { exists = var:idc_domination } }
+		add = {
+			value = scope:actor.var:idc_domination
+			divide = 10
+			max = 10
+		}
+	}
+	# The intimidator
+	if = { limit = { scope:actor = { has_trait = sadistic } } add = 10 }
+	if = { limit = { scope:actor = { has_trait = wrathful } } add = 5 }
+	if = { limit = { scope:actor = { has_trait = callous } } add = 5 }
+	if = { limit = { scope:actor = { has_trait = arrogant } } add = 5 }
+	if = { limit = { scope:actor = { has_trait = giant } } add = 10 }
+	if = { limit = { scope:actor = { has_trait = strong } } add = 5 }
+	if = { limit = { scope:actor = { has_trait = craven } } add = -15 }
+	if = { limit = { scope:actor = { has_trait = shy } } add = -10 }
+	# The intimidated
+	if = { limit = { scope:recipient = { has_trait = craven } } add = 15 }
+	if = { limit = { scope:recipient = { has_trait = paranoid } } add = 10 }
+	if = { limit = { scope:recipient = { has_trait = shy } } add = 5 }
+	if = { limit = { scope:recipient = { has_trait = brave } } add = -15 }
+	if = { limit = { scope:recipient = { has_trait = stubborn } } add = -10 }
+	if = { limit = { scope:recipient = { has_trait = wrathful } } add = -5 }
+	if = { limit = { scope:recipient = { has_trait = arrogant } } add = -5 }
+	# Leading the confederation gives the recipient backing
+	if = {
+		limit = { scope:recipient = { idc_is_leader_trigger = yes } }
+		add = -10
+	}
+	min = 5
+	max = 95
+}
+
+# Failure chance for the same interaction
+idc_intimidation_failure_chance_value = {
+	value = 100
+	subtract = idc_intimidation_chance_value
+}
+
+##################################################
+# Phase pacing - tune here
+##################################################
+
+# Months a phase lasts at least before it can change, by catalysts or by the
+# monthly threshold check (idc_phase_check_effect)
+idc_min_phase_months_value = 36
+
+# Situation scope (future_phases takeover_points). Catalyst points needed for
+# a takeover; effectively blocked until the phase has lasted the minimum time.
+# Points gathered meanwhile still count once the minimum is over.
+idc_phase_takeover_points_value = {
+	value = 150
+	if = {
+		limit = {
+			exists = var:idc_confederation
+			var:idc_confederation = {
+				var:idc_phase_months < idc_min_phase_months_value
+			}
+		}
+		add = 10000
+	}
+}
+
+# Confederation scope: blocs holding at least 30% of the Standing each.
+# Two of them make the confederation polarised (Awakening -> Struggle).
+idc_polarised_bloc_count_value = {
+	value = 0
+	if = { limit = { idc_bloc_share_confederalist_value >= 30 } add = 1 }
+	if = { limit = { idc_bloc_share_centralist_value >= 30 } add = 1 }
+	if = { limit = { idc_bloc_share_particularist_value >= 30 } add = 1 }
+	if = { limit = { idc_bloc_share_authoritarian_value >= 30 } add = 1 }
+	if = { limit = { idc_bloc_share_separatist_value >= 30 } add = 1 }
+}

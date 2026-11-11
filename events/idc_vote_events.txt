@@ -240,6 +240,8 @@ idc_vote.0020 = {
 	}
 	option = {
 		name = idc_vote.0020.none
+		# Nothing was proposed, so the decision is free to take again
+		remove_decision_cooldown = idc_propose_reform_decision
 		ai_chance = { base = 5 }
 	}
 }

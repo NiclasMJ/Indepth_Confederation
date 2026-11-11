@@ -26,8 +26,11 @@ idc_leave_confederation_decision = {
 
 	is_valid_showing_failures_only = {
 		is_available_adult = yes
-		NOT = { idc_founding_open_trigger = yes }
-		NOT = { idc_ultimatum_open_trigger = yes }
+		custom_tooltip = {
+			text = idc_no_founding_or_ultimatum_tt
+			NOT = { idc_founding_open_trigger = yes }
+			NOT = { idc_ultimatum_open_trigger = yes }
+		}
 	}
 
 	cost = {
@@ -89,8 +92,11 @@ idc_demand_secession_decision = {
 
 	is_valid_showing_failures_only = {
 		is_available_adult = yes
-		NOT = { idc_founding_open_trigger = yes }
-		NOT = { idc_ultimatum_open_trigger = yes }
+		custom_tooltip = {
+			text = idc_no_founding_or_ultimatum_tt
+			NOT = { idc_founding_open_trigger = yes }
+			NOT = { idc_ultimatum_open_trigger = yes }
+		}
 	}
 
 	cost = {
@@ -865,7 +871,10 @@ idc_raise_separatist_banner_decision = {
 	}
 
 	is_valid = {
-		exists = confederation.var:idc_leader
+		custom_tooltip = {
+			text = idc_confederation_has_leader_tt
+			exists = confederation.var:idc_leader
+		}
 		custom_tooltip = {
 			text = idc_cohesion_below_15_tt
 			confederation = { cohesion < 15 }

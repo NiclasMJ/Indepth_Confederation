@@ -547,6 +547,19 @@ idc_resolve_ultimatum_effect = {
 				add_defender = scope:idc_resister
 			}
 		}
+		# Those who submitted (now the issuer's vassals) fight at the issuer's side,
+		# as vanilla does with obedient vassals in the MPO wars
+		every_in_list = {
+			list = idc_submitters
+			limit = {
+				this != scope:idc_issuer
+				is_alive = yes
+			}
+			save_temporary_scope_as = idc_submitter
+			scope:idc_supremacy_war ?= {
+				add_attacker = scope:idc_submitter
+			}
+		}
 	}
 }
 

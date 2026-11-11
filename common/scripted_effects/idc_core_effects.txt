@@ -707,6 +707,10 @@ idc_on_phase_start_effect = {
 		var:idc_confederation = {
 			set_variable = { name = idc_phase_index value = $INDEX$ }
 			set_variable = { name = idc_phase_months value = 0 }
+			# Events only push the phase they happened in (no ping-pong between phases)
+			remove_variable = idc_contested_recent
+			remove_variable = idc_constitution_proposed
+			remove_variable = idc_failed_proposal_recent
 			every_confederation_member = {
 				limit = { is_ai = no }
 				trigger_event = idc_core.0050
@@ -722,7 +726,7 @@ idc_phase_check_effect = {
 	if = {
 		limit = {
 			exists = var:idc_situation
-			var:idc_phase_months >= 6
+			var:idc_phase_months >= idc_min_phase_months_value
 			# Never switch phase while the founding assembly or an ultimatum runs
 			var:idc_founding_open = 0
 			var:idc_ultimatum_open = 0
@@ -735,8 +739,8 @@ idc_phase_check_effect = {
 			if = {
 				limit = {
 					OR = {
-						var:idc_centralization > 35
-						var:idc_tension > 30
+						var:idc_centralization > 45
+						var:idc_tension > 40
 					}
 				}
 				scope:idc_subregion = { change_phase = { phase = idc_phase_awakening } }
@@ -746,7 +750,10 @@ idc_phase_check_effect = {
 		else_if = {
 			limit = { var:idc_phase_index = 2 }
 			if = {
-				limit = { idc_significant_bloc_count_value >= 2 }
+				limit = {
+					idc_polarised_bloc_count_value >= 2
+					var:idc_tension >= 35
+				}
 				scope:idc_subregion = { change_phase = { phase = idc_phase_struggle } }
 			}
 			else_if = {
@@ -764,9 +771,14 @@ idc_phase_check_effect = {
 			if = {
 				limit = {
 					OR = {
-						has_variable = idc_contested_recent
-						has_variable = idc_constitution_proposed
-						idc_member_war_count_value > 0
+						AND = {
+							var:idc_tension >= 50
+							OR = {
+								has_variable = idc_contested_recent
+								has_variable = idc_constitution_proposed
+								idc_member_war_count_value > 0
+							}
+						}
 						var:idc_tension >= 70
 					}
 				}
@@ -787,11 +799,12 @@ idc_phase_check_effect = {
 			if = {
 				limit = {
 					OR = {
+						# A proposal or Founding Assembly failed during the crisis
 						has_variable = idc_failed_proposal_recent
-						AND = {
-							var:idc_tension < 15
-							cohesion > 70
-						}
+						# The crisis cools off (entering it needs Tension 50)
+						var:idc_tension < 40
+						# Nobody resolved it in 10 years: it burns out
+						var:idc_phase_months >= 120
 					}
 				}
 				scope:idc_subregion = { change_phase = { phase = idc_phase_struggle } }

@@ -35,14 +35,21 @@ idc_is_leader_trigger = {
 	confederation.var:idc_leader = this
 }
 
+# Phase checks carry their own requirement text (idc_phase_*_<PHASE>_tt)
 idc_phase_at_least_trigger = {
-	idc_is_political_member_trigger = yes
-	confederation.var:idc_phase_index >= $PHASE$
+	custom_tooltip = {
+		text = idc_phase_at_least_$PHASE$_tt
+		idc_is_political_member_trigger = yes
+		confederation.var:idc_phase_index >= $PHASE$
+	}
 }
 
 idc_phase_is_trigger = {
-	idc_is_political_member_trigger = yes
-	confederation.var:idc_phase_index = $PHASE$
+	custom_tooltip = {
+		text = idc_phase_is_$PHASE$_tt
+		idc_is_political_member_trigger = yes
+		confederation.var:idc_phase_index = $PHASE$
+	}
 }
 
 idc_has_institution_trigger = {

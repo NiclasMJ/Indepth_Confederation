@@ -750,6 +750,26 @@ idc_change_treasury_effect = {
 idc_on_war_started_effect = {
 	scope:attacker = { save_scope_as = idc_att }
 	scope:defender = { save_scope_as = idc_def }
+	# A feud between two members: nobody else takes part (confederates would
+	# otherwise be pulled in as defenders by the engine)
+	if = {
+		limit = { scope:war = { using_cb = idc_member_feud_cb } }
+		scope:war = {
+			every_war_attacker = {
+				limit = { this != scope:idc_att }
+				add_to_temporary_list = idc_feud_extras
+			}
+			every_war_defender = {
+				limit = { this != scope:idc_def }
+				add_to_temporary_list = idc_feud_extras
+			}
+		}
+		every_in_list = {
+			list = idc_feud_extras
+			save_temporary_scope_as = idc_feud_extra
+			scope:war = { remove_participant = scope:idc_feud_extra }
+		}
+	}
 	# Member against member
 	if = {
 		limit = {

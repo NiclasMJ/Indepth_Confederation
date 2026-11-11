@@ -282,8 +282,14 @@ idc_back_candidate_interaction = {
 
 	is_valid_showing_failures_only = {
 		scope:actor = {
-			NOT = { var:idc_backs ?= scope:recipient }
-			NOT = { has_variable = idc_backs_forced }
+			custom_tooltip = {
+				text = idc_not_backing_them_yet_tt
+				NOT = { var:idc_backs ?= scope:recipient }
+			}
+			custom_tooltip = {
+				text = idc_vote_not_pressured_tt
+				NOT = { has_variable = idc_backs_forced }
+			}
 		}
 	}
 
@@ -327,7 +333,10 @@ idc_pressure_vote_interaction = {
 			has_usable_hook = scope:recipient
 		}
 		scope:recipient = {
-			NOT = { var:idc_backs ?= scope:actor }
+			custom_tooltip = {
+				text = idc_recipient_not_backing_you_tt
+				NOT = { var:idc_backs ?= scope:actor }
+			}
 		}
 	}
 
@@ -380,7 +389,10 @@ idc_offer_concession_interaction = {
 
 	is_valid_showing_failures_only = {
 		scope:recipient = {
-			NOT = { var:idc_promised_by ?= scope:actor }
+			custom_tooltip = {
+				text = idc_not_promised_yet_tt
+				NOT = { var:idc_promised_by ?= scope:actor }
+			}
 		}
 	}
 
@@ -690,4 +702,229 @@ idc_seek_protection_interaction = {
 	}
 
 	ai_will_do = { base = 0 }
+}
+
+##################################################
+# Coercion between members: private wars and intimidation
+##################################################
+
+# Declares idc_member_feud_cb on a fellow member. Members cannot declare war
+# on each other through the normal war screen (engine rule), so this is the
+# only way in. Lawful while the Right of War is protected, a violation after.
+idc_settle_by_arms_interaction = {
+	category = interaction_category_hostile
+	icon = declare_war_interaction
+	desc = idc_settle_by_arms_interaction_desc
+	auto_accept = yes
+
+	is_shown = {
+		scope:actor = {
+			idc_same_confederation_trigger = { TARGET = scope:recipient }
+			is_independent_ruler = yes
+		}
+		scope:recipient != scope:actor
+		scope:recipient = { is_independent_ruler = yes }
+	}
+
+	is_valid_showing_failures_only = {
+		scope:actor = {
+			is_available_adult = yes
+			NOT = { is_at_war_with = scope:recipient }
+			NOT = { has_truce = scope:recipient }
+		}
+		scope:recipient = { is_landed = yes }
+	}
+
+	on_accept = {
+		scope:actor = {
+			if = {
+				limit = { confederation.var:idc_right_war = 0 }
+				custom_tooltip = idc_settle_by_arms_violation_tt
+			}
+			else = {
+				custom_tooltip = idc_settle_by_arms_lawful_tt
+			}
+			custom_tooltip = idc_settle_by_arms_alone_tt
+			start_war = {
+				cb = idc_member_feud_cb
+				target = scope:recipient
+			}
+		}
+	}
+
+	ai_targets = {
+		ai_recipients = neighboring_rulers
+	}
+	ai_frequency = 60
+
+	ai_potential = {
+		idc_is_political_member_trigger = yes
+		is_at_war = no
+		OR = {
+			var:idc_ambition ?= flag:supremacy
+			var:idc_stance ?= flag:authoritarian
+			has_trait = wrathful
+			has_trait = ambitious
+		}
+	}
+
+	ai_will_do = {
+		base = 0
+		modifier = {
+			add = 20
+			scope:actor = { var:idc_ambition ?= flag:supremacy }
+		}
+		modifier = {
+			add = 15
+			scope:actor = {
+				OR = {
+					has_relation_rival = scope:recipient
+					has_relation_nemesis = scope:recipient
+				}
+			}
+		}
+		modifier = {
+			add = 15
+			scope:actor.max_military_strength >= {
+				value = scope:recipient.max_military_strength
+				multiply = 2
+			}
+		}
+		# Only pick fights it can win
+		modifier = {
+			factor = 0
+			scope:actor.max_military_strength < {
+				value = scope:recipient.max_military_strength
+				multiply = 1.2
+			}
+		}
+		# Breaking the Right of War is a big step
+		modifier = {
+			factor = 0.25
+			scope:actor.confederation.var:idc_right_war = 0
+		}
+	}
+}
+
+# Cow a fellow member with threats. Success raises Domination.
+idc_intimidate_member_interaction = {
+	category = interaction_category_hostile
+	icon = icon_hostile
+	desc = idc_intimidate_member_interaction_desc
+	auto_accept = yes
+	cooldown = { years = 3 }
+
+	is_shown = {
+		scope:actor = {
+			idc_same_confederation_trigger = { TARGET = scope:recipient }
+		}
+		scope:recipient != scope:actor
+	}
+
+	is_valid_showing_failures_only = {
+		scope:actor = {
+			is_available_adult = yes
+			is_imprisoned = no
+		}
+		scope:recipient = { is_imprisoned = no }
+	}
+
+	on_accept = {
+		scope:actor = {
+			random_list = {
+				0 = {
+					modifier = { add = idc_intimidation_chance_value }
+					desc = idc_intimidate_success_tt
+					send_interface_toast = {
+						type = event_toast_effect_good
+						title = idc_intimidate_success_tt
+						left_icon = scope:actor
+						right_icon = scope:recipient
+						custom_tooltip = idc_intimidate_success_domination_tt
+						hidden_effect = { idc_change_domination_effect = { VALUE = 10 } }
+						add_prestige = minor_prestige_value
+						scope:recipient = {
+							add_opinion = {
+								target = scope:actor
+								modifier = idc_intimidated_opinion
+							}
+						}
+					}
+					scope:recipient = {
+						hidden_effect = { idc_change_grievance_effect = { VALUE = 5 } }
+						if = {
+							limit = { is_ai = no }
+							send_interface_message = {
+								type = event_toast_effect_bad
+								title = idc_intimidated_message_t
+								desc = idc_intimidated_message_desc
+								left_icon = scope:actor
+							}
+						}
+					}
+				}
+				0 = {
+					modifier = { add = idc_intimidation_failure_chance_value }
+					desc = idc_intimidate_failure_tt
+					send_interface_toast = {
+						type = event_toast_effect_bad
+						title = idc_intimidate_failure_tt
+						left_icon = scope:actor
+						right_icon = scope:recipient
+						custom_tooltip = idc_intimidate_failure_domination_tt
+						hidden_effect = { idc_change_domination_effect = { VALUE = -5 } }
+						add_prestige = {
+							value = minor_prestige_value
+							multiply = -1
+						}
+						scope:recipient = {
+							add_opinion = {
+								target = scope:actor
+								modifier = idc_failed_intimidation_opinion
+							}
+						}
+						custom_tooltip = idc_intimidate_failure_tension_tt
+						hidden_effect = {
+							confederation = { idc_change_tension_effect = { VALUE = 3 } }
+						}
+					}
+					scope:recipient = {
+						if = {
+							limit = { is_ai = no }
+							send_interface_message = {
+								type = event_toast_effect_good
+								title = idc_intimidation_failed_message_t
+								desc = idc_intimidation_failed_message_desc
+								left_icon = scope:actor
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+
+	ai_targets = {
+		ai_recipients = neighboring_rulers
+	}
+	ai_frequency = 36
+
+	ai_potential = {
+		idc_is_political_member_trigger = yes
+		OR = {
+			var:idc_ambition ?= flag:supremacy
+			var:idc_stance ?= flag:authoritarian
+		}
+	}
+
+	ai_will_do = {
+		base = 0
+		# Worth it once the odds are better than even
+		modifier = {
+			add = {
+				value = idc_intimidation_chance_value
+				subtract = 50
+			}
+		}
+	}
 }
