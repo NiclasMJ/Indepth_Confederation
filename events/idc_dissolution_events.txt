@@ -1,0 +1,157 @@
+##################################################
+# Indepth Confederation - dissolution (plan 4.11)
+# 0001 The First Secession, 0002 The Collapse of Trust (pulse)
+# 0100 peaceful dissolution
+# 0110 the separatists won, 0111 the loyalists won
+##################################################
+
+namespace = idc_dissolution
+
+# The First Secession. root = separatist
+idc_dissolution.0001 = {
+	type = character_event
+	title = idc_dissolution.0001.t
+	desc = idc_dissolution.0001.desc
+	theme = realm
+	left_portrait = {
+		character = root
+		animation = personality_bold
+	}
+
+	trigger = {
+		idc_is_political_member_trigger = yes
+		var:idc_stance ?= flag:separatist
+	}
+
+	# Speak openly for independence
+	option = {
+		name = idc_dissolution.0001.a
+		if = {
+			limit = { NOT = { exists = var:idc_ambition } }
+			set_variable = { name = idc_ambition value = flag:independence }
+			set_variable = { name = idc_ambition_public value = yes }
+		}
+		confederation = {
+			idc_change_tension_effect = { VALUE = 8 }
+			change_cohesion = -5
+		}
+		add_prestige = minor_prestige_value
+		ai_chance = {
+			base = 50
+			modifier = { add = 20 has_trait = brave }
+		}
+	}
+	# Bide your time
+	option = {
+		name = idc_dissolution.0001.b
+		idc_change_grievance_effect = { VALUE = 5 }
+		ai_chance = {
+			base = 50
+			modifier = { add = 20 has_trait = patient }
+		}
+	}
+}
+
+# The Collapse of Trust
+idc_dissolution.0002 = {
+	type = character_event
+	title = idc_dissolution.0002.t
+	desc = idc_dissolution.0002.desc
+	theme = realm
+	left_portrait = {
+		character = root
+		animation = worry
+	}
+
+	trigger = {
+		idc_is_political_member_trigger = yes
+		confederation = { cohesion < 30 }
+	}
+
+	# Withdraw from common affairs
+	option = {
+		name = idc_dissolution.0002.a
+		confederation = {
+			idc_change_tension_effect = { VALUE = 5 }
+			change_cohesion = -5
+		}
+		idc_change_grievance_effect = { VALUE = -5 }
+		ai_chance = {
+			base = 40
+			modifier = {
+				add = 30
+				OR = {
+					var:idc_stance ?= flag:separatist
+					var:idc_stance ?= flag:particularist
+				}
+			}
+		}
+	}
+	# Call for unity
+	option = {
+		name = idc_dissolution.0002.b
+		add_prestige = {
+			value = minor_prestige_value
+			multiply = -1
+		}
+		confederation = { change_cohesion = 4 }
+		ai_chance = {
+			base = 40
+			modifier = {
+				add = 30
+				OR = {
+					var:idc_stance ?= flag:confederalist
+					var:idc_stance ?= flag:centralist
+				}
+			}
+		}
+	}
+}
+
+# Peaceful dissolution
+idc_dissolution.0100 = {
+	type = character_event
+	title = idc_dissolution.0100.t
+	desc = idc_dissolution.0100.desc
+	theme = realm
+	left_portrait = {
+		character = root
+		animation = sadness
+	}
+
+	option = {
+		name = idc_dissolution.0100.a
+	}
+}
+
+# The separatists won
+idc_dissolution.0110 = {
+	type = character_event
+	title = idc_dissolution.0110.t
+	desc = idc_dissolution.0110.desc
+	theme = war
+	left_portrait = {
+		character = root
+		animation = shock
+	}
+
+	option = {
+		name = idc_dissolution.0110.a
+	}
+}
+
+# The loyalists won
+idc_dissolution.0111 = {
+	type = character_event
+	title = idc_dissolution.0111.t
+	desc = idc_dissolution.0111.desc
+	theme = war
+	left_portrait = {
+		character = root
+		animation = happiness
+	}
+
+	option = {
+		name = idc_dissolution.0111.a
+	}
+}

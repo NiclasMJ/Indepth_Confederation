@@ -1,0 +1,220 @@
+##################################################
+# Indepth Confederation - core events
+# 0001 founder picks the starting constitution (plan section 19)
+# 0002 member joined, 0003 member left
+# 0010 choose political stance
+# 0050 phase changed
+# 0060 confederation dissolved
+##################################################
+
+namespace = idc_core
+
+idc_core.0001 = {
+	type = character_event
+	title = idc_core.0001.t
+	desc = idc_core.0001.desc
+	theme = diplomacy
+	left_portrait = {
+		character = root
+		animation = personality_rational
+	}
+
+	trigger = {
+		idc_is_political_member_trigger = yes
+	}
+
+	# Loose Confederation
+	option = {
+		name = idc_core.0001.a
+		custom_tooltip = idc_start_type_loose_tt
+		confederation = {
+			set_variable = { name = idc_start_type value = flag:loose }
+			set_variable = { name = idc_centralization value = 15 }
+			set_variable = { name = idc_tension value = 10 }
+			change_cohesion = 10
+		}
+		ai_chance = {
+			base = 50
+			modifier = {
+				add = 30
+				has_trait = content
+			}
+		}
+	}
+
+	# Organized Confederation
+	option = {
+		name = idc_core.0001.b
+		custom_tooltip = idc_start_type_organized_tt
+		confederation = {
+			set_variable = { name = idc_start_type value = flag:organized }
+			set_variable = { name = idc_centralization value = 40 }
+			set_variable = { name = idc_tension value = 15 }
+			set_variable = { name = idc_inst_council value = 1 }
+		}
+		ai_chance = {
+			base = 30
+			modifier = {
+				add = 30
+				has_trait = diligent
+			}
+		}
+	}
+
+	# Military Confederation
+	option = {
+		name = idc_core.0001.c
+		custom_tooltip = idc_start_type_military_tt
+		confederation = {
+			set_variable = { name = idc_start_type value = flag:military }
+			set_variable = { name = idc_centralization value = 30 }
+			set_variable = { name = idc_tension value = 20 }
+			set_variable = { name = idc_inst_army value = 1 }
+			set_variable = { name = idc_right_military value = 0 }
+		}
+		ai_chance = {
+			base = 20
+			modifier = {
+				add = 30
+				OR = {
+					has_trait = wrathful
+					martial >= 12
+				}
+			}
+		}
+	}
+}
+
+# A ruler joined your confederation. scope:idc_member
+idc_core.0002 = {
+	type = character_event
+	title = idc_core.0002.t
+	desc = idc_core.0002.desc
+	theme = diplomacy
+	left_portrait = {
+		character = scope:idc_member
+		animation = happiness
+	}
+
+	trigger = {
+		exists = scope:idc_member
+	}
+
+	option = {
+		name = idc_core.0002.a
+	}
+}
+
+# A ruler left your confederation. scope:idc_leaver
+idc_core.0003 = {
+	type = character_event
+	title = idc_core.0003.t
+	desc = idc_core.0003.desc
+	theme = diplomacy
+	left_portrait = {
+		character = scope:idc_leaver
+		animation = dismissal
+	}
+
+	trigger = {
+		exists = scope:idc_leaver
+	}
+
+	option = {
+		name = idc_core.0003.a
+	}
+}
+
+# Choose your political stance (plan 4.6)
+idc_core.0010 = {
+	type = character_event
+	title = idc_core.0010.t
+	desc = idc_core.0010.desc
+	theme = realm
+	left_portrait = {
+		character = root
+		animation = thinking
+	}
+
+	trigger = {
+		idc_is_political_member_trigger = yes
+	}
+
+	option = {
+		name = idc_core.0010.confederalist
+		custom_tooltip = idc_stance_confederalist_tt
+		idc_set_stance_effect = { STANCE = flag:confederalist }
+	}
+	option = {
+		name = idc_core.0010.centralist
+		custom_tooltip = idc_stance_centralist_tt
+		idc_set_stance_effect = { STANCE = flag:centralist }
+	}
+	option = {
+		name = idc_core.0010.particularist
+		custom_tooltip = idc_stance_particularist_tt
+		idc_set_stance_effect = { STANCE = flag:particularist }
+	}
+	option = {
+		name = idc_core.0010.authoritarian
+		custom_tooltip = idc_stance_authoritarian_tt
+		idc_set_stance_effect = { STANCE = flag:authoritarian }
+	}
+	option = {
+		name = idc_core.0010.separatist
+		custom_tooltip = idc_stance_separatist_tt
+		idc_set_stance_effect = { STANCE = flag:separatist }
+	}
+}
+
+# The confederation entered a new phase
+idc_core.0050 = {
+	type = character_event
+	title = idc_core.0050.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { confederation.var:idc_phase_index = 1 }
+				desc = idc_core.0050.desc.established
+			}
+			triggered_desc = {
+				trigger = { confederation.var:idc_phase_index = 2 }
+				desc = idc_core.0050.desc.awakening
+			}
+			triggered_desc = {
+				trigger = { confederation.var:idc_phase_index = 3 }
+				desc = idc_core.0050.desc.struggle
+			}
+			desc = idc_core.0050.desc.crisis
+		}
+	}
+	theme = realm
+	left_portrait = {
+		character = root
+		animation = thinking
+	}
+
+	trigger = {
+		idc_is_political_member_trigger = yes
+	}
+
+	option = {
+		name = idc_core.0050.a
+	}
+}
+
+# The confederation is no more
+idc_core.0060 = {
+	type = character_event
+	title = idc_core.0060.t
+	desc = idc_core.0060.desc
+	theme = realm
+	left_portrait = {
+		character = root
+		animation = sadness
+	}
+
+	option = {
+		name = idc_core.0060.a
+	}
+}

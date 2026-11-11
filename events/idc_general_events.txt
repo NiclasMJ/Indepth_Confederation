@@ -1,0 +1,489 @@
+##################################################
+# Indepth Confederation - general and centralization events (pulse)
+# 0001 A Question of Unity
+# 0002 A Dispute Between Members
+# 0003 The Cost of Cooperation
+# 0004 The Question of Leadership
+# 0005 The Rights of the Members
+# 0006 The Burden of Taxation
+# 0007 A Common Foreign Policy
+##################################################
+
+namespace = idc_general
+
+# A Question of Unity
+idc_general.0001 = {
+	type = character_event
+	title = idc_general.0001.t
+	desc = idc_general.0001.desc
+	theme = diplomacy
+	left_portrait = {
+		character = root
+		animation = thinking
+	}
+
+	trigger = {
+		idc_is_political_member_trigger = yes
+	}
+
+	# "We must stand together."
+	option = {
+		name = idc_general.0001.a
+		confederation = {
+			change_cohesion = 3
+			idc_change_centralization_effect = { VALUE = 3 }
+		}
+		ai_chance = {
+			base = 20
+			modifier = { add = 40 var:idc_stance ?= flag:centralist }
+		}
+	}
+	# "Every member must remain master of his own lands."
+	option = {
+		name = idc_general.0001.b
+		confederation = {
+			change_cohesion = 2
+			idc_change_centralization_effect = { VALUE = -3 }
+		}
+		ai_chance = {
+			base = 20
+			modifier = {
+				add = 40
+				OR = {
+					var:idc_stance ?= flag:confederalist
+					var:idc_stance ?= flag:particularist
+				}
+			}
+		}
+	}
+	# "The Confederation is becoming a burden."
+	option = {
+		name = idc_general.0001.c
+		confederation = { idc_change_tension_effect = { VALUE = 5 } }
+		idc_change_grievance_effect = { VALUE = 10 }
+		ai_chance = {
+			base = 5
+			modifier = { add = 50 var:idc_stance ?= flag:separatist }
+		}
+	}
+	# "Our strength demands a stronger hand."
+	option = {
+		name = idc_general.0001.d
+		confederation = { idc_change_centralization_effect = { VALUE = 2 } }
+		idc_change_domination_effect = { VALUE = 5 }
+		ai_chance = {
+			base = 5
+			modifier = { add = 50 var:idc_stance ?= flag:authoritarian }
+		}
+	}
+	after = {
+		idc_recalc_stance_effect = { FRESH = no }
+	}
+}
+
+# A Dispute Between Members. scope:idc_disputant
+idc_general.0002 = {
+	type = character_event
+	title = idc_general.0002.t
+	desc = idc_general.0002.desc
+	theme = diplomacy
+	left_portrait = {
+		character = root
+		animation = anger
+	}
+	right_portrait = {
+		character = scope:idc_disputant
+		animation = dismissal
+	}
+
+	trigger = {
+		idc_is_political_member_trigger = yes
+		any_neighboring_top_liege_realm_owner = {
+			idc_same_confederation_trigger = { TARGET = root }
+		}
+	}
+
+	immediate = {
+		random_neighboring_top_liege_realm_owner = {
+			limit = { idc_same_confederation_trigger = { TARGET = root } }
+			save_scope_as = idc_disputant
+		}
+		confederation = { save_scope_as = idc_conf }
+	}
+
+	# Press your claim
+	option = {
+		name = idc_general.0002.a
+		add_prestige = minor_prestige_value
+		scope:idc_disputant = {
+			add_opinion = {
+				target = root
+				modifier = idc_dispute_sided_against_opinion
+			}
+			idc_change_grievance_effect = { VALUE = 5 }
+		}
+		scope:idc_conf = { idc_change_tension_effect = { VALUE = 5 } }
+		ai_chance = {
+			base = 30
+			modifier = { add = 30 has_trait = arrogant }
+		}
+	}
+	# Ask the confederation to arbitrate
+	option = {
+		name = idc_general.0002.b
+		trigger = {
+			OR = {
+				scope:idc_conf.var:idc_inst_court >= 1
+				exists = scope:idc_conf.var:idc_leader
+			}
+		}
+		scope:idc_conf = {
+			idc_change_tension_effect = { VALUE = -3 }
+			change_cohesion = 2
+		}
+		if = {
+			limit = { scope:idc_conf.var:idc_inst_court >= 1 }
+			scope:idc_conf = { idc_mediation_success_effect = yes }
+		}
+		ai_chance = {
+			base = 40
+			modifier = { add = 30 var:idc_stance ?= flag:confederalist }
+		}
+	}
+	# Let it go
+	option = {
+		name = idc_general.0002.c
+		add_prestige = {
+			value = minor_prestige_value
+			multiply = -1
+		}
+		scope:idc_disputant = {
+			add_opinion = {
+				target = root
+				modifier = idc_dispute_sided_with_opinion
+			}
+		}
+		scope:idc_conf = { change_cohesion = 1 }
+		ai_chance = {
+			base = 20
+			modifier = { add = 30 has_trait = content }
+		}
+	}
+}
+
+# The Cost of Cooperation. root = leader
+idc_general.0003 = {
+	type = character_event
+	title = idc_general.0003.t
+	desc = idc_general.0003.desc
+	theme = stewardship
+	left_portrait = {
+		character = root
+		animation = thinking
+	}
+
+	trigger = {
+		idc_is_leader_trigger = yes
+		NOT = { idc_vote_open_trigger = yes }
+	}
+
+	immediate = {
+		save_scope_as = idc_proposer
+		confederation = { save_scope_as = idc_conf }
+	}
+
+	# Introduce a common contribution
+	option = {
+		name = idc_general.0003.a
+		if = {
+			limit = { scope:idc_conf.var:idc_inst_treasury >= 1 }
+			scope:idc_conf = {
+				set_variable = { name = idc_contribution_rate value = 0.08 }
+				idc_change_tension_effect = { VALUE = 3 }
+			}
+		}
+		else = {
+			scope:idc_conf = {
+				idc_start_vote_effect = { TOPIC = flag:reform_treasury PROPOSER = scope:idc_proposer }
+			}
+		}
+		ai_chance = {
+			base = 30
+			modifier = { add = 30 var:idc_stance ?= flag:centralist }
+		}
+	}
+	# Demand more from the wealthiest
+	option = {
+		name = idc_general.0003.b
+		trigger = { scope:idc_conf.var:idc_inst_treasury >= 1 }
+		scope:idc_conf = {
+			ordered_confederation_member = {
+				limit = { gold >= 100 }
+				order_by = gold
+				save_scope_as = idc_wealthy
+				remove_short_term_gold = 50
+				add_opinion = {
+					target = root
+					modifier = idc_refused_contribution_opinion
+				}
+			}
+			idc_change_treasury_effect = { VALUE = 50 }
+		}
+		ai_chance = { base = 20 }
+	}
+	# Let each member give what they will
+	option = {
+		name = idc_general.0003.c
+		scope:idc_conf = {
+			change_cohesion = 2
+			if = {
+				limit = { var:idc_inst_treasury >= 1 }
+				set_variable = { name = idc_contribution_rate value = 0.03 }
+			}
+		}
+		ai_chance = {
+			base = 30
+			modifier = { add = 30 var:idc_stance ?= flag:confederalist }
+		}
+	}
+	# Refuse further common expenditure
+	option = {
+		name = idc_general.0003.d
+		scope:idc_conf = {
+			idc_change_centralization_effect = { VALUE = -3 }
+		}
+		ai_chance = {
+			base = 10
+			modifier = { add = 40 var:idc_stance ?= flag:particularist }
+		}
+	}
+}
+
+# The Question of Leadership. root = member who is not the leader
+idc_general.0004 = {
+	type = character_event
+	title = idc_general.0004.t
+	desc = idc_general.0004.desc
+	theme = diplomacy
+	left_portrait = {
+		character = root
+		animation = thinking
+	}
+	right_portrait = {
+		character = scope:idc_leader
+		animation = personality_rational
+	}
+
+	trigger = {
+		idc_phase_at_least_trigger = { PHASE = 2 }
+		NOT = { idc_is_leader_trigger = yes }
+		exists = confederation.var:idc_leader
+		NOT = { idc_procedure_running_trigger = yes }
+	}
+
+	immediate = {
+		save_scope_as = idc_proposer
+		confederation = {
+			save_scope_as = idc_conf
+			var:idc_leader = { save_scope_as = idc_leader }
+		}
+	}
+
+	# Defend the leader
+	option = {
+		name = idc_general.0004.a
+		scope:idc_leader = {
+			idc_change_mandate_effect = { VALUE = 3 }
+			add_opinion = {
+				target = root
+				modifier = idc_backed_me_opinion
+			}
+		}
+		ai_chance = {
+			base = 30
+			modifier = {
+				add = 30
+				opinion = { target = scope:idc_leader value > 20 }
+			}
+		}
+	}
+	# Demand new elections
+	option = {
+		name = idc_general.0004.b
+		scope:idc_conf = {
+			idc_start_vote_effect = { TOPIC = flag:no_confidence PROPOSER = scope:idc_proposer }
+		}
+		ai_chance = {
+			base = 5
+			modifier = {
+				add = 40
+				opinion = { target = scope:idc_leader value < -20 }
+			}
+		}
+	}
+	# Propose a permanent executive
+	option = {
+		name = idc_general.0004.c
+		trigger = { scope:idc_conf.var:idc_inst_executive = 0 }
+		scope:idc_conf = {
+			idc_start_vote_effect = { TOPIC = flag:reform_executive PROPOSER = scope:idc_proposer }
+		}
+		ai_chance = {
+			base = 5
+			modifier = { add = 30 var:idc_stance ?= flag:centralist }
+		}
+	}
+	# Keep your counsel
+	option = {
+		name = idc_general.0004.d
+		ai_chance = { base = 20 }
+	}
+}
+
+# The Rights of the Members
+idc_general.0005 = {
+	type = character_event
+	title = idc_general.0005.t
+	desc = idc_general.0005.desc
+	theme = realm
+	left_portrait = {
+		character = root
+		animation = disapproval
+	}
+
+	trigger = {
+		idc_is_political_member_trigger = yes
+		NOT = { idc_procedure_running_trigger = yes }
+		OR = {
+			var:idc_stance ?= flag:particularist
+			var:idc_stance ?= flag:confederalist
+		}
+		confederation = {
+			OR = {
+				var:idc_right_war = 0
+				var:idc_right_secession = 0
+				var:idc_right_taxation = 0
+				var:idc_right_diplomacy = 0
+				var:idc_right_military = 0
+			}
+		}
+	}
+
+	immediate = {
+		save_scope_as = idc_proposer
+		confederation = { save_scope_as = idc_conf }
+	}
+
+	# Demand the old guarantees back
+	option = {
+		name = idc_general.0005.a
+		scope:idc_conf = {
+			idc_start_vote_effect = { TOPIC = flag:reform_restore_rights PROPOSER = scope:idc_proposer }
+		}
+		ai_chance = {
+			base = 40
+			modifier = { add = 30 var:idc_stance ?= flag:particularist }
+		}
+	}
+	# Accept how things are
+	option = {
+		name = idc_general.0005.b
+		idc_change_grievance_effect = { VALUE = 5 }
+		ai_chance = { base = 30 }
+	}
+}
+
+# The Burden of Taxation
+idc_general.0006 = {
+	type = character_event
+	title = idc_general.0006.t
+	desc = idc_general.0006.desc
+	theme = stewardship
+	left_portrait = {
+		character = root
+		animation = stress
+	}
+
+	trigger = {
+		idc_has_institution_trigger = { INST = treasury }
+		NOT = { idc_is_leader_trigger = yes }
+	}
+
+	immediate = {
+		confederation = { save_scope_as = idc_conf }
+	}
+
+	# Pay without complaint
+	option = {
+		name = idc_general.0006.a
+		scope:idc_conf = { change_cohesion = 2 }
+		ai_chance = {
+			base = 30
+			modifier = { add = 30 var:idc_stance ?= flag:centralist }
+		}
+	}
+	# Protest loudly
+	option = {
+		name = idc_general.0006.b
+		scope:idc_conf = { idc_change_tension_effect = { VALUE = 3 } }
+		idc_change_grievance_effect = { VALUE = 5 }
+		ai_chance = {
+			base = 30
+			modifier = { add = 30 var:idc_stance ?= flag:particularist }
+		}
+	}
+	# Demand lower contributions
+	option = {
+		name = idc_general.0006.c
+		scope:idc_conf = {
+			change_variable = { name = idc_contribution_rate add = -0.01 }
+			clamp_variable = { name = idc_contribution_rate min = 0.01 max = 0.2 }
+			idc_change_tension_effect = { VALUE = 2 }
+		}
+		ai_chance = {
+			base = 20
+			modifier = { add = 20 has_trait = greedy }
+		}
+	}
+}
+
+# A Common Foreign Policy. root = leader
+idc_general.0007 = {
+	type = character_event
+	title = idc_general.0007.t
+	desc = idc_general.0007.desc
+	theme = diplomacy
+	left_portrait = {
+		character = root
+		animation = personality_rational
+	}
+
+	trigger = {
+		idc_is_leader_trigger = yes
+		NOT = { idc_has_institution_trigger = { INST = chancellery } }
+		NOT = { idc_vote_open_trigger = yes }
+	}
+
+	immediate = {
+		save_scope_as = idc_proposer
+		confederation = { save_scope_as = idc_conf }
+	}
+
+	# Propose a common chancellery
+	option = {
+		name = idc_general.0007.a
+		scope:idc_conf = {
+			idc_start_vote_effect = { TOPIC = flag:reform_chancellery PROPOSER = scope:idc_proposer }
+		}
+		ai_chance = {
+			base = 40
+			modifier = { add = 30 var:idc_stance ?= flag:centralist }
+		}
+	}
+	# Every member keeps their own counsel
+	option = {
+		name = idc_general.0007.b
+		scope:idc_conf = { change_cohesion = 1 }
+		ai_chance = { base = 40 }
+	}
+}

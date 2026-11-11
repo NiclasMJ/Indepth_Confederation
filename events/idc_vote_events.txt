@@ -1,0 +1,362 @@
+##################################################
+# Indepth Confederation - votes, reforms and assemblies (plan 4.12)
+# 0001 cast your vote
+# 0010 result
+# 0020 choose a reform to propose
+# 0030 assembly: choose the topic
+# 0031 assembly held (notification)
+##################################################
+
+namespace = idc_vote
+
+scripted_trigger idc_vote_topic_is_trigger = {
+	confederation.var:idc_vote_topic ?= flag:$TOPIC$
+}
+
+idc_vote.0001 = {
+	type = character_event
+	title = idc_vote.0001.t
+	desc = {
+		desc = idc_vote.0001.desc
+		first_valid = {
+			triggered_desc = {
+				trigger = { idc_vote_topic_is_trigger = { TOPIC = no_confidence } }
+				desc = idc_vote_topic_no_confidence
+			}
+			triggered_desc = {
+				trigger = { idc_vote_topic_is_trigger = { TOPIC = dissolution } }
+				desc = idc_vote_topic_dissolution
+			}
+			triggered_desc = {
+				trigger = { idc_vote_topic_is_trigger = { TOPIC = reform_council } }
+				desc = idc_vote_topic_reform_council
+			}
+			triggered_desc = {
+				trigger = { idc_vote_topic_is_trigger = { TOPIC = reform_treasury } }
+				desc = idc_vote_topic_reform_treasury
+			}
+			triggered_desc = {
+				trigger = { idc_vote_topic_is_trigger = { TOPIC = reform_army } }
+				desc = idc_vote_topic_reform_army
+			}
+			triggered_desc = {
+				trigger = { idc_vote_topic_is_trigger = { TOPIC = reform_court } }
+				desc = idc_vote_topic_reform_court
+			}
+			triggered_desc = {
+				trigger = { idc_vote_topic_is_trigger = { TOPIC = reform_chancellery } }
+				desc = idc_vote_topic_reform_chancellery
+			}
+			triggered_desc = {
+				trigger = { idc_vote_topic_is_trigger = { TOPIC = reform_constitution } }
+				desc = idc_vote_topic_reform_constitution
+			}
+			triggered_desc = {
+				trigger = { idc_vote_topic_is_trigger = { TOPIC = reform_executive } }
+				desc = idc_vote_topic_reform_executive
+			}
+			triggered_desc = {
+				trigger = { idc_vote_topic_is_trigger = { TOPIC = reform_restrict_war } }
+				desc = idc_vote_topic_reform_restrict_war
+			}
+			triggered_desc = {
+				trigger = { idc_vote_topic_is_trigger = { TOPIC = reform_abolish_secession } }
+				desc = idc_vote_topic_reform_abolish_secession
+			}
+			desc = idc_vote_topic_reform_restore_rights
+		}
+	}
+	theme = realm
+	left_portrait = {
+		character = root
+		animation = thinking
+	}
+	right_portrait = {
+		character = confederation.var:idc_vote_proposer
+		animation = personality_rational
+		trigger = { exists = confederation.var:idc_vote_proposer }
+	}
+
+	trigger = {
+		idc_vote_open_trigger = yes
+		NOT = { exists = var:idc_vote }
+	}
+
+	option = {
+		name = idc_vote.0001.a
+		set_variable = { name = idc_vote value = flag:yes }
+	}
+	option = {
+		name = idc_vote.0001.b
+		set_variable = { name = idc_vote value = flag:no }
+	}
+}
+
+# Vote result. scope:idc_topic, scope:idc_vote_share, scope:idc_vote_passed
+idc_vote.0010 = {
+	type = character_event
+	title = idc_vote.0010.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { scope:idc_vote_passed = yes }
+				desc = idc_vote.0010.desc.passed
+			}
+			desc = idc_vote.0010.desc.failed
+		}
+	}
+	theme = realm
+	left_portrait = {
+		character = root
+		animation = personality_rational
+	}
+
+	trigger = {
+		exists = scope:idc_vote_passed
+	}
+
+	option = {
+		name = idc_vote.0010.a
+	}
+}
+
+# Choose a reform to put to the vote. root = proposer
+idc_vote.0020 = {
+	type = character_event
+	title = idc_vote.0020.t
+	desc = idc_vote.0020.desc
+	theme = realm
+	left_portrait = {
+		character = root
+		animation = thinking
+	}
+
+	trigger = {
+		idc_is_political_member_trigger = yes
+	}
+
+	immediate = {
+		save_scope_as = idc_proposer
+		confederation = { save_scope_as = idc_conf }
+	}
+
+	option = {
+		name = idc_vote.0020.council
+		trigger = { scope:idc_conf.var:idc_inst_council = 0 }
+		scope:idc_conf = { idc_start_vote_effect = { TOPIC = flag:reform_council PROPOSER = scope:idc_proposer } }
+		ai_chance = { base = 30 }
+	}
+	option = {
+		name = idc_vote.0020.treasury
+		trigger = { scope:idc_conf.var:idc_inst_treasury = 0 }
+		scope:idc_conf = { idc_start_vote_effect = { TOPIC = flag:reform_treasury PROPOSER = scope:idc_proposer } }
+		ai_chance = {
+			base = 20
+			modifier = { add = 20 var:idc_stance ?= flag:centralist }
+		}
+	}
+	option = {
+		name = idc_vote.0020.army
+		trigger = { scope:idc_conf.var:idc_inst_army = 0 }
+		scope:idc_conf = { idc_start_vote_effect = { TOPIC = flag:reform_army PROPOSER = scope:idc_proposer } }
+		ai_chance = {
+			base = 20
+			modifier = { add = 30 var:idc_stance ?= flag:authoritarian }
+		}
+	}
+	option = {
+		name = idc_vote.0020.court
+		trigger = { scope:idc_conf.var:idc_inst_court = 0 }
+		scope:idc_conf = { idc_start_vote_effect = { TOPIC = flag:reform_court PROPOSER = scope:idc_proposer } }
+		ai_chance = { base = 30 }
+	}
+	option = {
+		name = idc_vote.0020.chancellery
+		trigger = { scope:idc_conf.var:idc_inst_chancellery = 0 }
+		scope:idc_conf = { idc_start_vote_effect = { TOPIC = flag:reform_chancellery PROPOSER = scope:idc_proposer } }
+		ai_chance = { base = 20 }
+	}
+	option = {
+		name = idc_vote.0020.constitution
+		trigger = {
+			scope:idc_conf.var:idc_inst_constitution = 0
+			scope:idc_conf.var:idc_inst_council >= 1
+		}
+		scope:idc_conf = { idc_start_vote_effect = { TOPIC = flag:reform_constitution PROPOSER = scope:idc_proposer } }
+		ai_chance = {
+			base = 15
+			modifier = { add = 30 var:idc_stance ?= flag:centralist }
+		}
+	}
+	option = {
+		name = idc_vote.0020.executive
+		trigger = {
+			scope:idc_conf.var:idc_inst_executive = 0
+			scope:idc_conf.var:idc_inst_council >= 1
+		}
+		scope:idc_conf = { idc_start_vote_effect = { TOPIC = flag:reform_executive PROPOSER = scope:idc_proposer } }
+		ai_chance = {
+			base = 10
+			modifier = { add = 30 idc_is_leader_trigger = yes }
+		}
+	}
+	option = {
+		name = idc_vote.0020.restrict_war
+		trigger = { scope:idc_conf.var:idc_right_war = 1 }
+		scope:idc_conf = { idc_start_vote_effect = { TOPIC = flag:reform_restrict_war PROPOSER = scope:idc_proposer } }
+		ai_chance = { base = 15 }
+	}
+	option = {
+		name = idc_vote.0020.abolish_secession
+		trigger = { scope:idc_conf.var:idc_right_secession = 1 }
+		scope:idc_conf = { idc_start_vote_effect = { TOPIC = flag:reform_abolish_secession PROPOSER = scope:idc_proposer } }
+		ai_chance = {
+			base = 5
+			modifier = { add = 20 var:idc_stance ?= flag:authoritarian }
+		}
+	}
+	option = {
+		name = idc_vote.0020.restore_rights
+		trigger = {
+			OR = {
+				scope:idc_conf.var:idc_right_war = 0
+				scope:idc_conf.var:idc_right_secession = 0
+				scope:idc_conf.var:idc_right_taxation = 0
+				scope:idc_conf.var:idc_right_diplomacy = 0
+				scope:idc_conf.var:idc_right_military = 0
+			}
+		}
+		scope:idc_conf = { idc_start_vote_effect = { TOPIC = flag:reform_restore_rights PROPOSER = scope:idc_proposer } }
+		ai_chance = {
+			base = 0
+			modifier = {
+				add = 60
+				OR = {
+					var:idc_stance ?= flag:particularist
+					var:idc_stance ?= flag:separatist
+				}
+			}
+		}
+	}
+	option = {
+		name = idc_vote.0020.none
+		ai_chance = { base = 5 }
+	}
+}
+
+# The assembly: choose its topic. root = convener
+idc_vote.0030 = {
+	type = character_event
+	title = idc_vote.0030.t
+	desc = idc_vote.0030.desc
+	theme = diplomacy
+	left_portrait = {
+		character = root
+		animation = personality_rational
+	}
+
+	trigger = {
+		idc_is_political_member_trigger = yes
+	}
+
+	immediate = {
+		save_scope_as = idc_convener
+		confederation = { save_scope_as = idc_conf }
+	}
+
+	# Speak of unity
+	option = {
+		name = idc_vote.0030.a
+		scope:idc_conf = {
+			change_cohesion = 8
+			idc_change_tension_effect = { VALUE = -5 }
+			idc_fire_catalyst_effect = { CATALYST = catalyst_idc_unity_promoted }
+			every_confederation_member = {
+				limit = { this != scope:idc_convener }
+				add_opinion = {
+					target = scope:idc_convener
+					modifier = idc_unity_speech_opinion
+				}
+			}
+		}
+		ai_chance = { base = 40 }
+	}
+	# Air grievances
+	option = {
+		name = idc_vote.0030.b
+		scope:idc_conf = {
+			idc_change_tension_effect = { VALUE = -10 }
+			idc_change_centralization_effect = { VALUE = -3 }
+			every_confederation_member = {
+				idc_change_grievance_effect = { VALUE = -10 }
+			}
+		}
+		ai_chance = {
+			base = 20
+			modifier = { add = 30 scope:idc_conf.var:idc_tension >= 50 }
+		}
+	}
+	# Debate a reform
+	option = {
+		name = idc_vote.0030.c
+		trigger_event = idc_vote.0020
+		ai_chance = {
+			base = 20
+			modifier = { add = 20 var:idc_stance ?= flag:centralist }
+		}
+	}
+	# Call for a new election of the leader
+	option = {
+		name = idc_vote.0030.d
+		trigger = { exists = scope:idc_conf.var:idc_leader }
+		scope:idc_conf = {
+			if = {
+				limit = { exists = var:idc_leader }
+				var:idc_leader = {
+					if = {
+						limit = { has_character_modifier = idc_confed_leader_modifier }
+						remove_character_modifier = idc_confed_leader_modifier
+					}
+				}
+				remove_variable = idc_leader
+			}
+			idc_start_election_effect = yes
+		}
+		ai_chance = {
+			base = 0
+			modifier = {
+				add = 20
+				NOT = { idc_is_leader_trigger = yes }
+				var:idc_ambition ?= flag:protector
+			}
+		}
+	}
+
+	after = {
+		scope:idc_conf = {
+			every_confederation_member = {
+				limit = {
+					is_ai = no
+					this != scope:idc_convener
+				}
+				trigger_event = idc_vote.0031
+			}
+		}
+	}
+}
+
+# An assembly was held. scope:idc_convener
+idc_vote.0031 = {
+	type = character_event
+	title = idc_vote.0031.t
+	desc = idc_vote.0031.desc
+	theme = diplomacy
+	left_portrait = {
+		character = scope:idc_convener
+		animation = personality_rational
+	}
+
+	option = {
+		name = idc_vote.0031.a
+	}
+}

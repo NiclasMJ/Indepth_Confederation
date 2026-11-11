@@ -1,0 +1,827 @@
+##################################################
+# Indepth Confederation - core effects
+# Lifecycle, sync between confederation and situation (plan 4.1-4.3),
+# stance engine (4.6), drift and phase check (4.4-4.5), cleanup (4.14).
+##################################################
+
+##################################################
+# Small helpers
+##################################################
+
+# Confederation scope. Fires a catalyst on the confederation's situation.
+idc_fire_catalyst_effect = {
+	random_confederation_member = {
+		limit = {
+			is_independent_ruler = yes
+			is_alive = yes
+		}
+		trigger_situation_catalyst = {
+			catalyst = $CATALYST$
+			character = this
+		}
+	}
+}
+
+# Confederation scope.
+idc_change_tension_effect = {
+	change_variable = {
+		name = idc_tension
+		add = $VALUE$
+	}
+	clamp_variable = {
+		name = idc_tension
+		min = 0
+		max = 100
+	}
+}
+
+# Confederation scope.
+idc_change_centralization_effect = {
+	change_variable = {
+		name = idc_centralization
+		add = $VALUE$
+	}
+	clamp_variable = {
+		name = idc_centralization
+		min = 0
+		max = 100
+	}
+}
+
+# Character scope.
+idc_change_mandate_effect = {
+	if = {
+		limit = { NOT = { exists = var:idc_mandate } }
+		set_variable = {
+			name = idc_mandate
+			value = 0
+		}
+	}
+	change_variable = {
+		name = idc_mandate
+		add = $VALUE$
+	}
+	clamp_variable = {
+		name = idc_mandate
+		min = 0
+		max = 100
+	}
+}
+
+# Character scope.
+idc_change_domination_effect = {
+	if = {
+		limit = { NOT = { exists = var:idc_domination } }
+		set_variable = {
+			name = idc_domination
+			value = 0
+		}
+	}
+	change_variable = {
+		name = idc_domination
+		add = $VALUE$
+	}
+	clamp_variable = {
+		name = idc_domination
+		min = 0
+		max = 100
+	}
+}
+
+# Character scope.
+idc_change_grievance_effect = {
+	if = {
+		limit = { NOT = { exists = var:idc_grievance } }
+		set_variable = {
+			name = idc_grievance
+			value = 0
+		}
+	}
+	change_variable = {
+		name = idc_grievance
+		add = $VALUE$
+	}
+	clamp_variable = {
+		name = idc_grievance
+		min = 0
+		max = 100
+	}
+}
+
+##################################################
+# Lifecycle (plan 4.1)
+##################################################
+
+# Confederation scope. All variables the GUI reads are initialised here.
+idc_init_confederation_vars_effect = {
+	set_variable = { name = idc_political value = yes }
+	set_variable = { name = idc_start_type value = flag:loose }
+	set_variable = { name = idc_centralization value = 15 }
+	set_variable = { name = idc_tension value = 10 }
+	set_variable = { name = idc_phase_index value = 1 }
+	set_variable = { name = idc_phase_months value = 0 }
+	# Institutions (0/1)
+	set_variable = { name = idc_inst_council value = 0 }
+	set_variable = { name = idc_inst_treasury value = 0 }
+	set_variable = { name = idc_inst_army value = 0 }
+	set_variable = { name = idc_inst_court value = 0 }
+	set_variable = { name = idc_inst_chancellery value = 0 }
+	set_variable = { name = idc_inst_constitution value = 0 }
+	set_variable = { name = idc_inst_executive value = 0 }
+	# Rights still protected (1) or given up (0)
+	set_variable = { name = idc_right_war value = 1 }
+	set_variable = { name = idc_right_secession value = 1 }
+	set_variable = { name = idc_right_taxation value = 1 }
+	set_variable = { name = idc_right_diplomacy value = 1 }
+	set_variable = { name = idc_right_military value = 1 }
+	# Treasury
+	set_variable = { name = idc_treasury value = 0 }
+	set_variable = { name = idc_contribution_rate value = 0.05 }
+	# Procedures
+	set_variable = { name = idc_election_open value = 0 }
+	set_variable = { name = idc_election_months value = 0 }
+	set_variable = { name = idc_vote_open value = 0 }
+	set_variable = { name = idc_vote_months value = 0 }
+	set_variable = { name = idc_founding_open value = 0 }
+	set_variable = { name = idc_founding_months value = 0 }
+	set_variable = { name = idc_ultimatum_open value = 0 }
+	set_variable = { name = idc_ultimatum_months value = 0 }
+	set_variable = { name = idc_violations_recent value = 0 }
+	set_variable = { name = idc_under_hegemony value = 0 }
+}
+
+# Confederation scope. Creates the situation the first time it is needed.
+idc_ensure_situation_effect = {
+	if = {
+		limit = {
+			NOT = { exists = var:idc_situation }
+		}
+		save_scope_as = idc_conf_new
+		idc_init_confederation_vars_effect = yes
+		start_situation = {
+			type = idc_confederation_fate
+			start_phase = idc_phase_established
+			save_scope_as = idc_new_situation
+		}
+		scope:idc_new_situation = {
+			set_variable = {
+				name = idc_confederation
+				value = scope:idc_conf_new
+			}
+		}
+		set_variable = {
+			name = idc_situation
+			value = scope:idc_new_situation
+		}
+		add_to_global_variable_list = {
+			name = idc_confederations
+			target = scope:idc_conf_new
+		}
+	}
+}
+
+# Character scope = the founder. Creates the confederation with PARTNER as second member.
+idc_found_confederation_effect = {
+	save_scope_as = idc_founder
+	create_confederation = {
+		name = IDC_CONFEDERATION_NAME
+		type = confederation_type:idc_political_confederation
+		leader = scope:idc_founder
+	}
+	confederation ?= {
+		save_scope_as = idc_conf
+		idc_ensure_situation_effect = yes
+		if = {
+			limit = {
+				NOT = { is_member_of_confederation = scope:idc_founder }
+			}
+			add_confederation_member = scope:idc_founder
+		}
+		add_confederation_member = $PARTNER$
+		if = {
+			limit = { NOT = { exists = var:idc_leader } }
+			idc_set_leader_effect = { LEADER = scope:idc_founder }
+		}
+	}
+	trigger_event = idc_core.0001
+}
+
+# Confederation scope. Used by every ending (unification, dissolution...).
+idc_end_confederation_effect = {
+	save_scope_as = idc_conf
+	set_variable = { name = idc_dissolving value = yes }
+	every_confederation_member = {
+		idc_clear_member_vars_effect = yes
+	}
+	if = {
+		limit = { exists = var:idc_situation }
+		var:idc_situation = { end_situation = yes }
+		remove_variable = idc_situation
+	}
+	remove_list_global_variable = {
+		name = idc_confederations
+		target = scope:idc_conf
+	}
+	disband_confederation = yes
+}
+
+# Confederation scope (type hook): the engine is destroying the confederation.
+idc_on_confederation_destroyed_effect = {
+	save_scope_as = idc_conf
+	if = {
+		limit = { NOT = { has_variable = idc_dissolving } }
+		set_variable = { name = idc_dissolving value = yes }
+		every_confederation_member = {
+			if = {
+				limit = { is_ai = no }
+				trigger_event = idc_core.0060
+			}
+			idc_clear_member_vars_effect = yes
+		}
+		if = {
+			limit = { exists = var:idc_situation }
+			var:idc_situation = { end_situation = yes }
+		}
+		remove_list_global_variable = {
+			name = idc_confederations
+			target = scope:idc_conf
+		}
+	}
+}
+
+##################################################
+# Sync (plan 4.2)
+##################################################
+
+# Confederation scope (type hook on_member_character_joined)
+idc_sync_add_member_effect = {
+	save_scope_as = idc_conf
+	idc_ensure_situation_effect = yes
+	$MEMBER$ = { save_scope_as = idc_member }
+	var:idc_situation.situation_sub_region:idc_confed_lands = {
+		add_character_realm_to_sub_region = scope:idc_member
+	}
+	scope:idc_member = {
+		idc_clear_member_vars_effect = yes
+		set_variable = {
+			name = idc_situation
+			value = scope:idc_conf.var:idc_situation
+		}
+		set_variable = { name = idc_mandate value = 0 }
+		set_variable = { name = idc_grievance value = 0 }
+		set_variable = { name = idc_domination value = 0 }
+	}
+	if = {
+		limit = { NOT = { exists = var:idc_leader } }
+		idc_set_leader_effect = { LEADER = scope:idc_member }
+	}
+	scope:idc_member = {
+		idc_recalc_stance_effect = { FRESH = yes }
+	}
+	every_confederation_member = {
+		limit = {
+			is_ai = no
+			this != scope:idc_member
+		}
+		trigger_event = idc_core.0002
+	}
+	scope:idc_member = {
+		if = {
+			limit = { is_ai = no }
+			trigger_event = {
+				id = idc_core.0010
+				days = 2
+			}
+		}
+	}
+}
+
+# Confederation scope (type hook on_member_character_left)
+idc_sync_remove_member_effect = {
+	save_scope_as = idc_conf
+	$MEMBER$ = { save_scope_as = idc_leaver }
+	if = {
+		limit = {
+			exists = var:idc_situation
+			NOT = { has_variable = idc_dissolving }
+		}
+		var:idc_situation.situation_sub_region:idc_confed_lands = {
+			remove_character_realm_from_sub_region = scope:idc_leaver
+		}
+		idc_remove_candidate_effect = { CANDIDATE = scope:idc_leaver }
+		every_confederation_member = {
+			limit = { var:idc_backs ?= scope:idc_leaver }
+			remove_variable = idc_backs
+		}
+		every_confederation_member = {
+			limit = {
+				is_ai = no
+				this != scope:idc_leaver
+			}
+			trigger_event = idc_core.0003
+		}
+		if = {
+			limit = { var:idc_founding_candidate ?= scope:idc_leaver }
+			idc_cancel_founding_effect = yes
+		}
+		if = {
+			limit = { var:idc_ultimatum_issuer ?= scope:idc_leaver }
+			idc_cancel_ultimatum_effect = yes
+		}
+		if = {
+			limit = { var:idc_leader ?= scope:idc_leaver }
+			remove_variable = idc_leader
+			idc_start_election_effect = yes
+		}
+	}
+	scope:idc_leaver = {
+		idc_clear_member_vars_effect = yes
+		if = {
+			limit = { is_alive = yes }
+			add_character_flag = {
+				flag = idc_recently_left_confederation
+				years = 5
+			}
+		}
+	}
+}
+
+# Confederation scope (plan 4.2 rebuild_area). Yearly safety net.
+idc_rebuild_area_effect = {
+	save_scope_as = idc_conf
+	if = {
+		limit = { exists = var:idc_situation }
+		var:idc_situation.situation_sub_region:idc_confed_lands = {
+			save_scope_as = idc_subregion
+			every_situation_sub_region_county = {
+				limit = {
+					NOT = {
+						holder ?= {
+							top_liege ?= { is_member_of_confederation = scope:idc_conf }
+						}
+					}
+				}
+				add_to_list = idc_counties_to_remove
+			}
+		}
+		every_in_list = {
+			list = idc_counties_to_remove
+			save_temporary_scope_as = idc_rm_county
+			scope:idc_subregion = {
+				remove_dejure_title_from_sub_region = scope:idc_rm_county
+			}
+		}
+		every_confederation_member = {
+			save_temporary_scope_as = idc_readd_member
+			scope:idc_subregion = {
+				add_character_realm_to_sub_region = scope:idc_readd_member
+			}
+		}
+	}
+}
+
+# Character scope = new holder, scope:title, scope:previous_holder (on_title_gain)
+idc_on_county_changed_hands_effect = {
+	if = {
+		limit = { scope:title.tier = tier_county }
+		scope:previous_holder ?= {
+			top_liege ?= {
+				if = {
+					limit = { idc_is_political_member_trigger = yes }
+					confederation = { save_scope_as = idc_old_conf }
+				}
+			}
+		}
+		top_liege ?= {
+			if = {
+				limit = { idc_is_political_member_trigger = yes }
+				confederation = { save_scope_as = idc_new_conf }
+			}
+		}
+		# Leaves the area of the previous owner's confederation
+		if = {
+			limit = {
+				exists = scope:idc_old_conf
+				NOT = { scope:idc_new_conf ?= scope:idc_old_conf }
+			}
+			scope:idc_old_conf.var:idc_situation ?= {
+				situation_sub_region:idc_confed_lands = {
+					remove_dejure_title_from_sub_region = scope:title
+				}
+			}
+		}
+		# Joins the area of the new owner's confederation
+		if = {
+			limit = {
+				exists = scope:idc_new_conf
+				NOT = { scope:idc_old_conf ?= scope:idc_new_conf }
+			}
+			scope:idc_new_conf.var:idc_situation ?= {
+				situation_sub_region:idc_confed_lands = {
+					add_dejure_title_to_sub_region = scope:title
+				}
+			}
+		}
+	}
+}
+
+##################################################
+# Cleanup (plan 4.14) - character scope
+##################################################
+idc_clear_member_vars_effect = {
+	remove_variable = idc_situation
+	remove_variable = idc_stance
+	remove_variable = idc_stance_index
+	remove_variable = idc_backs
+	remove_variable = idc_mandate
+	remove_variable = idc_domination
+	remove_variable = idc_vote
+	remove_variable = idc_recognizes
+	remove_variable = idc_ultimatum
+	remove_variable = idc_arrears
+	remove_variable = idc_violations
+	remove_variable = idc_grievance
+	remove_variable = idc_promised_by
+	remove_variable = idc_promised_right
+	remove_variable = idc_req_council
+	remove_variable = idc_req_succession
+	remove_variable = idc_req_war
+	remove_variable = idc_req_coinage
+	remove_variable = idc_req_revocation
+	remove_variable = idc_backs_forced
+	remove_variable = idc_terms_served
+	remove_variable = idc_ambition
+	remove_variable = idc_ambition_public
+	if = {
+		limit = { has_character_modifier = idc_confed_leader_modifier }
+		remove_character_modifier = idc_confed_leader_modifier
+	}
+	if = {
+		limit = { has_character_modifier = idc_military_supporters_modifier }
+		remove_character_modifier = idc_military_supporters_modifier
+	}
+	every_secret = {
+		limit = { secret_type = secret_idc_ambition }
+		remove_secret = yes
+	}
+}
+
+##################################################
+# Stance engine (plan 4.6) - character scope
+##################################################
+idc_update_stance_index_effect = {
+	if = {
+		limit = { var:idc_stance ?= flag:centralist }
+		set_variable = { name = idc_stance_index value = 2 }
+	}
+	else_if = {
+		limit = { var:idc_stance ?= flag:particularist }
+		set_variable = { name = idc_stance_index value = 3 }
+	}
+	else_if = {
+		limit = { var:idc_stance ?= flag:authoritarian }
+		set_variable = { name = idc_stance_index value = 4 }
+	}
+	else_if = {
+		limit = { var:idc_stance ?= flag:separatist }
+		set_variable = { name = idc_stance_index value = 5 }
+	}
+	else = {
+		set_variable = { name = idc_stance_index value = 1 }
+	}
+}
+
+idc_set_stance_effect = {
+	set_variable = {
+		name = idc_stance
+		value = $STANCE$
+	}
+	idc_update_stance_index_effect = yes
+}
+
+# FRESH = yes ignores the current stance (new member, new ruler)
+idc_recalc_stance_effect = {
+	if = {
+		limit = { idc_is_political_member_trigger = yes }
+		save_scope_as = idc_stance_char
+		confederation = { save_scope_as = idc_conf }
+		if = {
+			limit = { exists = scope:idc_conf.var:idc_leader }
+			scope:idc_conf.var:idc_leader = { save_scope_as = idc_leader }
+		}
+		scope:idc_conf = {
+			save_scope_value_as = {
+				name = idc_avg_mil
+				value = idc_avg_military_value
+			}
+		}
+		if = {
+			limit = {
+				OR = {
+					always = $FRESH$
+					NOT = { exists = var:idc_stance }
+					is_ai = yes
+				}
+			}
+			set_local_variable = {
+				name = idc_best
+				value = flag:confederalist
+			}
+			set_local_variable = {
+				name = idc_best_score
+				value = idc_stance_score_confederalist_value
+			}
+			if = {
+				limit = { idc_stance_score_centralist_value > local_var:idc_best_score }
+				set_local_variable = { name = idc_best value = flag:centralist }
+				set_local_variable = { name = idc_best_score value = idc_stance_score_centralist_value }
+			}
+			if = {
+				limit = { idc_stance_score_particularist_value > local_var:idc_best_score }
+				set_local_variable = { name = idc_best value = flag:particularist }
+				set_local_variable = { name = idc_best_score value = idc_stance_score_particularist_value }
+			}
+			if = {
+				limit = { idc_stance_score_authoritarian_value > local_var:idc_best_score }
+				set_local_variable = { name = idc_best value = flag:authoritarian }
+				set_local_variable = { name = idc_best_score value = idc_stance_score_authoritarian_value }
+			}
+			if = {
+				limit = { idc_stance_score_separatist_value > local_var:idc_best_score }
+				set_local_variable = { name = idc_best value = flag:separatist }
+				set_local_variable = { name = idc_best_score value = idc_stance_score_separatist_value }
+			}
+			if = {
+				limit = {
+					OR = {
+						always = $FRESH$
+						NOT = { exists = var:idc_stance }
+						local_var:idc_best_score > {
+							value = idc_current_stance_score_value
+							add = 15
+						}
+					}
+				}
+				idc_set_stance_effect = { STANCE = local_var:idc_best }
+			}
+		}
+	}
+}
+
+##################################################
+# Monthly / yearly (situation on_monthly / on_yearly) - confederation scope
+##################################################
+idc_monthly_update_effect = {
+	save_scope_as = idc_conf
+	if = {
+		limit = { exists = var:idc_leader }
+		var:idc_leader = { save_scope_as = idc_leader }
+	}
+
+	# Value drift (plan 4.4)
+	idc_change_centralization_effect = { VALUE = idc_centralization_monthly_change_value }
+	idc_change_tension_effect = { VALUE = idc_tension_monthly_change_value }
+
+	# Running procedures
+	idc_tick_election_effect = yes
+	idc_tick_vote_effect = yes
+	idc_tick_founding_effect = yes
+	idc_tick_ultimatum_effect = yes
+
+	# Institutions
+	if = {
+		limit = { var:idc_inst_treasury >= 1 }
+		idc_treasury_monthly_effect = yes
+	}
+
+	# Phases (plan 4.5)
+	idc_phase_check_effect = yes
+
+	# Political pulse: about one political event per confederation per year
+	random = {
+		chance = 9
+		random_confederation_member = {
+			limit = {
+				is_available_adult = yes
+				is_independent_ruler = yes
+			}
+			trigger_event = { on_action = idc_political_pulse }
+		}
+	}
+
+	# Safety: a confederation is never leaderless outside an election
+	if = {
+		limit = {
+			NOT = { exists = var:idc_leader }
+			var:idc_election_open = 0
+		}
+		idc_start_election_effect = yes
+	}
+}
+
+idc_yearly_update_effect = {
+	save_scope_as = idc_conf
+	if = {
+		limit = { exists = var:idc_leader }
+		var:idc_leader = {
+			save_scope_as = idc_leader
+			idc_change_mandate_effect = { VALUE = 2 }
+		}
+	}
+	every_confederation_member = {
+		idc_change_grievance_effect = { VALUE = -2 }
+		if = {
+			limit = { is_at_war = no }
+			idc_change_domination_effect = { VALUE = -1 }
+		}
+		idc_recalc_stance_effect = { FRESH = no }
+	}
+	if = {
+		limit = { var:idc_violations_recent > 0 }
+		change_variable = { name = idc_violations_recent add = -1 }
+	}
+	idc_rebuild_area_effect = yes
+	idc_hegemony_yearly_effect = yes
+	# Keep the map pin on the leader
+	if = {
+		limit = {
+			exists = var:idc_leader
+			exists = var:idc_leader.capital_province
+		}
+		var:idc_situation ?= {
+			set_situation_center_province = scope:idc_conf.var:idc_leader.capital_province
+		}
+	}
+}
+
+##################################################
+# Phases (plan 4.5)
+##################################################
+
+# Situation scope (phase on_start)
+idc_on_phase_start_effect = {
+	if = {
+		limit = { exists = var:idc_confederation }
+		var:idc_confederation = {
+			set_variable = { name = idc_phase_index value = $INDEX$ }
+			set_variable = { name = idc_phase_months value = 0 }
+			every_confederation_member = {
+				limit = { is_ai = no }
+				trigger_event = idc_core.0050
+			}
+		}
+	}
+}
+
+# Confederation scope
+idc_phase_check_effect = {
+	save_scope_as = idc_conf
+	change_variable = { name = idc_phase_months add = 1 }
+	if = {
+		limit = {
+			exists = var:idc_situation
+			var:idc_phase_months >= 6
+			# Never switch phase while the founding assembly or an ultimatum runs
+			var:idc_founding_open = 0
+			var:idc_ultimatum_open = 0
+		}
+		var:idc_situation.situation_sub_region:idc_confed_lands = { save_scope_as = idc_subregion }
+
+		# I. Established
+		if = {
+			limit = { var:idc_phase_index = 1 }
+			if = {
+				limit = {
+					OR = {
+						var:idc_centralization > 35
+						var:idc_tension > 30
+					}
+				}
+				scope:idc_subregion = { change_phase = { phase = idc_phase_awakening } }
+			}
+		}
+		# II. Awakening
+		else_if = {
+			limit = { var:idc_phase_index = 2 }
+			if = {
+				limit = { idc_significant_bloc_count_value >= 2 }
+				scope:idc_subregion = { change_phase = { phase = idc_phase_struggle } }
+			}
+			else_if = {
+				limit = {
+					var:idc_tension < 15
+					cohesion > 70
+					NOT = { has_variable = idc_recent_proposal }
+				}
+				scope:idc_subregion = { change_phase = { phase = idc_phase_established } }
+			}
+		}
+		# III. Struggle
+		else_if = {
+			limit = { var:idc_phase_index = 3 }
+			if = {
+				limit = {
+					OR = {
+						has_variable = idc_contested_recent
+						has_variable = idc_constitution_proposed
+						idc_member_war_count_value > 0
+						var:idc_tension >= 70
+					}
+				}
+				scope:idc_subregion = { change_phase = { phase = idc_phase_crisis } }
+			}
+			else_if = {
+				limit = {
+					var:idc_tension < 15
+					cohesion > 70
+					NOT = { has_variable = idc_recent_proposal }
+				}
+				scope:idc_subregion = { change_phase = { phase = idc_phase_awakening } }
+			}
+		}
+		# IV. Crisis
+		else_if = {
+			limit = { var:idc_phase_index = 4 }
+			if = {
+				limit = {
+					OR = {
+						has_variable = idc_failed_proposal_recent
+						AND = {
+							var:idc_tension < 15
+							cohesion > 70
+						}
+					}
+				}
+				scope:idc_subregion = { change_phase = { phase = idc_phase_struggle } }
+			}
+		}
+	}
+}
+
+##################################################
+# Member succession (plan 4.3)
+##################################################
+
+# Character scope = dying character (on_death)
+idc_on_member_death_effect = {
+	if = {
+		limit = { idc_is_political_member_trigger = yes }
+		save_scope_as = idc_dead_member
+		confederation = {
+			save_scope_as = idc_conf
+		}
+		# Mark the titles so heirs (also partition heirs) rejoin
+		every_held_title = {
+			limit = { tier >= tier_county }
+			set_variable = {
+				name = idc_inherit_confederation
+				value = scope:idc_conf
+				days = 60
+			}
+		}
+		if = {
+			limit = { scope:idc_conf.var:idc_leader ?= scope:idc_dead_member }
+			scope:idc_conf = {
+				remove_variable = idc_leader
+				idc_fire_catalyst_effect = { CATALYST = catalyst_idc_leader_died }
+				idc_change_tension_effect = { VALUE = 5 }
+				every_confederation_member = {
+					limit = {
+						is_ai = no
+						this != scope:idc_dead_member
+					}
+					trigger_event = idc_crisis.0001
+				}
+				idc_start_election_effect = yes
+			}
+		}
+		idc_clear_member_vars_effect = yes
+	}
+}
+
+# Character scope = heir, scope:title, scope:previous_holder (on_title_gain_inheritance)
+idc_on_inherit_title_effect = {
+	if = {
+		limit = {
+			exists = scope:title.var:idc_inherit_confederation
+		}
+		scope:title.var:idc_inherit_confederation = { save_scope_as = idc_inherit_conf }
+		scope:title = { remove_variable = idc_inherit_confederation }
+		if = {
+			limit = {
+				is_independent_ruler = yes
+				is_landed = yes
+				NOT = { has_variable = idc_situation }
+			}
+			if = {
+				limit = { is_confederation_member = no }
+				scope:idc_inherit_conf = { add_confederation_member = root }
+			}
+			else_if = {
+				limit = { is_member_of_confederation = scope:idc_inherit_conf }
+				# Membership carried over by the engine: still a new ruler with new views
+				scope:idc_inherit_conf = { idc_sync_add_member_effect = { MEMBER = root } }
+			}
+		}
+	}
+}

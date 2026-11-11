@@ -1,0 +1,18 @@
+##################################################
+# Indepth Confederation - catalysts (plan 4.5)
+# Fired with trigger_situation_catalyst = { catalyst = X character = Y }
+# Y must be a participant of the confederation's situation.
+##################################################
+
+catalyst_idc_reform_proposed = {}
+catalyst_idc_member_war = {}
+catalyst_idc_leader_died = {}
+catalyst_idc_external_threat_won = {}
+catalyst_idc_contested_election = {}
+catalyst_idc_failed_proposal = {}
+catalyst_idc_constitution_proposed = {}
+catalyst_idc_ultimatum = {}
+catalyst_idc_rights_violated = {}
+catalyst_idc_economic_crisis = {}
+catalyst_idc_unity_promoted = {}
+catalyst_idc_mediation_success = {}

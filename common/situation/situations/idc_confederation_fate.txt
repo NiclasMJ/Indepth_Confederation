@@ -1,0 +1,387 @@
+##################################################
+# Indepth Confederation - The Fate of the Confederation
+#
+# One instance per political confederation (is_unique = no).
+# The single sub-region is filled at runtime with the realms of all
+# members (scripted effects, idc_sync_*). Participant groups are the five
+# political stances; a member is sorted by var:idc_stance.
+#
+# Situation variables:
+#   idc_confederation = <confederation>
+##################################################
+
+idc_confederation_fate = {
+	is_unique = no
+	situation_group_type = idc_confederations
+	sort_order = 50
+	map_mode = participant_groups
+	illustration = "gfx/interface/illustrations/decisions/mpo_decision_confederation.dds"
+
+	icon = {
+		reference = "gfx/interface/icons/flat_icons/confederations.dds"
+	}
+
+	##################################################
+	# Regions
+	##################################################
+	sub_regions = {
+		idc_confed_lands = {
+			icon = "gfx/interface/icons/flat_icons/confederations.dds"
+			map_color = { 0.55 0.45 0.25 }
+		}
+	}
+
+	##################################################
+	# On Actions
+	##################################################
+	on_start = {
+	}
+
+	on_end = {
+	}
+
+	on_monthly = {
+		if = {
+			limit = {
+				NOT = { exists = var:idc_confederation }
+			}
+			end_situation = yes
+		}
+		else = {
+			var:idc_confederation = {
+				idc_monthly_update_effect = yes
+			}
+		}
+	}
+
+	on_yearly = {
+		if = {
+			limit = { exists = var:idc_confederation }
+			var:idc_confederation = {
+				idc_yearly_update_effect = yes
+			}
+		}
+	}
+
+	on_join = {
+	}
+
+	on_leave = {
+	}
+
+	##################################################
+	# Participant groups = political stances
+	# Read order is first valid. Confederalist is the catch-all.
+	##################################################
+	participant_groups = {
+		idc_separatist = {
+			icon = "gfx/interface/icons/flat_icons/faction_against_liege.dds"
+			map_color = rgb{ 190 60 50 }
+			auto_add_rulers = yes
+			auto_add_landless_rulers = no
+			require_realm_in_sub_region = yes
+			is_character_valid = {
+				idc_is_participant_of_situation_trigger = { SITUATION = scope:situation }
+				var:idc_stance ?= flag:separatist
+			}
+		}
+		idc_authoritarian = {
+			icon = "gfx/interface/icons/flat_icons/knight.dds"
+			map_color = rgb{ 120 40 120 }
+			auto_add_rulers = yes
+			auto_add_landless_rulers = no
+			require_realm_in_sub_region = yes
+			is_character_valid = {
+				idc_is_participant_of_situation_trigger = { SITUATION = scope:situation }
+				var:idc_stance ?= flag:authoritarian
+			}
+		}
+		idc_centralist = {
+			icon = "gfx/interface/icons/flat_icons/council.dds"
+			map_color = rgb{ 60 110 190 }
+			auto_add_rulers = yes
+			auto_add_landless_rulers = no
+			require_realm_in_sub_region = yes
+			is_character_valid = {
+				idc_is_participant_of_situation_trigger = { SITUATION = scope:situation }
+				var:idc_stance ?= flag:centralist
+			}
+		}
+		idc_particularist = {
+			icon = "gfx/interface/icons/flat_icons/stewardship.dds"
+			map_color = rgb{ 200 160 50 }
+			auto_add_rulers = yes
+			auto_add_landless_rulers = no
+			require_realm_in_sub_region = yes
+			is_character_valid = {
+				idc_is_participant_of_situation_trigger = { SITUATION = scope:situation }
+				var:idc_stance ?= flag:particularist
+			}
+		}
+		idc_confederalist = {
+			icon = "gfx/interface/icons/flat_icons/confederations.dds"
+			map_color = rgb{ 80 160 90 }
+			auto_add_rulers = yes
+			auto_add_landless_rulers = no
+			require_realm_in_sub_region = yes
+			is_character_valid = {
+				idc_is_participant_of_situation_trigger = { SITUATION = scope:situation }
+			}
+		}
+	}
+
+	##################################################
+	# Phases (plan 4.5). Transitions are driven by catalyst points AND by
+	# the monthly threshold check in idc_phase_check_effect.
+	##################################################
+	start_phase = idc_phase_established
+
+	phases = {
+		# Phase I - a loose union, members content with the arrangement
+		idc_phase_established = {
+			icon = "gfx/interface/icons/flat_icons/confederations.dds"
+			illustration = "gfx/interface/illustrations/decisions/mpo_decision_confederation.dds"
+
+			parameters = {
+				idc_phase_param_established = yes
+			}
+
+			on_start = {
+				idc_on_phase_start_effect = { INDEX = 1 }
+			}
+
+			future_phases = {
+				idc_phase_awakening = {
+					takeover_type = points
+					takeover_points = 100
+					catalysts = {
+						catalyst_idc_reform_proposed = 30
+						catalyst_idc_member_war = 25
+						catalyst_idc_rights_violated = 25
+						catalyst_idc_contested_election = 20
+						catalyst_idc_economic_crisis = 15
+					}
+				}
+			}
+
+			modifier_sets = {
+				idc_established_set = {
+					icon = "gfx/interface/icons/flat_icons/confederations.dds"
+					all = {
+						character_modifier = {
+							fellow_confederation_member_opinion = 10
+						}
+					}
+					idc_confederalist = {
+						character_modifier = {
+							monthly_prestige = 0.5
+						}
+					}
+					idc_particularist = {
+						character_modifier = {
+							domain_tax_mult = 0.05
+						}
+					}
+					idc_centralist = {
+						character_modifier = {
+							diplomacy = 1
+						}
+					}
+				}
+			}
+		}
+
+		# Phase II - demands for reform, blocs start to form
+		idc_phase_awakening = {
+			icon = "gfx/interface/icons/flat_icons/confederations.dds"
+			illustration = "gfx/interface/illustrations/decisions/decision_realm.dds"
+
+			parameters = {
+				idc_phase_param_awakening = yes
+			}
+
+			on_start = {
+				idc_on_phase_start_effect = { INDEX = 2 }
+			}
+
+			future_phases = {
+				idc_phase_struggle = {
+					takeover_type = points
+					takeover_points = 100
+					catalysts = {
+						catalyst_idc_member_war = 40
+						catalyst_idc_leader_died = 25
+						catalyst_idc_contested_election = 30
+						catalyst_idc_rights_violated = 30
+						catalyst_idc_failed_proposal = 20
+						catalyst_idc_economic_crisis = 20
+					}
+				}
+				idc_phase_established = {
+					takeover_type = points
+					takeover_points = 100
+					catalysts = {
+						catalyst_idc_unity_promoted = 25
+						catalyst_idc_external_threat_won = 40
+					}
+				}
+			}
+
+			modifier_sets = {
+				idc_awakening_set = {
+					icon = "gfx/interface/icons/flat_icons/confederations.dds"
+					all = {
+						character_modifier = {
+							fellow_confederation_member_opinion = 5
+						}
+					}
+					idc_centralist = {
+						character_modifier = {
+							diplomacy = 1
+							monthly_prestige = 0.5
+						}
+					}
+					idc_particularist = {
+						character_modifier = {
+							domain_tax_mult = 0.05
+						}
+					}
+					idc_separatist = {
+						character_modifier = {
+							intrigue = 1
+						}
+					}
+				}
+			}
+		}
+
+		# Phase III - who should control the confederation?
+		idc_phase_struggle = {
+			icon = "gfx/interface/icons/flat_icons/confederations.dds"
+			illustration = "gfx/interface/illustrations/decisions/decision_byz_throne.dds"
+
+			parameters = {
+				idc_phase_param_struggle = yes
+			}
+
+			on_start = {
+				idc_on_phase_start_effect = { INDEX = 3 }
+			}
+
+			future_phases = {
+				idc_phase_crisis = {
+					takeover_type = points
+					takeover_points = 100
+					catalysts = {
+						catalyst_idc_member_war = 40
+						catalyst_idc_contested_election = 30
+						catalyst_idc_constitution_proposed = 40
+						catalyst_idc_ultimatum = 50
+						catalyst_idc_rights_violated = 25
+					}
+				}
+				idc_phase_awakening = {
+					takeover_type = points
+					takeover_points = 100
+					catalysts = {
+						catalyst_idc_unity_promoted = 25
+						catalyst_idc_external_threat_won = 40
+						catalyst_idc_mediation_success = 30
+					}
+				}
+			}
+
+			modifier_sets = {
+				idc_struggle_set = {
+					icon = "gfx/interface/icons/flat_icons/confederations.dds"
+					all = {
+						character_modifier = {
+							fellow_confederation_member_opinion = -5
+						}
+					}
+					idc_centralist = {
+						character_modifier = {
+							diplomacy = 2
+						}
+					}
+					idc_authoritarian = {
+						character_modifier = {
+							martial = 1
+							levy_size = 0.05
+						}
+					}
+					idc_separatist = {
+						character_modifier = {
+							intrigue = 1
+						}
+					}
+					idc_confederalist = {
+						character_modifier = {
+							monthly_prestige = 0.5
+						}
+					}
+				}
+			}
+		}
+
+		# Phase IV - the constitutional crisis; endings become available
+		idc_phase_crisis = {
+			icon = "gfx/interface/icons/flat_icons/confederations.dds"
+			illustration = "gfx/interface/illustrations/decisions/decision_siege_warfare.dds"
+
+			parameters = {
+				idc_phase_param_crisis = yes
+			}
+
+			on_start = {
+				idc_on_phase_start_effect = { INDEX = 4 }
+			}
+
+			future_phases = {
+				idc_phase_struggle = {
+					takeover_type = points
+					takeover_points = 100
+					catalysts = {
+						catalyst_idc_failed_proposal = 40
+						catalyst_idc_unity_promoted = 20
+						catalyst_idc_mediation_success = 30
+						catalyst_idc_external_threat_won = 30
+					}
+				}
+			}
+
+			modifier_sets = {
+				idc_crisis_set = {
+					icon = "gfx/interface/icons/flat_icons/confederations.dds"
+					all = {
+						character_modifier = {
+							fellow_confederation_member_opinion = -15
+						}
+					}
+					idc_authoritarian = {
+						character_modifier = {
+							levy_size = 0.1
+							dread_baseline_add = 10
+						}
+					}
+					idc_centralist = {
+						character_modifier = {
+							diplomacy = 2
+							monthly_prestige = 1
+						}
+					}
+					idc_separatist = {
+						character_modifier = {
+							intrigue = 2
+						}
+					}
+					idc_particularist = {
+						character_modifier = {
+							levy_size = 0.05
+						}
+					}
+				}
+			}
+		}
+	}
+}

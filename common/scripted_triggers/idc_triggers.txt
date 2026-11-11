@@ -1,0 +1,150 @@
+##################################################
+# Indepth Confederation - scripted triggers
+##################################################
+
+# Character is a member of a political (idc) confederation
+idc_is_political_member_trigger = {
+	exists = confederation
+	confederation = { has_variable = idc_political }
+}
+
+# Character may sit in a stance group of the given situation
+idc_is_participant_of_situation_trigger = {
+	is_landed = yes
+	is_independent_ruler = yes
+	exists = confederation
+	confederation = {
+		has_variable = idc_political
+		var:idc_situation ?= $SITUATION$
+	}
+}
+
+# Character leads their political confederation
+idc_is_leader_trigger = {
+	exists = confederation
+	exists = confederation.var:idc_leader
+	confederation.var:idc_leader = this
+}
+
+idc_phase_at_least_trigger = {
+	idc_is_political_member_trigger = yes
+	confederation.var:idc_phase_index >= $PHASE$
+}
+
+idc_phase_is_trigger = {
+	idc_is_political_member_trigger = yes
+	confederation.var:idc_phase_index = $PHASE$
+}
+
+idc_has_institution_trigger = {
+	idc_is_political_member_trigger = yes
+	confederation.var:idc_inst_$INST$ >= 1
+}
+
+idc_right_protected_trigger = {
+	idc_is_political_member_trigger = yes
+	confederation.var:idc_right_$RIGHT$ >= 1
+}
+
+idc_election_open_trigger = {
+	idc_is_political_member_trigger = yes
+	confederation.var:idc_election_open >= 1
+}
+
+idc_vote_open_trigger = {
+	idc_is_political_member_trigger = yes
+	confederation.var:idc_vote_open >= 1
+}
+
+idc_founding_open_trigger = {
+	idc_is_political_member_trigger = yes
+	confederation.var:idc_founding_open >= 1
+}
+
+idc_ultimatum_open_trigger = {
+	idc_is_political_member_trigger = yes
+	confederation.var:idc_ultimatum_open >= 1
+}
+
+# Anything big already running blocks starting another big procedure
+idc_procedure_running_trigger = {
+	OR = {
+		idc_election_open_trigger = yes
+		idc_vote_open_trigger = yes
+		idc_founding_open_trigger = yes
+		idc_ultimatum_open_trigger = yes
+	}
+}
+
+idc_is_candidate_trigger = {
+	exists = confederation
+	OR = {
+		confederation.var:idc_candidate_1 ?= this
+		confederation.var:idc_candidate_2 ?= this
+		confederation.var:idc_candidate_3 ?= this
+		confederation.var:idc_candidate_4 ?= this
+	}
+}
+
+idc_candidate_slot_free_trigger = {
+	exists = confederation
+	confederation = {
+		OR = {
+			NOT = { exists = var:idc_candidate_1 }
+			NOT = { exists = var:idc_candidate_2 }
+			NOT = { exists = var:idc_candidate_3 }
+			NOT = { exists = var:idc_candidate_4 }
+		}
+	}
+}
+
+# Can found or join a political confederation
+idc_valid_new_member_trigger = {
+	is_playable_character = yes
+	is_landed = yes
+	is_independent_ruler = yes
+	is_confederation_member = no
+	is_tributary = no
+	highest_held_title_tier >= tier_county
+	highest_held_title_tier <= tier_kingdom
+	NOT = { government_has_flag = government_is_landless_adventurer }
+	NOT = { has_character_flag = idc_recently_left_confederation }
+}
+
+# Two characters are neighbours (or one is the neighbour of a member of the other's confederation)
+idc_neighbor_of_trigger = {
+	OR = {
+		any_neighboring_top_liege_realm_owner = { this = $TARGET$ }
+		AND = {
+			exists = confederation
+			confederation = {
+				any_confederation_member = {
+					any_neighboring_top_liege_realm_owner = { this = $TARGET$ }
+				}
+			}
+		}
+	}
+}
+
+# Both characters belong to the same political confederation
+idc_same_confederation_trigger = {
+	idc_is_political_member_trigger = yes
+	exists = $TARGET$.confederation
+	confederation = $TARGET$.confederation
+}
+
+# Character has an ambition (public or secret)
+idc_has_ambition_trigger = {
+	var:idc_ambition ?= flag:$AMBITION$
+}
+
+# Members at war with each other inside this character's confederation
+idc_at_war_with_fellow_member_trigger = {
+	save_temporary_scope_as = idc_war_self
+	exists = confederation
+	confederation = {
+		any_confederation_member = {
+			is_at_war_with = scope:idc_war_self
+		}
+	}
+}

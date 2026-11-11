@@ -1,0 +1,339 @@
+##################################################
+# Indepth Confederation - military domination (plan 4.9)
+# 0001 The Ambitious Commander, 0002 The Refusal to Obey, 0003 The Armed Assembly (pulse)
+# 0100 the ultimatum: member's answer
+# 0101 a member asks the issuer for terms
+# 0110 the ultimatum is resolved
+# 0120 the dictator chooses a regime
+# 0130 the War for Supremacy is lost
+##################################################
+
+namespace = idc_domination
+
+# The Ambitious Commander
+idc_domination.0001 = {
+	type = character_event
+	title = idc_domination.0001.t
+	desc = idc_domination.0001.desc
+	theme = martial
+	left_portrait = {
+		character = root
+		animation = personality_bold
+	}
+
+	trigger = {
+		idc_is_political_member_trigger = yes
+		NOT = { exists = var:idc_ambition }
+		max_military_strength > {
+			value = root.confederation.idc_avg_military_value
+			multiply = 1.5
+		}
+	}
+
+	# Take the path of supremacy, quietly
+	option = {
+		name = idc_domination.0001.a
+		set_variable = { name = idc_ambition value = flag:supremacy }
+		add_secret = { type = secret_idc_ambition }
+		idc_change_domination_effect = { VALUE = 10 }
+		idc_recalc_stance_effect = { FRESH = no }
+		ai_chance = {
+			base = 20
+			modifier = {
+				add = 40
+				OR = {
+					has_trait = ambitious
+					has_trait = wrathful
+				}
+			}
+		}
+	}
+	# Reassure the other members
+	option = {
+		name = idc_domination.0001.b
+		add_prestige = minor_prestige_value
+		confederation = { change_cohesion = 3 }
+		ai_chance = {
+			base = 50
+			modifier = { add = 20 has_trait = humble }
+		}
+	}
+}
+
+# The Refusal to Obey. root = leader
+idc_domination.0002 = {
+	type = character_event
+	title = idc_domination.0002.t
+	desc = idc_domination.0002.desc
+	theme = realm
+	left_portrait = {
+		character = root
+		animation = anger
+	}
+	right_portrait = {
+		character = scope:idc_defiant
+		animation = dismissal
+	}
+
+	trigger = {
+		idc_is_leader_trigger = yes
+		confederation = {
+			any_confederation_member = {
+				this != root
+				var:idc_stance ?= flag:authoritarian
+				opinion = { target = root value < 0 }
+			}
+		}
+	}
+
+	immediate = {
+		confederation = {
+			random_confederation_member = {
+				limit = {
+					this != root
+					var:idc_stance ?= flag:authoritarian
+					opinion = { target = root value < 0 }
+				}
+				save_scope_as = idc_defiant
+			}
+		}
+	}
+
+	# Rebuke them before the other members
+	option = {
+		name = idc_domination.0002.a
+		idc_change_mandate_effect = { VALUE = 5 }
+		confederation = { idc_change_tension_effect = { VALUE = 5 } }
+		scope:idc_defiant = {
+			add_opinion = {
+				target = root
+				modifier = idc_dispute_sided_against_opinion
+			}
+		}
+		ai_chance = {
+			base = 50
+			modifier = { add = 20 has_trait = brave }
+		}
+	}
+	# Let it pass
+	option = {
+		name = idc_domination.0002.b
+		idc_change_mandate_effect = { VALUE = -5 }
+		scope:idc_defiant = {
+			idc_change_domination_effect = { VALUE = 5 }
+		}
+		ai_chance = {
+			base = 50
+			modifier = { add = 20 has_trait = craven }
+		}
+	}
+}
+
+# The Armed Assembly. root = supremacy aspirant
+idc_domination.0003 = {
+	type = character_event
+	title = idc_domination.0003.t
+	desc = idc_domination.0003.desc
+	theme = martial
+	left_portrait = {
+		character = root
+		animation = personality_bold
+	}
+
+	trigger = {
+		var:idc_ambition ?= flag:supremacy
+		idc_phase_at_least_trigger = { PHASE = 3 }
+	}
+
+	option = {
+		name = idc_domination.0003.a
+		idc_change_domination_effect = { VALUE = 10 }
+		add_dread = 10
+		confederation = { idc_change_tension_effect = { VALUE = 10 } }
+		ai_chance = { base = 60 }
+	}
+	option = {
+		name = idc_domination.0003.b
+		idc_change_domination_effect = { VALUE = 3 }
+		add_prestige = minor_prestige_value
+		ai_chance = { base = 40 }
+	}
+}
+
+# The ultimatum: your answer. scope:idc_issuer
+idc_domination.0100 = {
+	type = character_event
+	title = idc_domination.0100.t
+	desc = idc_domination.0100.desc
+	theme = war
+	left_portrait = {
+		character = root
+		animation = fear
+	}
+	right_portrait = {
+		character = scope:idc_issuer
+		animation = rage
+	}
+
+	trigger = {
+		idc_ultimatum_open_trigger = yes
+		exists = scope:idc_issuer
+	}
+
+	# Submit
+	option = {
+		name = idc_domination.0100.a
+		set_variable = { name = idc_ultimatum value = flag:submit }
+	}
+	# Negotiate terms
+	option = {
+		name = idc_domination.0100.b
+		set_variable = { name = idc_ultimatum value = flag:resist }
+		save_scope_as = idc_negotiator
+		scope:idc_issuer = { trigger_event = idc_domination.0101 }
+	}
+	# Resist
+	option = {
+		name = idc_domination.0100.c
+		set_variable = { name = idc_ultimatum value = flag:resist }
+	}
+	# Seek foreign protection (plan 4.10)
+	option = {
+		name = idc_domination.0100.d
+		trigger = {
+			any_neighboring_top_liege_realm_owner = {
+				NOT = { idc_same_confederation_trigger = { TARGET = root } }
+				highest_held_title_tier > root.highest_held_title_tier
+			}
+		}
+		random_neighboring_top_liege_realm_owner = {
+			limit = {
+				NOT = { idc_same_confederation_trigger = { TARGET = root } }
+				highest_held_title_tier > root.highest_held_title_tier
+			}
+			save_scope_as = idc_protector
+		}
+		custom_tooltip = idc_seek_protection_accept_tt
+		hidden_effect = {
+			idc_seek_protection_effect = { PROTECTOR = scope:idc_protector }
+		}
+	}
+}
+
+# A member asks for terms. root = issuer, scope:idc_negotiator
+idc_domination.0101 = {
+	type = character_event
+	title = idc_domination.0101.t
+	desc = idc_domination.0101.desc
+	theme = war
+	left_portrait = {
+		character = root
+		animation = thinking
+	}
+	right_portrait = {
+		character = scope:idc_negotiator
+		animation = worry
+	}
+
+	trigger = {
+		exists = scope:idc_negotiator
+		idc_ultimatum_open_trigger = yes
+	}
+
+	# Pay them for their submission
+	option = {
+		name = idc_domination.0101.a
+		pay_short_term_gold = {
+			target = scope:idc_negotiator
+			gold = 100
+		}
+		scope:idc_negotiator = {
+			set_variable = { name = idc_ultimatum value = flag:submit }
+		}
+		ai_chance = {
+			base = 60
+			modifier = {
+				add = -50
+				gold < 100
+			}
+		}
+	}
+	# No terms
+	option = {
+		name = idc_domination.0101.b
+		ai_chance = { base = 40 }
+	}
+}
+
+# The ultimatum is resolved. scope:idc_issuer
+idc_domination.0110 = {
+	type = character_event
+	title = idc_domination.0110.t
+	desc = idc_domination.0110.desc
+	theme = war
+	left_portrait = {
+		character = scope:idc_issuer
+		animation = personality_bold
+	}
+
+	trigger = {
+		exists = scope:idc_issuer
+	}
+
+	option = {
+		name = idc_domination.0110.a
+	}
+}
+
+# The dictator chooses a regime (plan 9.2). root = dictator
+idc_domination.0120 = {
+	type = character_event
+	title = idc_domination.0120.t
+	desc = idc_domination.0120.desc
+	theme = crown
+	left_portrait = {
+		character = root
+		animation = personality_bold
+	}
+
+	option = {
+		name = idc_domination.0120.a
+		add_realm_law_skip_effects = idc_regime_military_rule
+		ai_chance = {
+			base = 40
+			modifier = { add = 20 martial >= 12 }
+		}
+	}
+	option = {
+		name = idc_domination.0120.b
+		add_realm_law_skip_effects = idc_regime_personal_rule
+		ai_chance = {
+			base = 30
+			modifier = { add = 20 intrigue >= 12 }
+		}
+	}
+	option = {
+		name = idc_domination.0120.c
+		add_realm_law_skip_effects = idc_regime_authoritarian_crown
+		ai_chance = {
+			base = 30
+			modifier = { add = 20 diplomacy >= 12 }
+		}
+	}
+}
+
+# The War for Supremacy is lost. root = failed dictator
+idc_domination.0130 = {
+	type = character_event
+	title = idc_domination.0130.t
+	desc = idc_domination.0130.desc
+	theme = war
+	left_portrait = {
+		character = root
+		animation = shame
+	}
+
+	option = {
+		name = idc_domination.0130.a
+	}
+}

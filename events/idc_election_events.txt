@@ -1,0 +1,106 @@
+##################################################
+# Indepth Confederation - leadership elections (plan 4.7)
+# 0001 an election is called: stand, back a candidate or abstain
+# 0010 result
+##################################################
+
+namespace = idc_election
+
+idc_election.0001 = {
+	type = character_event
+	title = idc_election.0001.t
+	desc = idc_election.0001.desc
+	theme = diplomacy
+	left_portrait = {
+		character = root
+		animation = thinking
+	}
+	right_portrait = {
+		character = confederation.var:idc_candidate_1
+		animation = personality_rational
+		trigger = { exists = confederation.var:idc_candidate_1 }
+	}
+
+	trigger = {
+		idc_election_open_trigger = yes
+	}
+
+	# Stand yourself
+	option = {
+		name = idc_election.0001.a
+		trigger = {
+			NOT = { idc_is_candidate_trigger = yes }
+			idc_candidate_slot_free_trigger = yes
+		}
+		custom_tooltip = idc_stand_for_leadership_effect_tt
+		idc_add_candidate_self_effect = yes
+	}
+	# Back one of the declared candidates
+	option = {
+		name = idc_election.0001.b
+		trigger = {
+			exists = confederation.var:idc_candidate_1
+			NOT = { confederation.var:idc_candidate_1 = root }
+		}
+		set_variable = { name = idc_backs value = confederation.var:idc_candidate_1 }
+	}
+	option = {
+		name = idc_election.0001.c
+		trigger = {
+			exists = confederation.var:idc_candidate_2
+			NOT = { confederation.var:idc_candidate_2 = root }
+		}
+		set_variable = { name = idc_backs value = confederation.var:idc_candidate_2 }
+	}
+	option = {
+		name = idc_election.0001.d
+		trigger = {
+			exists = confederation.var:idc_candidate_3
+			NOT = { confederation.var:idc_candidate_3 = root }
+		}
+		set_variable = { name = idc_backs value = confederation.var:idc_candidate_3 }
+	}
+	option = {
+		name = idc_election.0001.e
+		trigger = {
+			exists = confederation.var:idc_candidate_4
+			NOT = { confederation.var:idc_candidate_4 = root }
+		}
+		set_variable = { name = idc_backs value = confederation.var:idc_candidate_4 }
+	}
+	# Decide later (Back Candidate interaction in the confederation tab)
+	option = {
+		name = idc_election.0001.f
+	}
+}
+
+# Election result. scope:idc_election_winner, scope:idc_election_contested (optional)
+idc_election.0010 = {
+	type = character_event
+	title = idc_election.0010.t
+	desc = {
+		desc = idc_election.0010.desc
+		triggered_desc = {
+			trigger = { exists = scope:idc_election_contested }
+			desc = idc_election.0010.desc.contested
+		}
+	}
+	theme = diplomacy
+	left_portrait = {
+		character = scope:idc_election_winner
+		animation = happiness
+	}
+
+	trigger = {
+		exists = scope:idc_election_winner
+	}
+
+	option = {
+		name = idc_election.0010.a
+		trigger = { root = scope:idc_election_winner }
+	}
+	option = {
+		name = idc_election.0010.b
+		trigger = { NOT = { root = scope:idc_election_winner } }
+	}
+}

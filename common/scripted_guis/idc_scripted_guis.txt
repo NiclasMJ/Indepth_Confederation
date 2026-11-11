@@ -1,0 +1,86 @@
+##################################################
+# Indepth Confederation - scripted GUIs (plan 6.3/6.4)
+# Visibility checks only - no gameplay runs from the GUI.
+# Root = the player. Saved scopes:
+#   idc_gui_conf   = the confederation shown in the window
+#   idc_gui_target = a character in the member list
+##################################################
+
+# Gate: the confederation in the window is one of ours
+idc_is_political_confed_sgui = {
+	scope = character
+	saved_scopes = { idc_gui_conf }
+	is_shown = {
+		scope:idc_gui_conf = { has_variable = idc_political }
+	}
+}
+
+idc_has_leader_sgui = {
+	scope = character
+	saved_scopes = { idc_gui_conf }
+	is_shown = {
+		exists = scope:idc_gui_conf.var:idc_leader
+	}
+}
+
+idc_has_vote_proposer_sgui = {
+	scope = character
+	saved_scopes = { idc_gui_conf }
+	is_shown = {
+		exists = scope:idc_gui_conf.var:idc_vote_proposer
+	}
+}
+
+idc_candidate_1_sgui = {
+	scope = character
+	saved_scopes = { idc_gui_conf }
+	is_shown = {
+		exists = scope:idc_gui_conf.var:idc_candidate_1
+	}
+}
+idc_candidate_2_sgui = {
+	scope = character
+	saved_scopes = { idc_gui_conf }
+	is_shown = {
+		exists = scope:idc_gui_conf.var:idc_candidate_2
+	}
+}
+idc_candidate_3_sgui = {
+	scope = character
+	saved_scopes = { idc_gui_conf }
+	is_shown = {
+		exists = scope:idc_gui_conf.var:idc_candidate_3
+	}
+}
+idc_candidate_4_sgui = {
+	scope = character
+	saved_scopes = { idc_gui_conf }
+	is_shown = {
+		exists = scope:idc_gui_conf.var:idc_candidate_4
+	}
+}
+
+# Member list: the character is a member of a political confederation
+idc_is_political_member_sgui = {
+	scope = character
+	saved_scopes = { idc_gui_target }
+	is_shown = {
+		scope:idc_gui_target = { idc_is_political_member_trigger = yes }
+	}
+}
+
+idc_target_is_leader_sgui = {
+	scope = character
+	saved_scopes = { idc_gui_target }
+	is_shown = {
+		scope:idc_gui_target = { idc_is_leader_trigger = yes }
+	}
+}
+
+idc_target_has_backs_sgui = {
+	scope = character
+	saved_scopes = { idc_gui_target }
+	is_shown = {
+		scope:idc_gui_target = { exists = var:idc_backs }
+	}
+}

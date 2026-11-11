@@ -1,0 +1,424 @@
+##################################################
+# Indepth Confederation - wars
+# idc_war_for_supremacy_cb  - script only (ultimatum, plan 4.9)
+# idc_separatist_war_cb     - script only (violent dissolution, plan 4.11)
+# idc_founding_claim_cb     - declarable: founding monarch vs members who refused the crown
+# idc_restore_union_cb      - declarable: leader vs member who seceded without the right to
+##################################################
+
+idc_war_for_supremacy_cb = {
+	icon = fp3_house_unification_cb
+	group = event
+	target_titles = none
+	target_title_tier = all
+	ignore_effect = change_title_holder
+	allow_hostages = no
+
+	attacker_score_from_occupation_scale = 150
+	attacker_score_from_battles_scale = 150
+	defender_score_from_battles_scale = 150
+	max_attacker_score_from_occupation = 150
+	max_defender_score_from_occupation = 150
+
+	allowed_for_character = {
+		always = yes
+	}
+	allowed_against_character = {
+		always = yes
+	}
+	valid_to_start = {
+		always = yes
+	}
+
+	on_declaration = {
+		on_declared_war = yes
+	}
+
+	on_victory_desc = {
+		desc = idc_war_for_supremacy_victory_desc
+	}
+	on_victory = {
+		scope:attacker = { save_scope_as = idc_dictator }
+		scope:war = {
+			every_war_defender = {
+				add_to_list = idc_defeated
+			}
+		}
+		scope:idc_dictator = {
+			idc_ensure_outranks_list_effect = { LIST = idc_defeated }
+			idc_vassalize_list_effect = { LIST = idc_defeated }
+			idc_change_domination_effect = { VALUE = 30 }
+			idc_establish_dictatorship_effect = yes
+			add_truce_attacker_victory_effect = yes
+		}
+	}
+
+	on_white_peace_desc = {
+		desc = idc_war_for_supremacy_white_peace_desc
+	}
+	on_white_peace = {
+		scope:attacker = {
+			idc_change_domination_effect = { VALUE = -30 }
+			confederation ?= {
+				idc_change_tension_effect = { VALUE = 15 }
+			}
+		}
+		add_truce_white_peace_effect = yes
+	}
+
+	on_defeat_desc = {
+		desc = idc_war_for_supremacy_defeat_desc
+	}
+	on_defeat = {
+		scope:attacker = {
+			save_scope_as = idc_failed_dictator
+			set_variable = { name = idc_domination value = 0 }
+			remove_variable = idc_ambition
+			add_prestige = {
+				value = major_prestige_value
+				multiply = -1
+			}
+			trigger_event = idc_domination.0130
+			confederation ?= {
+				save_scope_as = idc_conf
+				idc_change_tension_effect = { VALUE = -10 }
+				if = {
+					limit = { exists = var:idc_situation }
+					var:idc_situation.situation_sub_region:idc_confed_lands = {
+						change_phase = { phase = idc_phase_struggle }
+					}
+				}
+				remove_confederation_member = scope:idc_failed_dictator
+			}
+		}
+		scope:war = {
+			every_war_defender = {
+				add_prestige = medium_prestige_value
+			}
+		}
+		add_truce_attacker_defeat_effect = yes
+	}
+
+	on_invalidated = {
+	}
+
+	on_primary_attacker_death = invalidate
+	on_primary_defender_death = inherit
+
+	war_name = "IDC_WAR_FOR_SUPREMACY_NAME"
+	war_name_base = "IDC_WAR_FOR_SUPREMACY_NAME_BASE"
+	cb_name = "IDC_WAR_FOR_SUPREMACY_CB_NAME"
+	interface_priority = 90
+}
+
+idc_separatist_war_cb = {
+	icon = dissolution_war
+	group = event
+	target_titles = none
+	target_title_tier = all
+	ignore_effect = change_title_holder
+	allow_hostages = no
+
+	attacker_score_from_occupation_scale = 120
+	attacker_score_from_battles_scale = 120
+	defender_score_from_battles_scale = 120
+	max_attacker_score_from_occupation = 150
+	max_defender_score_from_occupation = 150
+
+	allowed_for_character = {
+		always = yes
+	}
+	allowed_against_character = {
+		always = yes
+	}
+	valid_to_start = {
+		always = yes
+	}
+
+	on_declaration = {
+		on_declared_war = yes
+	}
+
+	on_victory_desc = {
+		desc = idc_separatist_war_victory_desc
+	}
+	# The separatists win: the confederation is dismantled
+	on_victory = {
+		scope:defender = {
+			add_prestige = {
+				value = major_prestige_value
+				multiply = -1
+			}
+		}
+		scope:attacker = {
+			add_prestige = medium_prestige_value
+			confederation ?= {
+				every_confederation_member = {
+					limit = { is_ai = no }
+					trigger_event = idc_dissolution.0110
+				}
+				idc_end_confederation_effect = yes
+			}
+		}
+		add_truce_attacker_victory_effect = yes
+	}
+
+	on_white_peace_desc = {
+		desc = idc_separatist_war_white_peace_desc
+	}
+	on_white_peace = {
+		scope:defender.confederation ?= {
+			idc_change_tension_effect = { VALUE = -10 }
+		}
+		add_truce_white_peace_effect = yes
+	}
+
+	on_defeat_desc = {
+		desc = idc_separatist_war_defeat_desc
+	}
+	# The loyalists win: the union survives, stronger
+	on_defeat = {
+		scope:defender = {
+			idc_change_mandate_effect = { VALUE = 15 }
+			add_prestige = medium_prestige_value
+			confederation ?= {
+				save_scope_as = idc_conf
+				set_variable = { name = idc_right_secession value = 0 }
+				change_cohesion = 20
+				idc_change_centralization_effect = { VALUE = 15 }
+				idc_change_tension_effect = { VALUE = -15 }
+				every_confederation_member = {
+					limit = { var:idc_stance ?= flag:separatist }
+					set_variable = { name = idc_grievance value = 0 }
+					add_character_modifier = {
+						modifier = idc_separatist_defeated_modifier
+						years = 10
+					}
+				}
+				every_confederation_member = {
+					limit = { is_ai = no }
+					trigger_event = idc_dissolution.0111
+				}
+			}
+		}
+		add_truce_attacker_defeat_effect = yes
+	}
+
+	on_invalidated = {
+	}
+
+	on_primary_attacker_death = inherit
+	on_primary_defender_death = inherit
+
+	war_name = "IDC_SEPARATIST_WAR_NAME"
+	war_name_base = "IDC_SEPARATIST_WAR_NAME_BASE"
+	cb_name = "IDC_SEPARATIST_WAR_CB_NAME"
+	interface_priority = 90
+}
+
+idc_founding_claim_cb = {
+	icon = make_tributary_cb
+	group = vassalization
+	target_titles = none
+	target_title_tier = all
+	ignore_effect = change_title_holder
+	ai_only_against_neighbors = yes
+
+	attacker_score_from_occupation_scale = 120
+	attacker_score_from_battles_scale = 120
+	defender_score_from_battles_scale = 120
+	max_attacker_score_from_occupation = 150
+	max_defender_score_from_occupation = 150
+
+	allowed_for_character = {
+		has_character_modifier = idc_founding_monarch_modifier
+	}
+	allowed_against_character = {
+		scope:defender = {
+			is_independent_ruler = yes
+			highest_held_title_tier < scope:attacker.highest_held_title_tier
+		}
+		scope:attacker = {
+			is_target_in_variable_list = {
+				name = idc_founding_targets
+				target = scope:defender
+			}
+		}
+	}
+
+	cost = {
+		prestige = {
+			value = medium_prestige_value
+			desc = CB_BASE_COST
+		}
+	}
+
+	on_declaration = {
+		on_declared_war = yes
+	}
+
+	on_victory_desc = {
+		desc = idc_founding_claim_victory_desc
+	}
+	on_victory = {
+		create_title_and_vassal_change = {
+			type = swear_fealty
+			save_scope_as = change
+			add_claim_on_loss = no
+		}
+		scope:defender = {
+			change_liege = {
+				liege = scope:attacker
+				change = scope:change
+			}
+		}
+		resolve_title_and_vassal_change = scope:change
+		scope:attacker = {
+			remove_list_variable = {
+				name = idc_founding_targets
+				target = scope:defender
+			}
+			add_prestige = major_prestige_value
+		}
+		add_truce_attacker_victory_effect = yes
+	}
+
+	on_white_peace_desc = {
+		desc = idc_founding_claim_white_peace_desc
+	}
+	on_white_peace = {
+		scope:attacker = {
+			remove_list_variable = {
+				name = idc_founding_targets
+				target = scope:defender
+			}
+		}
+		add_truce_white_peace_effect = yes
+	}
+
+	on_defeat_desc = {
+		desc = idc_founding_claim_defeat_desc
+	}
+	on_defeat = {
+		scope:attacker = {
+			remove_list_variable = {
+				name = idc_founding_targets
+				target = scope:defender
+			}
+			add_prestige = {
+				value = medium_prestige_value
+				multiply = -1
+			}
+		}
+		add_truce_attacker_defeat_effect = yes
+	}
+
+	on_primary_attacker_death = invalidate
+	on_primary_defender_death = inherit
+
+	war_name = "IDC_FOUNDING_CLAIM_WAR_NAME"
+	war_name_base = "IDC_FOUNDING_CLAIM_WAR_NAME_BASE"
+	cb_name = "IDC_FOUNDING_CLAIM_CB_NAME"
+	interface_priority = 70
+}
+
+idc_restore_union_cb = {
+	icon = bloc
+	group = vassalization
+	target_titles = none
+	target_title_tier = all
+	ignore_effect = change_title_holder
+	ai_only_against_neighbors = yes
+
+	attacker_score_from_occupation_scale = 120
+	attacker_score_from_battles_scale = 120
+	defender_score_from_battles_scale = 120
+	max_attacker_score_from_occupation = 150
+	max_defender_score_from_occupation = 150
+
+	allowed_for_character = {
+		idc_is_leader_trigger = yes
+	}
+	allowed_against_character = {
+		scope:defender = {
+			is_independent_ruler = yes
+			is_confederation_member = no
+		}
+		scope:attacker = {
+			is_target_in_variable_list = {
+				name = idc_secession_targets
+				target = scope:defender
+			}
+		}
+	}
+
+	cost = {
+		prestige = {
+			value = minor_prestige_value
+			desc = CB_BASE_COST
+		}
+	}
+
+	on_declaration = {
+		on_declared_war = yes
+	}
+
+	on_victory_desc = {
+		desc = idc_restore_union_victory_desc
+	}
+	on_victory = {
+		scope:attacker = {
+			remove_list_variable = {
+				name = idc_secession_targets
+				target = scope:defender
+			}
+			confederation ?= {
+				add_confederation_member = scope:defender
+				change_cohesion = 5
+			}
+			idc_change_mandate_effect = { VALUE = 10 }
+		}
+		scope:defender = {
+			add_character_flag = {
+				flag = idc_restored_to_union
+				years = 20
+			}
+		}
+		add_truce_attacker_victory_effect = yes
+	}
+
+	on_white_peace_desc = {
+		desc = idc_restore_union_white_peace_desc
+	}
+	on_white_peace = {
+		scope:attacker = {
+			remove_list_variable = {
+				name = idc_secession_targets
+				target = scope:defender
+			}
+		}
+		add_truce_white_peace_effect = yes
+	}
+
+	on_defeat_desc = {
+		desc = idc_restore_union_defeat_desc
+	}
+	on_defeat = {
+		scope:attacker = {
+			remove_list_variable = {
+				name = idc_secession_targets
+				target = scope:defender
+			}
+			idc_change_mandate_effect = { VALUE = -15 }
+		}
+		add_truce_attacker_defeat_effect = yes
+	}
+
+	on_primary_attacker_death = invalidate
+	on_primary_defender_death = inherit
+
+	war_name = "IDC_RESTORE_UNION_WAR_NAME"
+	war_name_base = "IDC_RESTORE_UNION_WAR_NAME_BASE"
+	cb_name = "IDC_RESTORE_UNION_CB_NAME"
+	interface_priority = 70
+}

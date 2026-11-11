@@ -1,0 +1,696 @@
+##################################################
+# Indepth Confederation - character interactions (plan section 5)
+##################################################
+
+##################################################
+# Founding and membership
+##################################################
+
+# Found a political confederation with a neighbouring independent ruler
+idc_propose_confederation_interaction = {
+	category = interaction_category_diplomacy
+	icon = offer_confederation_interaction
+	desc = idc_propose_confederation_interaction_desc
+	common_interaction = yes
+	popup_on_receive = yes
+	pause_on_receive = yes
+	cooldown_against_recipient = { years = 3 }
+
+	ai_targets = {
+		ai_recipients = neighboring_rulers
+	}
+	ai_frequency = 60
+
+	is_shown = {
+		scope:actor = {
+			idc_valid_new_member_trigger = yes
+		}
+		scope:recipient = {
+			this != scope:actor
+			is_independent_ruler = yes
+			is_landed = yes
+			is_confederation_member = no
+		}
+	}
+
+	is_valid_showing_failures_only = {
+		scope:recipient = {
+			idc_valid_new_member_trigger = yes
+		}
+		scope:actor = {
+			is_available_adult = yes
+		}
+	}
+
+	is_valid = {
+		scope:actor = {
+			NOT = { is_at_war_with = scope:recipient }
+			custom_tooltip = {
+				text = idc_must_be_neighbors_tt
+				idc_neighbor_of_trigger = { TARGET = scope:recipient }
+			}
+		}
+		scope:recipient = {
+			idc_valid_new_member_trigger = yes
+		}
+	}
+
+	cost = {
+		prestige = minor_prestige_value
+	}
+
+	on_accept = {
+		scope:actor = {
+			custom_tooltip = idc_propose_confederation_accept_tt
+			hidden_effect = {
+				idc_found_confederation_effect = { PARTNER = scope:recipient }
+			}
+		}
+	}
+
+	on_decline = {
+		scope:actor = {
+			add_opinion = {
+				target = scope:recipient
+				modifier = idc_refused_confederation_opinion
+			}
+		}
+	}
+
+	ai_accept = {
+		base = -20
+		opinion_modifier = {
+			who = scope:recipient
+			opinion_target = scope:actor
+			multiplier = 0.75
+		}
+		modifier = {
+			add = 20
+			desc = IDC_AI_SAME_CULTURE
+			scope:recipient = { has_same_culture_as = scope:actor }
+		}
+		modifier = {
+			add = 15
+			desc = IDC_AI_SAME_FAITH
+			scope:recipient.faith = scope:actor.faith
+		}
+		modifier = {
+			add = 25
+			desc = IDC_AI_STRONG_NEIGHBOR
+			scope:recipient = {
+				any_neighboring_top_liege_realm_owner = {
+					NOR = {
+						this = scope:actor
+						is_allied_to = scope:recipient
+					}
+					max_military_strength > {
+						value = scope:recipient.max_military_strength
+						multiply = 2
+					}
+				}
+			}
+		}
+		modifier = {
+			add = -30
+			desc = IDC_AI_PARANOID
+			scope:recipient = { has_trait = paranoid }
+		}
+		modifier = {
+			add = -1000
+			desc = IDC_AI_RIVAL
+			scope:recipient = {
+				OR = {
+					has_relation_rival = scope:actor
+					has_relation_nemesis = scope:actor
+				}
+			}
+		}
+	}
+
+	ai_potential = {
+		highest_held_title_tier <= tier_duchy
+	}
+
+	ai_will_do = {
+		base = 0
+		modifier = {
+			add = 30
+			any_neighboring_top_liege_realm_owner = {
+				max_military_strength > {
+					value = root.max_military_strength
+					multiply = 2
+				}
+			}
+		}
+		modifier = {
+			add = 20
+			has_trait = gregarious
+		}
+		modifier = {
+			add = 10
+			has_trait = diplomat
+		}
+	}
+}
+
+# Invite a neighbouring independent ruler into the confederation
+idc_invite_to_confederation_interaction = {
+	category = interaction_category_diplomacy
+	icon = offer_confederation_interaction
+	desc = idc_invite_to_confederation_interaction_desc
+	common_interaction = yes
+	popup_on_receive = yes
+	pause_on_receive = yes
+	cooldown_against_recipient = { years = 3 }
+
+	ai_targets = {
+		ai_recipients = neighboring_rulers
+	}
+	ai_frequency = 36
+
+	is_shown = {
+		scope:actor = {
+			idc_is_political_member_trigger = yes
+		}
+		scope:recipient = {
+			is_independent_ruler = yes
+			is_landed = yes
+			is_confederation_member = no
+		}
+	}
+
+	is_valid = {
+		scope:recipient = {
+			idc_valid_new_member_trigger = yes
+		}
+		scope:actor = {
+			NOT = { is_at_war_with = scope:recipient }
+			custom_tooltip = {
+				text = idc_must_be_neighbors_tt
+				idc_neighbor_of_trigger = { TARGET = scope:recipient }
+			}
+			custom_tooltip = {
+				text = idc_no_procedure_running_tt
+				NOT = { idc_founding_open_trigger = yes }
+				NOT = { idc_ultimatum_open_trigger = yes }
+			}
+		}
+	}
+
+	on_accept = {
+		scope:actor.confederation = {
+			custom_tooltip = idc_invite_accept_tt
+			hidden_effect = {
+				add_confederation_member = scope:recipient
+			}
+		}
+	}
+
+	ai_accept = {
+		base = -10
+		opinion_modifier = {
+			who = scope:recipient
+			opinion_target = scope:actor
+			multiplier = 0.5
+		}
+		modifier = {
+			add = 15
+			desc = IDC_AI_SAME_CULTURE
+			scope:recipient = { has_same_culture_as = scope:actor }
+		}
+		modifier = {
+			add = 15
+			desc = IDC_AI_SAME_FAITH
+			scope:recipient.faith = scope:actor.faith
+		}
+		modifier = {
+			add = 20
+			desc = IDC_AI_COHESIVE_CONFEDERATION
+			scope:actor.confederation = { cohesion >= 60 }
+		}
+		modifier = {
+			add = -20
+			desc = IDC_AI_DIVIDED_CONFEDERATION
+			scope:actor.confederation.var:idc_tension >= 60
+		}
+		modifier = {
+			add = -15
+			desc = IDC_AI_CENTRALIZED_CONFEDERATION
+			scope:actor.confederation.var:idc_centralization >= 60
+			scope:recipient = {
+				OR = {
+					has_trait = stubborn
+					has_trait = arrogant
+				}
+			}
+		}
+	}
+
+	ai_potential = {
+		idc_is_political_member_trigger = yes
+		OR = {
+			var:idc_stance ?= flag:confederalist
+			var:idc_stance ?= flag:centralist
+		}
+	}
+
+	ai_will_do = {
+		base = 20
+	}
+}
+
+##################################################
+# Elections (plan 4.7)
+##################################################
+
+# The actor declares support for a candidate
+idc_back_candidate_interaction = {
+	category = interaction_category_diplomacy
+	icon = offer_confederation_interaction
+	desc = idc_back_candidate_interaction_desc
+	auto_accept = yes
+
+	is_shown = {
+		scope:actor = {
+			idc_election_open_trigger = yes
+			idc_same_confederation_trigger = { TARGET = scope:recipient }
+		}
+		scope:recipient = {
+			idc_is_candidate_trigger = yes
+		}
+	}
+
+	is_valid_showing_failures_only = {
+		scope:actor = {
+			NOT = { var:idc_backs ?= scope:recipient }
+			NOT = { has_variable = idc_backs_forced }
+		}
+	}
+
+	on_accept = {
+		scope:actor = {
+			set_variable = {
+				name = idc_backs
+				value = scope:recipient
+			}
+		}
+		scope:recipient = {
+			add_opinion = {
+				target = scope:actor
+				modifier = idc_backed_me_opinion
+			}
+		}
+	}
+
+	ai_will_do = { base = 0 }
+}
+
+# A candidate calls in a hook to force a member's backing
+idc_pressure_vote_interaction = {
+	category = interaction_category_diplomacy
+	icon = offer_confederation_interaction
+	desc = idc_pressure_vote_interaction_desc
+	auto_accept = yes
+
+	is_shown = {
+		scope:actor = {
+			idc_is_candidate_trigger = yes
+			idc_same_confederation_trigger = { TARGET = scope:recipient }
+		}
+		scope:recipient = {
+			NOT = { idc_is_candidate_trigger = yes }
+		}
+	}
+
+	is_valid_showing_failures_only = {
+		scope:actor = {
+			has_usable_hook = scope:recipient
+		}
+		scope:recipient = {
+			NOT = { var:idc_backs ?= scope:actor }
+		}
+	}
+
+	on_accept = {
+		scope:actor = {
+			use_hook = scope:recipient
+		}
+		scope:recipient = {
+			set_variable = {
+				name = idc_backs
+				value = scope:actor
+			}
+			set_variable = {
+				name = idc_backs_forced
+				value = yes
+				months = 7
+			}
+		}
+	}
+
+	ai_targets = {
+		ai_recipients = hooked_characters
+	}
+	ai_frequency = 3
+
+	ai_potential = {
+		idc_is_candidate_trigger = yes
+	}
+
+	ai_will_do = { base = 100 }
+}
+
+# Promise a member a right in the coming realm (plan 4.8 concessions)
+idc_offer_concession_interaction = {
+	category = interaction_category_diplomacy
+	icon = offer_confederation_interaction
+	desc = idc_offer_concession_interaction_desc
+	auto_accept = yes
+
+	is_shown = {
+		scope:actor = {
+			idc_same_confederation_trigger = { TARGET = scope:recipient }
+			OR = {
+				idc_is_candidate_trigger = yes
+				confederation.var:idc_founding_candidate ?= scope:actor
+				var:idc_ambition ?= flag:unifier
+			}
+		}
+	}
+
+	is_valid_showing_failures_only = {
+		scope:recipient = {
+			NOT = { var:idc_promised_by ?= scope:actor }
+		}
+	}
+
+	cost = {
+		prestige = minor_prestige_value
+	}
+
+	on_accept = {
+		scope:recipient = {
+			set_variable = {
+				name = idc_promised_by
+				value = scope:actor
+			}
+			set_variable = { name = idc_req_council value = yes }
+			set_variable = { name = idc_req_succession value = yes }
+			add_opinion = {
+				target = scope:actor
+				modifier = idc_concession_opinion
+			}
+		}
+	}
+
+	ai_targets = {
+		ai_recipients = neighboring_rulers
+	}
+	ai_frequency = 12
+
+	ai_potential = {
+		idc_is_political_member_trigger = yes
+		OR = {
+			idc_is_candidate_trigger = yes
+			var:idc_ambition ?= flag:unifier
+		}
+	}
+
+	ai_will_do = {
+		base = 10
+		modifier = {
+			add = 30
+			scope:recipient = { var:idc_stance ?= flag:particularist }
+		}
+	}
+}
+
+##################################################
+# Institutions
+##################################################
+
+# End a war between two members by arbitration (Court or leader)
+idc_mediate_dispute_interaction = {
+	category = interaction_category_diplomacy
+	icon = offer_confederation_interaction
+	desc = idc_mediate_dispute_interaction_desc
+	popup_on_receive = yes
+	pause_on_receive = yes
+	cooldown = { years = 2 }
+
+	is_shown = {
+		scope:actor = {
+			idc_same_confederation_trigger = { TARGET = scope:recipient }
+			OR = {
+				idc_is_leader_trigger = yes
+				idc_has_institution_trigger = { INST = court }
+			}
+		}
+		scope:recipient = {
+			idc_at_war_with_fellow_member_trigger = yes
+		}
+	}
+
+	is_valid_showing_failures_only = {
+		scope:actor = {
+			is_available_adult = yes
+			NOT = { is_at_war_with = scope:recipient }
+		}
+	}
+
+	on_accept = {
+		scope:recipient = {
+			save_scope_as = idc_party
+			every_character_war = {
+				limit = {
+					any_war_participant = {
+						this != scope:idc_party
+						idc_same_confederation_trigger = { TARGET = scope:idc_party }
+					}
+				}
+				end_war = white_peace
+			}
+		}
+		scope:actor.confederation = {
+			idc_mediation_success_effect = yes
+		}
+		scope:actor = {
+			idc_change_mandate_effect = { VALUE = 5 }
+			add_prestige = minor_prestige_value
+		}
+		scope:recipient = {
+			add_opinion = {
+				target = scope:actor
+				modifier = idc_mediated_opinion
+			}
+		}
+	}
+
+	on_decline = {
+		scope:actor.confederation = {
+			idc_change_tension_effect = { VALUE = 5 }
+		}
+		scope:recipient = {
+			idc_change_grievance_effect = { VALUE = 3 }
+		}
+	}
+
+	ai_accept = {
+		base = 0
+		opinion_modifier = {
+			who = scope:recipient
+			opinion_target = scope:actor
+			multiplier = 0.5
+		}
+		modifier = {
+			add = 30
+			desc = IDC_AI_CONFEDERAL_COURT
+			scope:actor = { idc_has_institution_trigger = { INST = court } }
+		}
+		modifier = {
+			add = 20
+			desc = IDC_AI_CONFEDERALIST
+			scope:recipient = { var:idc_stance ?= flag:confederalist }
+		}
+		modifier = {
+			add = -30
+			desc = IDC_AI_SUPREMACY
+			scope:recipient = { var:idc_ambition ?= flag:supremacy }
+		}
+	}
+
+	ai_targets = {
+		ai_recipients = neighboring_rulers
+	}
+	ai_frequency = 12
+
+	ai_potential = {
+		OR = {
+			idc_is_leader_trigger = yes
+			idc_has_institution_trigger = { INST = court }
+		}
+	}
+
+	ai_will_do = { base = 60 }
+}
+
+# The leader asks a member for a contribution to the common treasury
+idc_demand_contribution_interaction = {
+	category = interaction_category_diplomacy
+	icon = offer_confederation_interaction
+	desc = idc_demand_contribution_interaction_desc
+	popup_on_receive = yes
+	cooldown_against_recipient = { years = 3 }
+
+	is_shown = {
+		scope:actor = {
+			idc_is_leader_trigger = yes
+			idc_has_institution_trigger = { INST = treasury }
+			idc_same_confederation_trigger = { TARGET = scope:recipient }
+		}
+		scope:recipient != scope:actor
+	}
+
+	is_valid_showing_failures_only = {
+		scope:recipient = {
+			gold >= 50
+		}
+	}
+
+	on_accept = {
+		scope:recipient = {
+			save_scope_value_as = {
+				name = idc_contribution
+				value = {
+					value = gold
+					multiply = 0.2
+					min = 25
+				}
+			}
+			remove_short_term_gold = scope:idc_contribution
+		}
+		scope:actor.confederation = {
+			idc_change_treasury_effect = { VALUE = scope:idc_contribution }
+			change_cohesion = 2
+		}
+	}
+
+	on_decline = {
+		scope:actor = {
+			add_opinion = {
+				target = scope:recipient
+				modifier = idc_refused_contribution_opinion
+			}
+		}
+		scope:actor.confederation = {
+			idc_change_tension_effect = { VALUE = 3 }
+		}
+	}
+
+	ai_accept = {
+		base = 0
+		opinion_modifier = {
+			who = scope:recipient
+			opinion_target = scope:actor
+			multiplier = 0.5
+		}
+		modifier = {
+			add = 25
+			desc = IDC_AI_CENTRALIST
+			scope:recipient = { var:idc_stance ?= flag:centralist }
+		}
+		modifier = {
+			add = -30
+			desc = IDC_AI_PARTICULARIST
+			scope:recipient = {
+				OR = {
+					var:idc_stance ?= flag:particularist
+					var:idc_stance ?= flag:separatist
+				}
+			}
+		}
+		modifier = {
+			add = -20
+			desc = IDC_AI_GREEDY
+			scope:recipient = { has_trait = greedy }
+		}
+	}
+
+	ai_targets = {
+		ai_recipients = neighboring_rulers
+	}
+	ai_frequency = 24
+
+	ai_potential = {
+		idc_is_leader_trigger = yes
+	}
+
+	ai_will_do = { base = 30 }
+}
+
+##################################################
+# Foreign protection (plan 4.10)
+##################################################
+idc_seek_protection_interaction = {
+	category = interaction_category_diplomacy
+	icon = offer_confederation_interaction
+	desc = idc_seek_protection_interaction_desc
+	popup_on_receive = yes
+	pause_on_receive = yes
+	cooldown = { years = 5 }
+
+	is_shown = {
+		scope:actor = {
+			idc_is_political_member_trigger = yes
+		}
+		scope:recipient = {
+			is_independent_ruler = yes
+			is_landed = yes
+			NOT = {
+				idc_same_confederation_trigger = { TARGET = scope:actor }
+			}
+		}
+	}
+
+	is_valid = {
+		scope:recipient = {
+			highest_held_title_tier > scope:actor.highest_held_title_tier
+		}
+		scope:actor = {
+			NOT = { is_at_war_with = scope:recipient }
+			custom_tooltip = {
+				text = idc_must_be_neighbors_tt
+				idc_neighbor_of_trigger = { TARGET = scope:recipient }
+			}
+		}
+	}
+
+	on_accept = {
+		scope:actor = {
+			custom_tooltip = idc_seek_protection_accept_tt
+			hidden_effect = {
+				idc_seek_protection_effect = { PROTECTOR = scope:recipient }
+			}
+		}
+	}
+
+	ai_accept = {
+		base = 20
+		opinion_modifier = {
+			who = scope:recipient
+			opinion_target = scope:actor
+			multiplier = 0.5
+		}
+		modifier = {
+			add = 20
+			desc = IDC_AI_SAME_FAITH
+			scope:recipient.faith = scope:actor.faith
+		}
+	}
+
+	ai_potential = {
+		idc_ultimatum_open_trigger = yes
+	}
+
+	ai_will_do = { base = 0 }
+}

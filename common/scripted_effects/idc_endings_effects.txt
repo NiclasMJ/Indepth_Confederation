@@ -1,0 +1,691 @@
+##################################################
+# Indepth Confederation - endings
+# Founding Assembly (plan 4.8), Ultimatum and War for Supremacy (4.9),
+# foreign protection and hegemony (4.10), dissolution (4.11).
+##################################################
+
+##################################################
+# Founding Assembly (Legitimate Unification + Constitutional Transformation)
+##################################################
+
+# Confederation scope.
+# CANDIDATE = character, CONSTITUTION = flag:hereditary/elective/federated, TIER = flag:kingdom/empire
+idc_start_founding_assembly_effect = {
+	if = {
+		limit = { var:idc_founding_open = 0 }
+		save_scope_as = idc_conf
+		set_variable = { name = idc_founding_open value = 1 }
+		set_variable = { name = idc_founding_months value = 3 }
+		set_variable = { name = idc_founding_candidate value = $CANDIDATE$ }
+		set_variable = { name = idc_founding_constitution value = $CONSTITUTION$ }
+		set_variable = { name = idc_founding_tier value = $TIER$ }
+		set_variable = {
+			name = idc_constitution_proposed
+			value = yes
+			years = 3
+		}
+		every_confederation_member = {
+			remove_variable = idc_recognizes
+			remove_variable = idc_req_council
+			remove_variable = idc_req_succession
+			remove_variable = idc_req_war
+			remove_variable = idc_req_coinage
+			remove_variable = idc_req_revocation
+		}
+		$CANDIDATE$ = {
+			save_scope_as = idc_candidate
+			set_variable = { name = idc_recognizes value = flag:yes }
+		}
+		idc_fire_catalyst_effect = { CATALYST = catalyst_idc_constitution_proposed }
+		every_confederation_member = {
+			limit = { this != scope:idc_candidate }
+			if = {
+				limit = { is_ai = yes }
+				idc_ai_recognition_effect = yes
+			}
+			else = {
+				trigger_event = idc_mandate.0101
+			}
+		}
+	}
+}
+
+# Member scope, scope:idc_candidate
+idc_ai_recognition_effect = {
+	save_scope_value_as = {
+		name = idc_rec_score
+		value = idc_ai_recognition_score_value
+	}
+	if = {
+		limit = { scope:idc_rec_score >= 15 }
+		set_variable = { name = idc_recognizes value = flag:yes }
+	}
+	else_if = {
+		limit = { scope:idc_rec_score >= -5 }
+		set_variable = { name = idc_recognizes value = flag:yes }
+		set_variable = { name = idc_req_council value = yes }
+		set_variable = { name = idc_req_succession value = yes }
+	}
+	else = {
+		set_variable = { name = idc_recognizes value = flag:no }
+	}
+}
+
+# Confederation scope
+idc_cancel_founding_effect = {
+	set_variable = { name = idc_founding_open value = 0 }
+	set_variable = { name = idc_founding_months value = 0 }
+	remove_variable = idc_founding_candidate
+	remove_variable = idc_founding_constitution
+	remove_variable = idc_founding_tier
+}
+
+# Confederation scope, monthly
+idc_tick_founding_effect = {
+	if = {
+		limit = { var:idc_founding_open >= 1 }
+		save_scope_as = idc_conf
+		change_variable = { name = idc_founding_months add = -1 }
+		if = {
+			limit = { var:idc_founding_months <= 0 }
+			if = {
+				limit = {
+					exists = var:idc_founding_candidate
+					idc_recognize_share_value >= 60
+				}
+				idc_proclaim_realm_effect = yes
+			}
+			else = {
+				# The assembly fails
+				save_scope_value_as = { name = idc_recognize_share value = idc_recognize_share_value }
+				var:idc_founding_candidate ?= {
+					save_scope_as = idc_candidate
+					idc_change_mandate_effect = { VALUE = -15 }
+				}
+				idc_change_tension_effect = { VALUE = 20 }
+				set_variable = {
+					name = idc_failed_proposal_recent
+					value = yes
+					years = 2
+				}
+				idc_fire_catalyst_effect = { CATALYST = catalyst_idc_failed_proposal }
+				every_confederation_member = {
+					limit = { is_ai = no }
+					trigger_event = idc_mandate.0111
+				}
+				idc_cancel_founding_effect = yes
+			}
+		}
+	}
+}
+
+# Character scope = new vassal. Grants one special right and locks the contract.
+idc_grant_right_effect = {
+	if = {
+		limit = { government_has_flag = government_is_feudal }
+		vassal_contract_set_obligation_level = {
+			type = $RIGHT$
+			level = 1
+		}
+	}
+}
+
+# Confederation scope. Mirrors vanilla confederation_kingdom_decision.
+idc_proclaim_realm_effect = {
+	save_scope_as = idc_conf
+	set_variable = { name = idc_dissolving value = yes }
+	var:idc_founding_candidate = { save_scope_as = idc_crown }
+	save_scope_value_as = { name = idc_constitution value = var:idc_founding_constitution }
+	save_scope_value_as = { name = idc_tier value = var:idc_founding_tier }
+
+	every_confederation_member = {
+		limit = {
+			this != scope:idc_crown
+			var:idc_recognizes ?= flag:yes
+		}
+		add_to_list = idc_new_vassals
+	}
+	every_confederation_member = {
+		limit = {
+			this != scope:idc_crown
+			NOT = { var:idc_recognizes ?= flag:yes }
+		}
+		add_to_list = idc_opposers
+	}
+
+	scope:idc_crown = {
+		save_scope_as = confederation_offerer
+		if = {
+			limit = { scope:idc_tier = flag:empire }
+			create_dynamic_title = {
+				tier = empire
+				name = IDC_NEW_REALM_NAME
+				adj = IDC_NEW_REALM_NAME_ADJ
+			}
+		}
+		else = {
+			create_dynamic_title = {
+				tier = kingdom
+				name = IDC_NEW_REALM_NAME
+				adj = IDC_NEW_REALM_NAME_ADJ
+			}
+		}
+		create_title_and_vassal_change = {
+			type = created
+			save_scope_as = change
+			add_claim_on_loss = no
+		}
+		scope:new_title = {
+			change_title_holder = {
+				holder = scope:idc_crown
+				change = scope:change
+			}
+		}
+		resolve_title_and_vassal_change = scope:change
+
+		create_title_and_vassal_change = {
+			type = swear_fealty
+			save_scope_as = change
+			add_claim_on_loss = no
+		}
+		every_in_list = {
+			list = idc_new_vassals
+			change_liege = {
+				liege = scope:idc_crown
+				change = scope:change
+			}
+		}
+		resolve_title_and_vassal_change = scope:change
+
+		scope:new_title = {
+			set_color_from_title = scope:idc_crown.primary_title
+			generate_coa = yes
+			set_variable = {
+				name = confederation_culture
+				value = scope:idc_crown.culture
+			}
+			if = {
+				limit = {
+					OR = {
+						scope:idc_constitution = flag:elective
+						scope:idc_constitution = flag:federated
+					}
+				}
+				add_title_law = confederation_elective_succession_law
+			}
+			set_capital_county = scope:idc_crown.capital_county
+		}
+		set_primary_title_to = scope:new_title
+		add_character_modifier = {
+			modifier = idc_founding_monarch_modifier
+			years = 30
+		}
+		add_prestige = major_prestige_value
+		trigger_event = {
+			id = idc_mandate.0120
+			years = 20
+		}
+	}
+
+	# Privileges for those who recognised the crown (plan 9.1 concessions)
+	every_in_list = {
+		list = idc_new_vassals
+		if = {
+			limit = { scope:idc_constitution = flag:federated }
+			idc_grant_right_effect = { RIGHT = council_rights }
+			idc_grant_right_effect = { RIGHT = succession_rights }
+			idc_grant_right_effect = { RIGHT = war_declaration_rights }
+			idc_grant_right_effect = { RIGHT = coinage_rights }
+			idc_grant_right_effect = { RIGHT = title_revocation_rights }
+		}
+		else = {
+			if = {
+				limit = { has_variable = idc_req_council }
+				idc_grant_right_effect = { RIGHT = council_rights }
+			}
+			if = {
+				limit = { has_variable = idc_req_succession }
+				idc_grant_right_effect = { RIGHT = succession_rights }
+			}
+			if = {
+				limit = { has_variable = idc_req_war }
+				idc_grant_right_effect = { RIGHT = war_declaration_rights }
+			}
+			if = {
+				limit = { has_variable = idc_req_coinage }
+				idc_grant_right_effect = { RIGHT = coinage_rights }
+			}
+			if = {
+				limit = { has_variable = idc_req_revocation }
+				idc_grant_right_effect = { RIGHT = title_revocation_rights }
+			}
+		}
+		set_subject_contract_modification_blocked = yes
+		add_character_modifier = {
+			modifier = idc_founding_member_privileges_modifier
+			years = 20
+		}
+		add_opinion = {
+			target = scope:idc_crown
+			modifier = idc_founding_member_opinion
+		}
+	}
+
+	# Opposers stay independent; the crown may bring them in by force
+	every_in_list = {
+		list = idc_opposers
+		save_temporary_scope_as = idc_opposer
+		scope:idc_crown = {
+			add_to_variable_list = {
+				name = idc_founding_targets
+				target = scope:idc_opposer
+			}
+		}
+		add_opinion = {
+			target = scope:idc_crown
+			modifier = idc_refused_crown_opinion
+		}
+	}
+
+	every_confederation_member = {
+		limit = { is_ai = no }
+		trigger_event = idc_mandate.0110
+	}
+	idc_end_confederation_effect = yes
+}
+
+##################################################
+# Ultimatum and War for Supremacy (plan 4.9)
+##################################################
+
+# Character scope = issuer
+idc_issue_ultimatum_effect = {
+	save_scope_as = idc_issuer
+	set_variable = { name = idc_ultimatum value = flag:issuer }
+	confederation = {
+		save_scope_as = idc_conf
+		set_variable = { name = idc_ultimatum_open value = 1 }
+		set_variable = { name = idc_ultimatum_months value = 2 }
+		set_variable = { name = idc_ultimatum_issuer value = scope:idc_issuer }
+		idc_fire_catalyst_effect = { CATALYST = catalyst_idc_ultimatum }
+		idc_change_tension_effect = { VALUE = 15 }
+		every_confederation_member = {
+			limit = { this != scope:idc_issuer }
+			remove_variable = idc_ultimatum
+			if = {
+				limit = { is_ai = yes }
+				idc_ai_ultimatum_response_effect = yes
+			}
+			else = {
+				trigger_event = idc_domination.0100
+			}
+		}
+	}
+}
+
+# Member scope, scope:idc_issuer
+idc_ai_ultimatum_response_effect = {
+	if = {
+		limit = { idc_ai_ultimatum_submit_score_value >= 10 }
+		set_variable = { name = idc_ultimatum value = flag:submit }
+	}
+	else = {
+		set_variable = { name = idc_ultimatum value = flag:resist }
+	}
+}
+
+# Confederation scope
+idc_cancel_ultimatum_effect = {
+	set_variable = { name = idc_ultimatum_open value = 0 }
+	set_variable = { name = idc_ultimatum_months value = 0 }
+	remove_variable = idc_ultimatum_issuer
+	every_confederation_member = {
+		remove_variable = idc_ultimatum
+	}
+}
+
+# Confederation scope, monthly
+idc_tick_ultimatum_effect = {
+	if = {
+		limit = { var:idc_ultimatum_open >= 1 }
+		change_variable = { name = idc_ultimatum_months add = -1 }
+		if = {
+			limit = { var:idc_ultimatum_months <= 0 }
+			idc_resolve_ultimatum_effect = yes
+		}
+	}
+}
+
+# Character scope = the would-be ruler. Creates a title one tier above every MEMBERS list entry.
+idc_ensure_outranks_list_effect = {
+	save_scope_as = idc_outranker
+	if = {
+		limit = {
+			OR = {
+				highest_held_title_tier >= tier_kingdom
+				any_in_list = {
+					list = $LIST$
+					highest_held_title_tier >= tier_kingdom
+				}
+			}
+			highest_held_title_tier < tier_empire
+		}
+		save_scope_as = confederation_offerer
+		create_dynamic_title = {
+			tier = empire
+			name = IDC_NEW_REALM_NAME
+			adj = IDC_NEW_REALM_NAME_ADJ
+		}
+	}
+	else_if = {
+		limit = { highest_held_title_tier <= tier_duchy }
+		save_scope_as = confederation_offerer
+		create_dynamic_title = {
+			tier = kingdom
+			name = IDC_NEW_REALM_NAME
+			adj = IDC_NEW_REALM_NAME_ADJ
+		}
+	}
+	if = {
+		limit = { exists = scope:new_title }
+		create_title_and_vassal_change = {
+			type = created
+			save_scope_as = change
+			add_claim_on_loss = no
+		}
+		scope:new_title = {
+			change_title_holder = {
+				holder = scope:idc_outranker
+				change = scope:change
+			}
+		}
+		resolve_title_and_vassal_change = scope:change
+		scope:new_title = {
+			set_color_from_title = scope:idc_outranker.primary_title
+			generate_coa = yes
+			set_capital_county = scope:idc_outranker.capital_county
+		}
+		set_primary_title_to = scope:new_title
+	}
+}
+
+# Character scope = new overlord. Every character in LIST swears fealty.
+idc_vassalize_list_effect = {
+	save_scope_as = idc_overlord
+	create_title_and_vassal_change = {
+		type = swear_fealty
+		save_scope_as = change
+		add_claim_on_loss = no
+	}
+	every_in_list = {
+		list = $LIST$
+		limit = {
+			this != scope:idc_overlord
+			is_independent_ruler = yes
+			highest_held_title_tier < scope:idc_overlord.highest_held_title_tier
+		}
+		change_liege = {
+			liege = scope:idc_overlord
+			change = scope:change
+		}
+	}
+	resolve_title_and_vassal_change = scope:change
+	every_in_list = {
+		list = $LIST$
+		limit = { this != scope:idc_overlord }
+		add_opinion = {
+			target = scope:idc_overlord
+			modifier = idc_subjugated_by_dictator_opinion
+		}
+	}
+}
+
+# Confederation scope
+idc_resolve_ultimatum_effect = {
+	save_scope_as = idc_conf
+	var:idc_ultimatum_issuer = { save_scope_as = idc_issuer }
+	every_confederation_member = {
+		limit = { this != scope:idc_issuer }
+		add_to_list = idc_all_others
+		if = {
+			limit = { var:idc_ultimatum ?= flag:submit }
+			add_to_list = idc_submitters
+		}
+		else = {
+			add_to_list = idc_resisters
+		}
+	}
+	every_confederation_member = {
+		limit = { is_ai = no }
+		trigger_event = idc_domination.0110
+	}
+	idc_cancel_ultimatum_effect = yes
+
+	scope:idc_issuer = {
+		idc_ensure_outranks_list_effect = { LIST = idc_all_others }
+		idc_vassalize_list_effect = { LIST = idc_submitters }
+	}
+
+	if = {
+		limit = {
+			NOT = { any_in_list = { list = idc_resisters } }
+		}
+		scope:idc_issuer = { idc_establish_dictatorship_effect = yes }
+	}
+	else = {
+		ordered_in_list = {
+			list = idc_resisters
+			order_by = idc_standing_value
+			save_scope_as = idc_resistance_leader
+		}
+		scope:idc_issuer = {
+			start_war = {
+				cb = idc_war_for_supremacy_cb
+				target = scope:idc_resistance_leader
+			}
+			random_character_war = {
+				limit = {
+					using_cb = idc_war_for_supremacy_cb
+					primary_defender = scope:idc_resistance_leader
+				}
+				save_scope_as = idc_supremacy_war
+			}
+		}
+		every_in_list = {
+			list = idc_resisters
+			limit = { this != scope:idc_resistance_leader }
+			save_temporary_scope_as = idc_resister
+			scope:idc_supremacy_war ?= {
+				add_defender = scope:idc_resister
+			}
+		}
+	}
+}
+
+# Character scope = the dictator
+idc_establish_dictatorship_effect = {
+	save_scope_as = idc_dictator
+	add_character_modifier = { modifier = idc_dictator_modifier }
+	add_character_modifier = {
+		modifier = idc_dictatorship_unstable_modifier
+		years = 20
+	}
+	set_variable = { name = idc_regime_holder value = yes }
+	set_variable = {
+		name = idc_regime_lock
+		value = yes
+		years = 10
+	}
+	add_prestige = major_prestige_value
+	trigger_event = idc_domination.0120
+	confederation ?= {
+		idc_end_confederation_effect = yes
+	}
+}
+
+##################################################
+# Foreign protection and hegemony (plan 4.10)
+##################################################
+
+# Character scope = member asking for protection. PROTECTOR = outsider
+idc_seek_protection_effect = {
+	save_scope_as = idc_protected
+	$PROTECTOR$ = { save_scope_as = idc_protector }
+	if = {
+		limit = { idc_is_political_member_trigger = yes }
+		confederation = {
+			idc_change_tension_effect = { VALUE = 10 }
+			remove_confederation_member = scope:idc_protected
+		}
+	}
+	start_tributary = {
+		contract_group = tributary_settled
+		suzerain = scope:idc_protector
+	}
+}
+
+# Confederation scope. HEGEMON = outsider
+idc_accept_hegemony_effect = {
+	save_scope_as = idc_conf
+	$HEGEMON$ = { save_scope_as = idc_hegemon }
+	set_variable = { name = idc_under_hegemony value = 1 }
+	set_variable = { name = idc_hegemon value = scope:idc_hegemon }
+	every_confederation_member = {
+		limit = {
+			is_tributary = no
+			this != scope:idc_hegemon
+		}
+		start_tributary = {
+			contract_group = tributary_settled
+			suzerain = scope:idc_hegemon
+		}
+	}
+	idc_change_tension_effect = { VALUE = -10 }
+}
+
+# Confederation scope, yearly
+idc_hegemony_yearly_effect = {
+	if = {
+		limit = { var:idc_under_hegemony >= 1 }
+		if = {
+			limit = {
+				OR = {
+					NOT = { exists = var:idc_hegemon }
+					NOT = {
+						any_confederation_member = {
+							is_tributary_of = scope:idc_conf.var:idc_hegemon
+						}
+					}
+				}
+			}
+			set_variable = { name = idc_under_hegemony value = 0 }
+			remove_variable = idc_hegemon
+			change_cohesion = 10
+		}
+	}
+}
+
+##################################################
+# Dissolution (plan 4.11)
+##################################################
+
+# Confederation scope
+idc_dissolve_peacefully_effect = {
+	save_scope_as = idc_conf
+	every_confederation_member = {
+		add_prestige = medium_prestige_value
+		add_character_modifier = {
+			modifier = idc_peaceful_dissolution_modifier
+			years = 10
+		}
+		if = {
+			limit = { is_ai = no }
+			trigger_event = idc_dissolution.0100
+		}
+	}
+	idc_end_confederation_effect = yes
+}
+
+# Character scope = the separatist raising the banner
+idc_raise_separatist_banner_effect = {
+	save_scope_as = idc_separatist_leader
+	confederation = {
+		save_scope_as = idc_conf
+		var:idc_leader = { save_scope_as = idc_loyalist_leader }
+	}
+	start_war = {
+		cb = idc_separatist_war_cb
+		target = scope:idc_loyalist_leader
+	}
+	random_character_war = {
+		limit = {
+			using_cb = idc_separatist_war_cb
+			primary_defender = scope:idc_loyalist_leader
+		}
+		save_scope_as = idc_separatist_war
+	}
+	scope:idc_conf = {
+		every_confederation_member = {
+			limit = {
+				this != scope:idc_separatist_leader
+				this != scope:idc_loyalist_leader
+				is_imprisoned = no
+			}
+			save_temporary_scope_as = idc_side_member
+			if = {
+				limit = {
+					OR = {
+						var:idc_stance ?= flag:separatist
+						var:idc_stance ?= flag:particularist
+					}
+				}
+				scope:idc_separatist_war ?= { add_attacker = scope:idc_side_member }
+			}
+			else_if = {
+				limit = {
+					OR = {
+						var:idc_stance ?= flag:confederalist
+						var:idc_stance ?= flag:centralist
+					}
+				}
+				scope:idc_separatist_war ?= { add_defender = scope:idc_side_member }
+			}
+		}
+		idc_change_tension_effect = { VALUE = 20 }
+		idc_fire_catalyst_effect = { CATALYST = catalyst_idc_member_war }
+	}
+}
+
+# Character scope = member leaving. Secession while the right is protected
+# is peaceful, otherwise it is a violation (plan 4.11, 4.13)
+idc_secede_effect = {
+	save_scope_as = idc_seceder
+	confederation = {
+		save_scope_as = idc_conf
+		if = {
+			limit = { var:idc_right_secession = 0 }
+			change_cohesion = -10
+			idc_change_tension_effect = { VALUE = 15 }
+			change_variable = { name = idc_violations_recent add = 1 }
+			idc_fire_catalyst_effect = { CATALYST = catalyst_idc_rights_violated }
+			var:idc_leader ?= {
+				add_to_variable_list = {
+					name = idc_secession_targets
+					target = scope:idc_seceder
+				}
+			}
+			every_confederation_member = {
+				limit = { this != scope:idc_seceder }
+				add_opinion = {
+					target = scope:idc_seceder
+					modifier = idc_seceded_opinion
+				}
+			}
+		}
+		else = {
+			idc_change_tension_effect = { VALUE = 5 }
+			change_cohesion = -5
+		}
+		remove_confederation_member = scope:idc_seceder
+	}
+}

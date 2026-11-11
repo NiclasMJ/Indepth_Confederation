@@ -1,0 +1,151 @@
+##################################################
+# Indepth Confederation - customizable localization
+##################################################
+
+# Title of the confederation leader (plan 3 #12). Character = the leader.
+IdcLeaderTitle = {
+	type = character
+
+	text = {
+		trigger = { has_character_modifier = idc_recognized_protector_modifier }
+		localization_key = idc_leader_title_protector
+	}
+	text = {
+		trigger = { government_has_flag = government_is_nomadic }
+		localization_key = idc_leader_title_great_khan
+	}
+	text = {
+		trigger = { government_has_flag = government_is_tribal }
+		localization_key = idc_leader_title_high_chief
+	}
+	text = {
+		trigger = { government_has_flag = government_is_republic }
+		localization_key = idc_leader_title_president
+	}
+	text = {
+		trigger = { government_has_flag = government_is_theocracy }
+		localization_key = idc_leader_title_presiding_prelate
+	}
+	text = {
+		localization_key = idc_leader_title_speaker
+		fallback = yes
+	}
+}
+
+# Topic of the open vote in the character's confederation (confederation tab)
+IdcVoteTopic = {
+	type = character
+
+	text = {
+		trigger = { confederation.var:idc_vote_topic ?= flag:no_confidence }
+		localization_key = idc_vote_topic_short_no_confidence
+	}
+	text = {
+		trigger = { confederation.var:idc_vote_topic ?= flag:dissolution }
+		localization_key = idc_vote_topic_short_dissolution
+	}
+	text = {
+		trigger = { confederation.var:idc_vote_topic ?= flag:reform_council }
+		localization_key = idc_vote_topic_short_reform_council
+	}
+	text = {
+		trigger = { confederation.var:idc_vote_topic ?= flag:reform_treasury }
+		localization_key = idc_vote_topic_short_reform_treasury
+	}
+	text = {
+		trigger = { confederation.var:idc_vote_topic ?= flag:reform_army }
+		localization_key = idc_vote_topic_short_reform_army
+	}
+	text = {
+		trigger = { confederation.var:idc_vote_topic ?= flag:reform_court }
+		localization_key = idc_vote_topic_short_reform_court
+	}
+	text = {
+		trigger = { confederation.var:idc_vote_topic ?= flag:reform_chancellery }
+		localization_key = idc_vote_topic_short_reform_chancellery
+	}
+	text = {
+		trigger = { confederation.var:idc_vote_topic ?= flag:reform_constitution }
+		localization_key = idc_vote_topic_short_reform_constitution
+	}
+	text = {
+		trigger = { confederation.var:idc_vote_topic ?= flag:reform_executive }
+		localization_key = idc_vote_topic_short_reform_executive
+	}
+	text = {
+		trigger = { confederation.var:idc_vote_topic ?= flag:reform_restrict_war }
+		localization_key = idc_vote_topic_short_reform_restrict_war
+	}
+	text = {
+		trigger = { confederation.var:idc_vote_topic ?= flag:reform_abolish_secession }
+		localization_key = idc_vote_topic_short_reform_abolish_secession
+	}
+	text = {
+		localization_key = idc_vote_topic_short_reform_restore_rights
+		fallback = yes
+	}
+}
+
+# Stance name of a member (member list)
+IdcStanceName = {
+	type = character
+
+	text = {
+		trigger = { var:idc_stance ?= flag:centralist }
+		localization_key = idc_stance_centralist
+	}
+	text = {
+		trigger = { var:idc_stance ?= flag:particularist }
+		localization_key = idc_stance_particularist
+	}
+	text = {
+		trigger = { var:idc_stance ?= flag:authoritarian }
+		localization_key = idc_stance_authoritarian
+	}
+	text = {
+		trigger = { var:idc_stance ?= flag:separatist }
+		localization_key = idc_stance_separatist
+	}
+	text = {
+		localization_key = idc_stance_confederalist
+		fallback = yes
+	}
+}
+
+# Ambition, as others can see it (secret ambitions stay hidden)
+IdcPublicAmbition = {
+	type = character
+
+	text = {
+		trigger = {
+			has_variable = idc_ambition_public
+			var:idc_ambition ?= flag:unifier
+		}
+		localization_key = idc_ambition_unifier
+	}
+	text = {
+		trigger = {
+			has_variable = idc_ambition_public
+			var:idc_ambition ?= flag:protector
+		}
+		localization_key = idc_ambition_protector
+	}
+	text = {
+		trigger = {
+			has_variable = idc_ambition_public
+			var:idc_ambition ?= flag:supremacy
+		}
+		localization_key = idc_ambition_supremacy
+	}
+	text = {
+		trigger = {
+			has_variable = idc_ambition_public
+			var:idc_ambition ?= flag:independence
+		}
+		localization_key = idc_ambition_independence
+	}
+	text = {
+		localization_key = idc_ambition_none
+		fallback = yes
+	}
+}

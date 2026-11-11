@@ -1,0 +1,108 @@
+##################################################
+# Indepth Confederation - on_actions
+# Vanilla on_actions are only extended through `on_actions = { ... }`,
+# so nothing in vanilla is overwritten.
+##################################################
+
+on_death = {
+	on_actions = { idc_on_death }
+}
+
+on_title_gain = {
+	on_actions = { idc_on_title_gain }
+}
+
+on_title_gain_inheritance = {
+	on_actions = { idc_on_title_gain_inheritance }
+}
+
+on_war_started = {
+	on_actions = { idc_on_war_started }
+}
+
+on_war_won_attacker = {
+	on_actions = { idc_on_war_won_attacker }
+}
+
+on_war_won_defender = {
+	on_actions = { idc_on_war_won_defender }
+}
+
+##################################################
+
+# root = dying character
+idc_on_death = {
+	effect = {
+		idc_on_member_death_effect = yes
+	}
+}
+
+# root = new holder, scope:title, scope:previous_holder
+idc_on_title_gain = {
+	effect = {
+		idc_on_county_changed_hands_effect = yes
+	}
+}
+
+# root = heir, scope:title, scope:previous_holder
+idc_on_title_gain_inheritance = {
+	effect = {
+		idc_on_inherit_title_effect = yes
+	}
+}
+
+idc_on_war_started = {
+	effect = {
+		idc_on_war_started_effect = yes
+	}
+}
+
+idc_on_war_won_attacker = {
+	effect = {
+		idc_on_war_ended_effect = {
+			WINNER = scope:attacker
+			LOSER = scope:defender
+		}
+	}
+}
+
+idc_on_war_won_defender = {
+	effect = {
+		idc_on_war_ended_effect = {
+			WINNER = scope:defender
+			LOSER = scope:attacker
+		}
+	}
+}
+
+##################################################
+# Political pulse (fired from the situation's monthly update on a random
+# member). Events check their own phase and conditions in `trigger`.
+##################################################
+idc_political_pulse = {
+	trigger = {
+		idc_is_political_member_trigger = yes
+	}
+	random_events = {
+		chance_of_no_event = 0
+		# General political events
+		100 = idc_general.0001	# A Question of Unity
+		100 = idc_general.0002	# A Dispute Between Members
+		60 = idc_general.0003	# The Cost of Cooperation
+		60 = idc_general.0004	# The Question of Leadership
+		# Centralization
+		60 = idc_general.0005	# The Rights of the Members
+		60 = idc_general.0006	# The Burden of Taxation
+		40 = idc_general.0007	# A Common Foreign Policy
+		# Mandate
+		50 = idc_mandate.0001	# The Most Respected Member
+		30 = idc_mandate.0002	# A Dynastic Claim
+		# Domination
+		40 = idc_domination.0001	# The Ambitious Commander
+		40 = idc_domination.0002	# The Refusal to Obey
+		30 = idc_domination.0003	# The Armed Assembly
+		# Dissolution
+		40 = idc_dissolution.0001	# The First Secession
+		40 = idc_dissolution.0002	# The Collapse of Trust
+	}
+}

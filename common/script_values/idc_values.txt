@@ -1,0 +1,922 @@
+##################################################
+# Indepth Confederation - script values
+#
+# Scopes used when a value is evaluated from an effect:
+#   scope:idc_conf        the confederation
+#   scope:idc_leader      the confederation leader (may not exist)
+#   scope:idc_candidate   a candidate being scored by a voter
+#   scope:idc_topic       the flag of the open vote
+#   scope:idc_avg_mil     average max military strength of the members
+##################################################
+
+##################################################
+# Standing (plan 4.7) - character root. Never stored.
+##################################################
+idc_standing_value = {
+	value = 1
+	add = {
+		value = sub_realm_size
+		max = 60
+		desc = IDC_STANDING_REALM
+	}
+	add = {
+		value = max_military_strength
+		divide = 200
+		max = 40
+		desc = IDC_STANDING_MILITARY
+	}
+	add = {
+		value = prestige_level
+		multiply = 4
+		desc = IDC_STANDING_PRESTIGE
+	}
+	if = {
+		limit = { exists = var:idc_mandate }
+		add = {
+			value = var:idc_mandate
+			divide = 5
+			desc = IDC_STANDING_MANDATE
+		}
+	}
+	if = {
+		limit = { idc_is_leader_trigger = yes }
+		add = {
+			value = 15
+			desc = IDC_STANDING_LEADER
+		}
+	}
+	if = {
+		limit = { has_character_modifier = idc_recognized_protector_modifier }
+		add = {
+			value = 10
+			desc = IDC_STANDING_PROTECTOR
+		}
+	}
+	min = 1
+}
+
+##################################################
+# Confederation-root aggregates
+##################################################
+idc_member_count_value = {
+	value = 0
+	every_confederation_member = {
+		add = 1
+	}
+}
+
+idc_total_standing_value = {
+	value = 0
+	every_confederation_member = {
+		add = idc_standing_value
+	}
+	min = 1
+}
+
+idc_avg_military_value = {
+	value = 0
+	every_confederation_member = {
+		add = max_military_strength
+	}
+	divide = idc_member_count_value
+	min = 1
+}
+
+# Pairs of members at war with each other (counted once per pair)
+idc_member_war_count_value = {
+	value = 0
+	every_confederation_member = {
+		limit = {
+			save_temporary_scope_as = idc_war_check_member
+			root = {
+				any_confederation_member = {
+					is_at_war_with = scope:idc_war_check_member
+				}
+			}
+		}
+		add = 1
+	}
+	divide = 2
+}
+
+idc_institution_count_value = {
+	value = 0
+	add = var:idc_inst_council
+	add = var:idc_inst_treasury
+	add = var:idc_inst_army
+	add = var:idc_inst_court
+	add = var:idc_inst_chancellery
+	add = var:idc_inst_constitution
+	add = var:idc_inst_executive
+}
+
+# Bloc standing per stance
+idc_bloc_standing_confederalist_value = {
+	value = 0
+	every_confederation_member = {
+		limit = {
+			OR = {
+				NOT = { exists = var:idc_stance }
+				var:idc_stance = flag:confederalist
+			}
+		}
+		add = idc_standing_value
+	}
+}
+idc_bloc_standing_centralist_value = {
+	value = 0
+	every_confederation_member = {
+		limit = { var:idc_stance ?= flag:centralist }
+		add = idc_standing_value
+	}
+}
+idc_bloc_standing_particularist_value = {
+	value = 0
+	every_confederation_member = {
+		limit = { var:idc_stance ?= flag:particularist }
+		add = idc_standing_value
+	}
+}
+idc_bloc_standing_authoritarian_value = {
+	value = 0
+	every_confederation_member = {
+		limit = { var:idc_stance ?= flag:authoritarian }
+		add = idc_standing_value
+	}
+}
+idc_bloc_standing_separatist_value = {
+	value = 0
+	every_confederation_member = {
+		limit = { var:idc_stance ?= flag:separatist }
+		add = idc_standing_value
+	}
+}
+
+# Bloc shares in percent (0-100) - shown in the Politics sub-tab
+idc_bloc_share_confederalist_value = {
+	value = idc_bloc_standing_confederalist_value
+	multiply = 100
+	divide = idc_total_standing_value
+}
+idc_bloc_share_centralist_value = {
+	value = idc_bloc_standing_centralist_value
+	multiply = 100
+	divide = idc_total_standing_value
+}
+idc_bloc_share_particularist_value = {
+	value = idc_bloc_standing_particularist_value
+	multiply = 100
+	divide = idc_total_standing_value
+}
+idc_bloc_share_authoritarian_value = {
+	value = idc_bloc_standing_authoritarian_value
+	multiply = 100
+	divide = idc_total_standing_value
+}
+idc_bloc_share_separatist_value = {
+	value = idc_bloc_standing_separatist_value
+	multiply = 100
+	divide = idc_total_standing_value
+}
+
+# Number of blocs holding at least 20% of the Standing (phase check, plan 4.5)
+idc_significant_bloc_count_value = {
+	value = 0
+	if = {
+		limit = { idc_bloc_share_confederalist_value >= 20 }
+		add = 1
+	}
+	if = {
+		limit = { idc_bloc_share_centralist_value >= 20 }
+		add = 1
+	}
+	if = {
+		limit = { idc_bloc_share_particularist_value >= 20 }
+		add = 1
+	}
+	if = {
+		limit = { idc_bloc_share_authoritarian_value >= 20 }
+		add = 1
+	}
+	if = {
+		limit = { idc_bloc_share_separatist_value >= 20 }
+		add = 1
+	}
+}
+
+##################################################
+# Drift (plan 4.4) - confederation root, monthly
+##################################################
+idc_centralization_monthly_change_value = {
+	value = -0.1
+	add = {
+		value = idc_institution_count_value
+		multiply = 0.15
+	}
+	add = {
+		value = idc_bloc_share_centralist_value
+		add = idc_bloc_share_authoritarian_value
+		subtract = idc_bloc_share_particularist_value
+		subtract = idc_bloc_share_separatist_value
+		multiply = 0.005
+	}
+	if = {
+		limit = { idc_member_war_count_value > 0 }
+		add = -0.3
+	}
+	if = {
+		limit = {
+			exists = var:idc_leader
+			var:idc_leader = { var:idc_stance ?= flag:centralist }
+		}
+		add = 0.2
+	}
+	if = {
+		limit = { var:idc_inst_council >= 1 }
+		add = 0.2
+	}
+}
+
+idc_tension_monthly_change_value = {
+	value = -0.2
+	add = {
+		value = idc_member_war_count_value
+		multiply = 0.4
+	}
+	# stance spread: the smaller of the two opposed camps
+	add = {
+		value = {
+			value = idc_bloc_share_centralist_value
+			add = idc_bloc_share_authoritarian_value
+			max = {
+				value = idc_bloc_share_particularist_value
+				add = idc_bloc_share_separatist_value
+			}
+		}
+		multiply = 0.006
+	}
+	if = {
+		limit = {
+			var:idc_centralization > 60
+			exists = var:idc_leader
+			var:idc_leader = {
+				OR = {
+					NOT = { exists = var:idc_mandate }
+					var:idc_mandate < 40
+				}
+			}
+		}
+		add = 0.3
+	}
+	if = {
+		limit = { has_variable = idc_mediation_active }
+		add = -0.3
+	}
+	if = {
+		limit = { has_variable = idc_external_threat }
+		add = -0.5
+	}
+	if = {
+		limit = { exists = var:idc_violations_recent }
+		add = {
+			value = var:idc_violations_recent
+			multiply = 0.1
+		}
+	}
+	if = {
+		limit = { var:idc_election_open >= 1 }
+		add = 0.1
+	}
+}
+
+# Native cohesion change (confederation type hook)
+idc_cohesion_monthly_change_value = {
+	value = 0.2
+	if = {
+		limit = { exists = var:idc_tension }
+		add = {
+			value = var:idc_tension
+			multiply = -0.01
+		}
+	}
+	if = {
+		limit = { var:idc_inst_chancellery ?= 1 }
+		add = 0.3
+	}
+	if = {
+		limit = { var:idc_inst_court ?= 1 }
+		add = 0.1
+	}
+	if = {
+		limit = { exists = var:idc_violations_recent }
+		add = {
+			value = var:idc_violations_recent
+			multiply = -0.25
+		}
+	}
+	if = {
+		limit = { var:idc_phase_index ?= 1 }
+		add = 0.2
+	}
+	if = {
+		limit = { var:idc_phase_index ?= 4 }
+		add = -0.3
+	}
+	if = {
+		limit = { has_variable = idc_external_threat }
+		add = 0.4
+	}
+}
+
+##################################################
+# Stance scores (plan 4.6) - character root
+# Needs scope:idc_conf, optionally scope:idc_leader and scope:idc_avg_mil
+##################################################
+idc_stance_score_confederalist_value = {
+	value = 15
+	if = { limit = { has_trait = content } add = 15 }
+	if = { limit = { has_trait = just } add = 10 }
+	if = { limit = { has_trait = trusting } add = 10 }
+	if = { limit = { has_trait = humble } add = 5 }
+	if = { limit = { has_trait = honest } add = 5 }
+	if = {
+		limit = { scope:idc_conf = { cohesion >= 60 } }
+		add = 15
+	}
+	if = {
+		limit = {
+			exists = scope:idc_leader
+			scope:idc_leader != root
+			opinion = { target = scope:idc_leader value > 20 }
+		}
+		add = 10
+	}
+	if = {
+		limit = { var:idc_ambition ?= flag:protector }
+		add = 10
+	}
+}
+
+idc_stance_score_centralist_value = {
+	value = 10
+	if = { limit = { has_trait = ambitious } add = 15 }
+	if = { limit = { has_trait = diligent } add = 10 }
+	if = { limit = { has_trait = gregarious } add = 5 }
+	if = { limit = { has_trait = just } add = 5 }
+	if = {
+		limit = { idc_standing_value >= 40 }
+		add = 10
+	}
+	if = {
+		limit = { idc_is_leader_trigger = yes }
+		add = 15
+	}
+	if = {
+		limit = {
+			exists = scope:idc_leader
+			scope:idc_leader != root
+		}
+		add = {
+			value = "opinion(scope:idc_leader)"
+			divide = 4
+			min = -15
+			max = 20
+		}
+		if = {
+			limit = { has_same_culture_as = scope:idc_leader }
+			add = 5
+		}
+	}
+	if = {
+		limit = { scope:idc_conf.var:idc_centralization >= 50 }
+		add = 5
+	}
+	if = {
+		limit = { var:idc_ambition ?= flag:unifier }
+		add = 40
+	}
+	if = {
+		limit = { var:idc_ambition ?= flag:protector }
+		add = 20
+	}
+}
+
+idc_stance_score_particularist_value = {
+	value = 10
+	if = { limit = { has_trait = stubborn } add = 15 }
+	if = { limit = { has_trait = paranoid } add = 10 }
+	if = { limit = { has_trait = greedy } add = 10 }
+	if = { limit = { has_trait = arrogant } add = 5 }
+	if = {
+		limit = { sub_realm_size < 8 }
+		add = 10
+	}
+	if = {
+		limit = { scope:idc_conf.var:idc_right_taxation = 0 }
+		add = 10
+	}
+	if = {
+		limit = { scope:idc_conf.var:idc_right_war = 0 }
+		add = 5
+	}
+	if = {
+		limit = { scope:idc_conf.var:idc_centralization >= 60 }
+		add = 10
+	}
+	if = {
+		limit = { var:idc_ambition ?= flag:independence }
+		add = 15
+	}
+	if = {
+		limit = { exists = var:idc_grievance }
+		add = {
+			value = var:idc_grievance
+			divide = 2
+			max = 15
+		}
+	}
+}
+
+idc_stance_score_authoritarian_value = {
+	value = 5
+	if = { limit = { has_trait = wrathful } add = 15 }
+	if = { limit = { has_trait = arrogant } add = 10 }
+	if = { limit = { has_trait = ambitious } add = 10 }
+	if = { limit = { has_trait = callous } add = 10 }
+	if = { limit = { has_trait = sadistic } add = 5 }
+	if = {
+		limit = {
+			exists = scope:idc_avg_mil
+			max_military_strength > {
+				value = scope:idc_avg_mil
+				multiply = 1.5
+			}
+		}
+		add = 15
+	}
+	if = {
+		limit = { var:idc_ambition ?= flag:supremacy }
+		add = 40
+	}
+	if = {
+		limit = { exists = var:idc_domination }
+		add = {
+			value = var:idc_domination
+			divide = 2
+			max = 30
+		}
+	}
+	if = {
+		limit = { scope:idc_conf.var:idc_phase_index >= 3 }
+		add = 5
+	}
+}
+
+idc_stance_score_separatist_value = {
+	value = 0
+	if = {
+		limit = { exists = var:idc_grievance }
+		add = {
+			value = var:idc_grievance
+			multiply = 2
+			max = 40
+		}
+	}
+	if = {
+		limit = {
+			exists = scope:idc_leader
+			scope:idc_leader != root
+		}
+		if = {
+			limit = { NOT = { has_same_culture_as = scope:idc_leader } }
+			add = 10
+		}
+		if = {
+			limit = { NOT = { faith = scope:idc_leader.faith } }
+			add = 15
+		}
+		if = {
+			limit = { opinion = { target = scope:idc_leader value < -20 } }
+			add = 15
+		}
+	}
+	if = {
+		limit = { var:idc_ambition ?= flag:independence }
+		add = 40
+	}
+	if = {
+		limit = { scope:idc_conf = { cohesion < 30 } }
+		add = 10
+	}
+	if = {
+		limit = { scope:idc_conf.var:idc_right_secession = 0 }
+		add = -10
+	}
+}
+
+# Score of the character's current stance (for hysteresis)
+idc_current_stance_score_value = {
+	value = 0
+	if = {
+		limit = { var:idc_stance ?= flag:confederalist }
+		add = idc_stance_score_confederalist_value
+	}
+	else_if = {
+		limit = { var:idc_stance ?= flag:centralist }
+		add = idc_stance_score_centralist_value
+	}
+	else_if = {
+		limit = { var:idc_stance ?= flag:particularist }
+		add = idc_stance_score_particularist_value
+	}
+	else_if = {
+		limit = { var:idc_stance ?= flag:authoritarian }
+		add = idc_stance_score_authoritarian_value
+	}
+	else_if = {
+		limit = { var:idc_stance ?= flag:separatist }
+		add = idc_stance_score_separatist_value
+	}
+}
+
+##################################################
+# Elections (plan 4.7)
+##################################################
+# Voter root, scope:idc_candidate
+idc_vote_score_value = {
+	value = 0
+	if = {
+		limit = { this = scope:idc_candidate }
+		add = 1000
+	}
+	else = {
+		add = "opinion(scope:idc_candidate)"
+		if = {
+			limit = {
+				exists = var:idc_stance
+				exists = scope:idc_candidate.var:idc_stance
+				var:idc_stance = scope:idc_candidate.var:idc_stance
+			}
+			add = 20
+		}
+		add = {
+			value = scope:idc_candidate.idc_standing_value
+			divide = 2
+			max = 30
+		}
+		if = {
+			limit = { var:idc_promised_by ?= scope:idc_candidate }
+			add = 25
+		}
+		if = {
+			limit = { has_relation_friend = scope:idc_candidate }
+			add = 30
+		}
+		if = {
+			limit = {
+				OR = {
+					has_relation_rival = scope:idc_candidate
+					has_relation_nemesis = scope:idc_candidate
+				}
+			}
+			add = -60
+		}
+		if = {
+			limit = { dynasty ?= scope:idc_candidate.dynasty }
+			add = 15
+		}
+	}
+}
+
+# Confederation root: support per candidate slot (Standing of all members backing them)
+idc_candidate_support_1_value = {
+	value = 0
+	if = {
+		limit = { exists = var:idc_candidate_1 }
+		every_confederation_member = {
+			limit = { var:idc_backs ?= root.var:idc_candidate_1 }
+			add = idc_standing_value
+		}
+	}
+}
+idc_candidate_support_2_value = {
+	value = 0
+	if = {
+		limit = { exists = var:idc_candidate_2 }
+		every_confederation_member = {
+			limit = { var:idc_backs ?= root.var:idc_candidate_2 }
+			add = idc_standing_value
+		}
+	}
+}
+idc_candidate_support_3_value = {
+	value = 0
+	if = {
+		limit = { exists = var:idc_candidate_3 }
+		every_confederation_member = {
+			limit = { var:idc_backs ?= root.var:idc_candidate_3 }
+			add = idc_standing_value
+		}
+	}
+}
+idc_candidate_support_4_value = {
+	value = 0
+	if = {
+		limit = { exists = var:idc_candidate_4 }
+		every_confederation_member = {
+			limit = { var:idc_backs ?= root.var:idc_candidate_4 }
+			add = idc_standing_value
+		}
+	}
+}
+
+# Support share in percent (GUI election panel)
+idc_candidate_share_1_value = {
+	value = idc_candidate_support_1_value
+	multiply = 100
+	divide = idc_total_standing_value
+}
+idc_candidate_share_2_value = {
+	value = idc_candidate_support_2_value
+	multiply = 100
+	divide = idc_total_standing_value
+}
+idc_candidate_share_3_value = {
+	value = idc_candidate_support_3_value
+	multiply = 100
+	divide = idc_total_standing_value
+}
+idc_candidate_share_4_value = {
+	value = idc_candidate_support_4_value
+	multiply = 100
+	divide = idc_total_standing_value
+}
+
+##################################################
+# Yes/No votes, recognition, ultimatum
+##################################################
+# Confederation root: Standing share (0-100) of members voting yes
+idc_vote_yes_share_value = {
+	value = 0
+	every_confederation_member = {
+		limit = { var:idc_vote ?= flag:yes }
+		add = idc_standing_value
+	}
+	multiply = 100
+	divide = idc_total_standing_value
+}
+
+# Confederation root: Standing share (0-100) recognising the crown candidate
+idc_recognize_share_value = {
+	value = 0
+	every_confederation_member = {
+		limit = { var:idc_recognizes ?= flag:yes }
+		add = idc_standing_value
+	}
+	multiply = 100
+	divide = idc_total_standing_value
+}
+
+# Voter root, scope:idc_topic (flag), scope:idc_conf, scope:idc_proposer.
+# Positive = votes yes.
+idc_ai_vote_yes_score_value = {
+	value = 0
+	# Leadership challenge
+	if = {
+		limit = { scope:idc_topic = flag:no_confidence }
+		if = {
+			limit = { idc_is_leader_trigger = yes }
+			add = -1000
+		}
+		else_if = {
+			limit = { exists = scope:idc_leader }
+			add = {
+				value = "opinion(scope:idc_leader)"
+				multiply = -1
+			}
+			if = {
+				limit = {
+					exists = var:idc_stance
+					var:idc_stance = scope:idc_leader.var:idc_stance
+				}
+				add = -20
+			}
+			else = {
+				add = 10
+			}
+		}
+	}
+	# Peaceful dissolution
+	else_if = {
+		limit = { scope:idc_topic = flag:dissolution }
+		if = {
+			limit = { var:idc_stance ?= flag:separatist }
+			add = 50
+		}
+		else_if = {
+			limit = { var:idc_stance ?= flag:particularist }
+			add = 10
+			if = {
+				limit = { scope:idc_conf = { cohesion < 30 } }
+				add = 20
+			}
+		}
+		else = {
+			add = -40
+		}
+	}
+	# Rights restored = decentralising reform
+	else_if = {
+		limit = { scope:idc_topic = flag:reform_restore_rights }
+		if = {
+			limit = {
+				OR = {
+					var:idc_stance ?= flag:particularist
+					var:idc_stance ?= flag:separatist
+					var:idc_stance ?= flag:confederalist
+				}
+			}
+			add = 30
+		}
+		else = {
+			add = -30
+		}
+	}
+	# Mild centralising reforms that confederalists accept
+	else_if = {
+		limit = {
+			OR = {
+				scope:idc_topic = flag:reform_council
+				scope:idc_topic = flag:reform_court
+				scope:idc_topic = flag:reform_chancellery
+				scope:idc_topic = flag:reform_constitution
+			}
+		}
+		if = {
+			limit = {
+				OR = {
+					var:idc_stance ?= flag:centralist
+					var:idc_stance ?= flag:authoritarian
+					var:idc_stance ?= flag:confederalist
+					NOT = { exists = var:idc_stance }
+				}
+			}
+			add = 25
+		}
+		else = {
+			add = -25
+		}
+	}
+	# Hard centralising reforms
+	else = {
+		if = {
+			limit = {
+				OR = {
+					var:idc_stance ?= flag:centralist
+					var:idc_stance ?= flag:authoritarian
+				}
+			}
+			add = 30
+		}
+		else_if = {
+			limit = { var:idc_stance ?= flag:confederalist }
+			add = -10
+		}
+		else = {
+			add = -35
+		}
+	}
+	# The proposer's standing with the voter
+	if = {
+		limit = {
+			exists = scope:idc_proposer
+			scope:idc_proposer != root
+		}
+		add = {
+			value = "opinion(scope:idc_proposer)"
+			divide = 3
+		}
+	}
+	if = {
+		limit = { this = scope:idc_proposer }
+		add = 1000
+	}
+}
+
+# Member root, scope:idc_candidate (crown candidate). Positive = recognises.
+idc_ai_recognition_score_value = {
+	value = 0
+	if = {
+		limit = { var:idc_stance ?= flag:centralist }
+		add = 30
+	}
+	else_if = {
+		limit = { var:idc_stance ?= flag:authoritarian }
+		add = 10
+	}
+	else_if = {
+		limit = { var:idc_stance ?= flag:particularist }
+		add = -20
+	}
+	else_if = {
+		limit = { var:idc_stance ?= flag:separatist }
+		add = -40
+	}
+	else = {
+		add = 5
+	}
+	add = {
+		value = "opinion(scope:idc_candidate)"
+		divide = 2
+	}
+	if = {
+		limit = {
+			scope:idc_candidate.idc_standing_value > {
+				value = root.idc_standing_value
+				multiply = 2
+			}
+		}
+		add = 15
+	}
+	if = {
+		limit = { var:idc_promised_by ?= scope:idc_candidate }
+		add = 25
+	}
+	if = {
+		limit = {
+			OR = {
+				has_relation_rival = scope:idc_candidate
+				has_relation_nemesis = scope:idc_candidate
+			}
+		}
+		add = -60
+	}
+	if = {
+		limit = { var:idc_ambition ?= flag:unifier }
+		add = -50
+	}
+}
+
+# Member root, scope:idc_issuer. Positive = submits to the ultimatum.
+idc_ai_ultimatum_submit_score_value = {
+	value = -10
+	if = {
+		limit = { var:idc_stance ?= flag:authoritarian }
+		add = 40
+	}
+	else_if = {
+		limit = { var:idc_stance ?= flag:centralist }
+		add = 5
+	}
+	else_if = {
+		limit = { var:idc_stance ?= flag:confederalist }
+		add = -15
+	}
+	else_if = {
+		limit = { var:idc_stance ?= flag:particularist }
+		add = -25
+	}
+	else_if = {
+		limit = { var:idc_stance ?= flag:separatist }
+		add = -40
+	}
+	if = {
+		limit = {
+			scope:idc_issuer.max_military_strength > {
+				value = root.max_military_strength
+				multiply = 3
+			}
+		}
+		add = 30
+	}
+	else_if = {
+		limit = {
+			scope:idc_issuer.max_military_strength > {
+				value = root.max_military_strength
+				multiply = 1.5
+			}
+		}
+		add = 15
+	}
+	add = {
+		value = "opinion(scope:idc_issuer)"
+		divide = 3
+	}
+	if = { limit = { has_trait = craven } add = 20 }
+	if = { limit = { has_trait = brave } add = -15 }
+	if = { limit = { has_trait = stubborn } add = -10 }
+}
+
+##################################################
+# Treasury
+##################################################
+# Member root, scope:idc_conf
+idc_monthly_contribution_value = {
+	value = monthly_character_income
+	multiply = scope:idc_conf.var:idc_contribution_rate
+	min = 0
+}
+
+idc_assembly_cost_value = {
+	value = 100
+}

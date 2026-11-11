@@ -1,0 +1,8 @@
+##################################################
+# Indepth Confederation - own decision group
+##################################################
+
+idc_confederation = {
+	sort_order = 102
+	gui_tags = { big_button }
+}

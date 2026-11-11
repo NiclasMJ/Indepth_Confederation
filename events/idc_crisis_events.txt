@@ -1,0 +1,211 @@
+##################################################
+# Indepth Confederation - crises (concept section 14) and treasury
+# 0001 Succession Crisis: the leader is dead
+# 0002 Foreign Crisis: an outsider attacks a member
+# 0003 Economic Crisis: a member does not pay
+# 0010 spending the common treasury
+##################################################
+
+namespace = idc_crisis
+
+# The leader died. scope:idc_dead_member
+idc_crisis.0001 = {
+	type = character_event
+	title = idc_crisis.0001.t
+	desc = idc_crisis.0001.desc
+	theme = realm
+	left_portrait = {
+		character = root
+		animation = worry
+	}
+	right_portrait = {
+		character = scope:idc_dead_member
+		animation = sadness
+	}
+
+	trigger = {
+		exists = scope:idc_dead_member
+	}
+
+	option = {
+		name = idc_crisis.0001.a
+	}
+}
+
+# Foreign Crisis. root = leader, scope:idc_att (attacker), scope:idc_def, scope:war
+idc_crisis.0002 = {
+	type = character_event
+	title = idc_crisis.0002.t
+	desc = idc_crisis.0002.desc
+	theme = war
+	left_portrait = {
+		character = root
+		animation = worry
+	}
+	right_portrait = {
+		character = scope:idc_att
+		animation = rage
+	}
+
+	trigger = {
+		idc_is_leader_trigger = yes
+		exists = scope:idc_att
+	}
+
+	immediate = {
+		confederation = { save_scope_as = idc_conf }
+	}
+
+	# Stand together
+	option = {
+		name = idc_crisis.0002.a
+		scope:idc_conf = {
+			change_cohesion = 5
+			idc_change_tension_effect = { VALUE = -5 }
+		}
+		ai_chance = { base = 70 }
+	}
+	# Accept their overlordship to end the war (plan 4.10 foreign hegemony)
+	option = {
+		name = idc_crisis.0002.b
+		trigger = {
+			scope:idc_conf.var:idc_under_hegemony = 0
+		}
+		custom_tooltip = idc_accept_hegemony_tt
+		scope:war ?= { end_war = white_peace }
+		scope:idc_conf = {
+			idc_accept_hegemony_effect = { HEGEMON = scope:idc_att }
+		}
+		idc_change_mandate_effect = { VALUE = -10 }
+		ai_chance = { base = 10 }
+	}
+}
+
+# Economic Crisis. root = leader, scope:idc_debtor
+idc_crisis.0003 = {
+	type = character_event
+	title = idc_crisis.0003.t
+	desc = idc_crisis.0003.desc
+	theme = stewardship
+	left_portrait = {
+		character = root
+		animation = stress
+	}
+	right_portrait = {
+		character = scope:idc_debtor
+		animation = worry
+	}
+
+	trigger = {
+		exists = scope:idc_debtor
+	}
+
+	# Forgive the debt
+	option = {
+		name = idc_crisis.0003.a
+		confederation = { idc_change_tension_effect = { VALUE = -2 } }
+		scope:idc_debtor = {
+			add_opinion = {
+				target = root
+				modifier = idc_mediated_opinion
+			}
+		}
+	}
+	# Demand payment
+	option = {
+		name = idc_crisis.0003.b
+		scope:idc_debtor = {
+			idc_change_grievance_effect = { VALUE = 5 }
+			add_opinion = {
+				target = root
+				modifier = idc_refused_contribution_opinion
+			}
+		}
+		idc_change_mandate_effect = { VALUE = 2 }
+	}
+}
+
+# Spending the treasury. root = leader
+idc_crisis.0010 = {
+	type = character_event
+	title = idc_crisis.0010.t
+	desc = idc_crisis.0010.desc
+	theme = stewardship
+	left_portrait = {
+		character = root
+		animation = thinking
+	}
+
+	trigger = {
+		idc_is_leader_trigger = yes
+	}
+
+	immediate = {
+		save_scope_as = idc_spender
+		confederation = { save_scope_as = idc_conf }
+	}
+
+	# Subsidise the poorest member
+	option = {
+		name = idc_crisis.0010.a
+		trigger = { scope:idc_conf.var:idc_treasury >= 100 }
+		scope:idc_conf = {
+			idc_change_treasury_effect = { VALUE = -100 }
+			ordered_confederation_member = {
+				order_by = {
+					value = gold
+					multiply = -1
+				}
+				add_gold = 100
+				idc_change_grievance_effect = { VALUE = -10 }
+				add_opinion = {
+					target = scope:idc_spender
+					modifier = idc_mediated_opinion
+				}
+			}
+			change_cohesion = 3
+		}
+		ai_chance = {
+			base = 30
+			modifier = { add = 20 scope:idc_conf = { cohesion < 50 } }
+		}
+	}
+	# Raise confederal levies (Common Army, at war)
+	option = {
+		name = idc_crisis.0010.b
+		trigger = {
+			scope:idc_conf.var:idc_treasury >= 150
+			scope:idc_conf.var:idc_inst_army >= 1
+			is_at_war = yes
+		}
+		scope:idc_conf = { idc_change_treasury_effect = { VALUE = -150 } }
+		spawn_army = {
+			uses_supply = yes
+			inheritable = no
+			name = idc_confederal_levies
+			levies = {
+				value = 1500
+			}
+			location = root.capital_province
+		}
+		ai_chance = { base = 80 }
+	}
+	# Buy calm in the halls of the assembly
+	option = {
+		name = idc_crisis.0010.c
+		trigger = { scope:idc_conf.var:idc_treasury >= 100 }
+		scope:idc_conf = {
+			idc_change_treasury_effect = { VALUE = -100 }
+			idc_change_tension_effect = { VALUE = -10 }
+		}
+		ai_chance = {
+			base = 20
+			modifier = { add = 30 scope:idc_conf.var:idc_tension >= 50 }
+		}
+	}
+	# Keep saving
+	option = {
+		name = idc_crisis.0010.d
+		ai_chance = { base = 10 }
+	}
+}

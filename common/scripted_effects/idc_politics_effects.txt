@@ -1,0 +1,859 @@
+##################################################
+# Indepth Confederation - politics effects
+# Leader (plan 4.7), elections, yes/no votes, reforms and institutions
+# (4.12), treasury, wars between members and external threats (4.13).
+##################################################
+
+##################################################
+# Leader
+##################################################
+
+# Confederation scope
+idc_set_leader_effect = {
+	save_scope_as = idc_conf
+	if = {
+		limit = { exists = var:idc_leader }
+		var:idc_leader = {
+			if = {
+				limit = { has_character_modifier = idc_confed_leader_modifier }
+				remove_character_modifier = idc_confed_leader_modifier
+			}
+		}
+	}
+	set_variable = {
+		name = idc_leader
+		value = $LEADER$
+	}
+	$LEADER$ = {
+		save_scope_as = idc_new_leader
+		if = {
+			limit = { NOT = { has_character_modifier = idc_confed_leader_modifier } }
+			add_character_modifier = { modifier = idc_confed_leader_modifier }
+		}
+		idc_change_mandate_effect = { VALUE = 10 }
+		if = {
+			limit = { NOT = { exists = var:idc_terms_served } }
+			set_variable = { name = idc_terms_served value = 0 }
+		}
+		change_variable = { name = idc_terms_served add = 1 }
+		if = {
+			limit = {
+				var:idc_terms_served >= 3
+				NOT = { has_character_modifier = idc_recognized_protector_modifier }
+			}
+			add_character_modifier = { modifier = idc_recognized_protector_modifier }
+			idc_change_mandate_effect = { VALUE = 10 }
+		}
+	}
+	if = {
+		limit = { exists = scope:idc_new_leader.capital_province }
+		var:idc_situation ?= {
+			set_situation_center_province = scope:idc_new_leader.capital_province
+		}
+	}
+}
+
+##################################################
+# Elections (plan 4.7)
+##################################################
+
+# Character scope: the character stands for leadership
+idc_add_candidate_self_effect = {
+	if = {
+		limit = {
+			idc_is_political_member_trigger = yes
+			idc_candidate_slot_free_trigger = yes
+			NOT = { idc_is_candidate_trigger = yes }
+		}
+		save_scope_as = idc_new_candidate
+		confederation = {
+			if = {
+				limit = { NOT = { exists = var:idc_candidate_1 } }
+				set_variable = { name = idc_candidate_1 value = scope:idc_new_candidate }
+			}
+			else_if = {
+				limit = { NOT = { exists = var:idc_candidate_2 } }
+				set_variable = { name = idc_candidate_2 value = scope:idc_new_candidate }
+			}
+			else_if = {
+				limit = { NOT = { exists = var:idc_candidate_3 } }
+				set_variable = { name = idc_candidate_3 value = scope:idc_new_candidate }
+			}
+			else = {
+				set_variable = { name = idc_candidate_4 value = scope:idc_new_candidate }
+			}
+		}
+		set_variable = {
+			name = idc_backs
+			value = scope:idc_new_candidate
+		}
+	}
+}
+
+# Confederation scope
+idc_remove_candidate_effect = {
+	if = {
+		limit = { var:idc_candidate_1 ?= $CANDIDATE$ }
+		remove_variable = idc_candidate_1
+	}
+	if = {
+		limit = { var:idc_candidate_2 ?= $CANDIDATE$ }
+		remove_variable = idc_candidate_2
+	}
+	if = {
+		limit = { var:idc_candidate_3 ?= $CANDIDATE$ }
+		remove_variable = idc_candidate_3
+	}
+	if = {
+		limit = { var:idc_candidate_4 ?= $CANDIDATE$ }
+		remove_variable = idc_candidate_4
+	}
+}
+
+# Confederation scope
+idc_clear_candidates_effect = {
+	remove_variable = idc_candidate_1
+	remove_variable = idc_candidate_2
+	remove_variable = idc_candidate_3
+	remove_variable = idc_candidate_4
+}
+
+# Confederation scope
+idc_start_election_effect = {
+	if = {
+		limit = { var:idc_election_open = 0 }
+		save_scope_as = idc_conf
+		set_variable = { name = idc_election_open value = 1 }
+		set_variable = { name = idc_election_months value = 6 }
+		idc_clear_candidates_effect = yes
+		every_confederation_member = {
+			remove_variable = idc_backs
+			remove_variable = idc_backs_forced
+		}
+		# The AI member with the highest Standing always stands
+		ordered_confederation_member = {
+			limit = {
+				is_ai = yes
+				is_available_adult = yes
+			}
+			order_by = idc_standing_value
+			idc_add_candidate_self_effect = yes
+		}
+		# Ambitious AI members stand as well
+		every_confederation_member = {
+			limit = {
+				is_ai = yes
+				is_available_adult = yes
+				idc_standing_value >= 25
+				OR = {
+					var:idc_ambition ?= flag:protector
+					var:idc_ambition ?= flag:unifier
+					var:idc_ambition ?= flag:supremacy
+				}
+			}
+			idc_add_candidate_self_effect = yes
+		}
+		every_confederation_member = {
+			limit = { is_ai = no }
+			trigger_event = idc_election.0001
+		}
+	}
+}
+
+# Voter scope. Needs scope:idc_conf
+idc_ai_choose_backing_effect = {
+	set_local_variable = {
+		name = idc_best_score
+		value = -1000
+	}
+	if = {
+		limit = { exists = scope:idc_conf.var:idc_candidate_1 }
+		scope:idc_conf.var:idc_candidate_1 = { save_scope_as = idc_candidate }
+		if = {
+			limit = { idc_vote_score_value > local_var:idc_best_score }
+			set_local_variable = { name = idc_best_score value = idc_vote_score_value }
+			set_local_variable = { name = idc_best_cand value = scope:idc_candidate }
+		}
+	}
+	if = {
+		limit = { exists = scope:idc_conf.var:idc_candidate_2 }
+		scope:idc_conf.var:idc_candidate_2 = { save_scope_as = idc_candidate }
+		if = {
+			limit = { idc_vote_score_value > local_var:idc_best_score }
+			set_local_variable = { name = idc_best_score value = idc_vote_score_value }
+			set_local_variable = { name = idc_best_cand value = scope:idc_candidate }
+		}
+	}
+	if = {
+		limit = { exists = scope:idc_conf.var:idc_candidate_3 }
+		scope:idc_conf.var:idc_candidate_3 = { save_scope_as = idc_candidate }
+		if = {
+			limit = { idc_vote_score_value > local_var:idc_best_score }
+			set_local_variable = { name = idc_best_score value = idc_vote_score_value }
+			set_local_variable = { name = idc_best_cand value = scope:idc_candidate }
+		}
+	}
+	if = {
+		limit = { exists = scope:idc_conf.var:idc_candidate_4 }
+		scope:idc_conf.var:idc_candidate_4 = { save_scope_as = idc_candidate }
+		if = {
+			limit = { idc_vote_score_value > local_var:idc_best_score }
+			set_local_variable = { name = idc_best_score value = idc_vote_score_value }
+			set_local_variable = { name = idc_best_cand value = scope:idc_candidate }
+		}
+	}
+	if = {
+		limit = { exists = local_var:idc_best_cand }
+		set_variable = {
+			name = idc_backs
+			value = local_var:idc_best_cand
+		}
+	}
+}
+
+# Confederation scope, monthly
+idc_tick_election_effect = {
+	if = {
+		limit = { var:idc_election_open >= 1 }
+		save_scope_as = idc_conf
+		change_variable = { name = idc_election_months add = -1 }
+		# Nobody stands: the member with the highest Standing is put forward
+		if = {
+			limit = {
+				NOR = {
+					exists = var:idc_candidate_1
+					exists = var:idc_candidate_2
+					exists = var:idc_candidate_3
+					exists = var:idc_candidate_4
+				}
+			}
+			ordered_confederation_member = {
+				order_by = idc_standing_value
+				idc_add_candidate_self_effect = yes
+			}
+		}
+		every_confederation_member = {
+			limit = {
+				is_ai = yes
+				NOT = { idc_is_candidate_trigger = yes }
+				NOT = { has_variable = idc_backs_forced }
+			}
+			idc_ai_choose_backing_effect = yes
+		}
+		if = {
+			limit = { var:idc_election_months <= 0 }
+			idc_close_election_effect = yes
+		}
+	}
+}
+
+# Confederation scope
+idc_close_election_effect = {
+	save_scope_as = idc_conf
+	set_local_variable = { name = idc_best_support value = -1 }
+	set_local_variable = { name = idc_second_support value = 0 }
+	if = {
+		limit = { exists = var:idc_candidate_1 }
+		save_scope_value_as = { name = idc_sup value = idc_candidate_support_1_value }
+		if = {
+			limit = { scope:idc_sup > local_var:idc_best_support }
+			set_local_variable = { name = idc_second_support value = local_var:idc_best_support }
+			set_local_variable = { name = idc_best_support value = scope:idc_sup }
+			set_local_variable = { name = idc_best_cand value = var:idc_candidate_1 }
+		}
+		else_if = {
+			limit = { scope:idc_sup > local_var:idc_second_support }
+			set_local_variable = { name = idc_second_support value = scope:idc_sup }
+		}
+	}
+	if = {
+		limit = { exists = var:idc_candidate_2 }
+		save_scope_value_as = { name = idc_sup value = idc_candidate_support_2_value }
+		if = {
+			limit = { scope:idc_sup > local_var:idc_best_support }
+			set_local_variable = { name = idc_second_support value = local_var:idc_best_support }
+			set_local_variable = { name = idc_best_support value = scope:idc_sup }
+			set_local_variable = { name = idc_best_cand value = var:idc_candidate_2 }
+		}
+		else_if = {
+			limit = { scope:idc_sup > local_var:idc_second_support }
+			set_local_variable = { name = idc_second_support value = scope:idc_sup }
+		}
+	}
+	if = {
+		limit = { exists = var:idc_candidate_3 }
+		save_scope_value_as = { name = idc_sup value = idc_candidate_support_3_value }
+		if = {
+			limit = { scope:idc_sup > local_var:idc_best_support }
+			set_local_variable = { name = idc_second_support value = local_var:idc_best_support }
+			set_local_variable = { name = idc_best_support value = scope:idc_sup }
+			set_local_variable = { name = idc_best_cand value = var:idc_candidate_3 }
+		}
+		else_if = {
+			limit = { scope:idc_sup > local_var:idc_second_support }
+			set_local_variable = { name = idc_second_support value = scope:idc_sup }
+		}
+	}
+	if = {
+		limit = { exists = var:idc_candidate_4 }
+		save_scope_value_as = { name = idc_sup value = idc_candidate_support_4_value }
+		if = {
+			limit = { scope:idc_sup > local_var:idc_best_support }
+			set_local_variable = { name = idc_second_support value = local_var:idc_best_support }
+			set_local_variable = { name = idc_best_support value = scope:idc_sup }
+			set_local_variable = { name = idc_best_cand value = var:idc_candidate_4 }
+		}
+		else_if = {
+			limit = { scope:idc_sup > local_var:idc_second_support }
+			set_local_variable = { name = idc_second_support value = scope:idc_sup }
+		}
+	}
+
+	if = {
+		limit = { exists = local_var:idc_best_cand }
+		local_var:idc_best_cand = { save_scope_as = idc_election_winner }
+		idc_set_leader_effect = { LEADER = scope:idc_election_winner }
+		# Contested result (plan 4.7: losers with 30% or more)
+		if = {
+			limit = {
+				local_var:idc_second_support >= {
+					value = idc_total_standing_value
+					multiply = 0.3
+				}
+			}
+			save_scope_value_as = { name = idc_election_contested value = yes }
+			idc_change_tension_effect = { VALUE = 10 }
+			set_variable = {
+				name = idc_contested_recent
+				value = yes
+				years = 3
+			}
+			idc_fire_catalyst_effect = { CATALYST = catalyst_idc_contested_election }
+		}
+	}
+
+	every_confederation_member = {
+		limit = { is_ai = no }
+		trigger_event = idc_election.0010
+	}
+
+	set_variable = { name = idc_election_open value = 0 }
+	set_variable = { name = idc_election_months value = 0 }
+	idc_clear_candidates_effect = yes
+	every_confederation_member = {
+		remove_variable = idc_backs
+		remove_variable = idc_backs_forced
+	}
+}
+
+##################################################
+# Yes/No votes: no confidence, reforms, dissolution
+##################################################
+
+# Confederation scope. TOPIC = flag:..., PROPOSER = character
+idc_start_vote_effect = {
+	if = {
+		limit = { var:idc_vote_open = 0 }
+		save_scope_as = idc_conf
+		set_variable = { name = idc_vote_open value = 1 }
+		set_variable = { name = idc_vote_topic value = $TOPIC$ }
+		set_variable = { name = idc_vote_months value = 3 }
+		set_variable = { name = idc_vote_proposer value = $PROPOSER$ }
+		set_variable = {
+			name = idc_recent_proposal
+			value = yes
+			years = 2
+		}
+		every_confederation_member = {
+			remove_variable = idc_vote
+		}
+		$PROPOSER$ = {
+			set_variable = { name = idc_vote value = flag:yes }
+		}
+		if = {
+			limit = {
+				NOR = {
+					var:idc_vote_topic = flag:no_confidence
+					var:idc_vote_topic = flag:dissolution
+				}
+			}
+			idc_fire_catalyst_effect = { CATALYST = catalyst_idc_reform_proposed }
+		}
+		every_confederation_member = {
+			limit = {
+				is_ai = no
+				NOT = { this = $PROPOSER$ }
+			}
+			trigger_event = idc_vote.0001
+		}
+	}
+}
+
+# Confederation scope, monthly
+idc_tick_vote_effect = {
+	if = {
+		limit = { var:idc_vote_open >= 1 }
+		save_scope_as = idc_conf
+		change_variable = { name = idc_vote_months add = -1 }
+		save_scope_value_as = { name = idc_topic value = var:idc_vote_topic }
+		if = {
+			limit = { exists = var:idc_vote_proposer }
+			var:idc_vote_proposer = { save_scope_as = idc_proposer }
+		}
+		every_confederation_member = {
+			limit = {
+				is_ai = yes
+				NOT = { exists = var:idc_vote }
+			}
+			if = {
+				limit = { idc_ai_vote_yes_score_value > 0 }
+				set_variable = { name = idc_vote value = flag:yes }
+			}
+			else = {
+				set_variable = { name = idc_vote value = flag:no }
+			}
+		}
+		if = {
+			limit = { var:idc_vote_months <= 0 }
+			idc_close_vote_effect = yes
+		}
+	}
+}
+
+# Confederation scope
+idc_close_vote_effect = {
+	save_scope_as = idc_conf
+	save_scope_value_as = { name = idc_topic value = var:idc_vote_topic }
+	save_scope_value_as = { name = idc_vote_share value = idc_vote_yes_share_value }
+	if = {
+		limit = { exists = var:idc_vote_proposer }
+		var:idc_vote_proposer = { save_scope_as = idc_proposer }
+	}
+	# Thresholds
+	set_local_variable = { name = idc_threshold value = 50 }
+	if = {
+		limit = { var:idc_vote_topic = flag:dissolution }
+		set_local_variable = { name = idc_threshold value = 60 }
+	}
+	else_if = {
+		limit = {
+			var:idc_vote_topic = flag:no_confidence
+			var:idc_inst_executive >= 1
+		}
+		set_local_variable = { name = idc_threshold value = 66 }
+	}
+	else_if = {
+		limit = { var:idc_vote_topic = flag:reform_abolish_secession }
+		set_local_variable = { name = idc_threshold value = 66 }
+	}
+
+	if = {
+		limit = { scope:idc_vote_share >= local_var:idc_threshold }
+		save_scope_value_as = { name = idc_vote_passed value = yes }
+	}
+	else = {
+		save_scope_value_as = { name = idc_vote_passed value = no }
+	}
+
+	every_confederation_member = {
+		limit = { is_ai = no }
+		trigger_event = idc_vote.0010
+	}
+
+	set_variable = { name = idc_vote_open value = 0 }
+	set_variable = { name = idc_vote_months value = 0 }
+	every_confederation_member = {
+		remove_variable = idc_vote
+	}
+
+	if = {
+		limit = { scope:idc_vote_passed = yes }
+		idc_apply_vote_result_effect = yes
+	}
+	else = {
+		idc_change_tension_effect = { VALUE = 5 }
+		set_variable = {
+			name = idc_failed_proposal_recent
+			value = yes
+			years = 2
+		}
+		idc_fire_catalyst_effect = { CATALYST = catalyst_idc_failed_proposal }
+		scope:idc_proposer ?= {
+			idc_change_mandate_effect = { VALUE = -5 }
+		}
+		if = {
+			limit = { scope:idc_topic = flag:dissolution }
+			every_confederation_member = {
+				limit = {
+					var:idc_stance ?= flag:confederalist
+					exists = scope:idc_proposer
+					this != scope:idc_proposer
+				}
+				add_opinion = {
+					target = scope:idc_proposer
+					modifier = idc_proposed_dissolution_opinion
+				}
+			}
+		}
+	}
+	remove_variable = idc_vote_topic
+	remove_variable = idc_vote_proposer
+}
+
+# Confederation scope, scope:idc_topic, scope:idc_proposer
+idc_apply_vote_result_effect = {
+	if = {
+		limit = { scope:idc_topic = flag:no_confidence }
+		if = {
+			limit = { exists = var:idc_leader }
+			var:idc_leader = {
+				idc_change_mandate_effect = { VALUE = -20 }
+				if = {
+					limit = { has_character_modifier = idc_confed_leader_modifier }
+					remove_character_modifier = idc_confed_leader_modifier
+				}
+			}
+			remove_variable = idc_leader
+		}
+		idc_start_election_effect = yes
+	}
+	else_if = {
+		limit = { scope:idc_topic = flag:dissolution }
+		idc_dissolve_peacefully_effect = yes
+	}
+	else = {
+		idc_apply_reform_effect = yes
+		scope:idc_proposer ?= {
+			idc_change_mandate_effect = { VALUE = 5 }
+		}
+	}
+}
+
+##################################################
+# Reforms and institutions (plan 4.12)
+##################################################
+
+# Confederation scope, scope:idc_topic
+idc_apply_reform_effect = {
+	save_scope_as = idc_conf
+	if = {
+		limit = { scope:idc_topic = flag:reform_council }
+		set_variable = { name = idc_inst_council value = 1 }
+		idc_change_centralization_effect = { VALUE = 5 }
+	}
+	else_if = {
+		limit = { scope:idc_topic = flag:reform_treasury }
+		set_variable = { name = idc_inst_treasury value = 1 }
+		set_variable = { name = idc_right_taxation value = 0 }
+		idc_change_centralization_effect = { VALUE = 8 }
+	}
+	else_if = {
+		limit = { scope:idc_topic = flag:reform_army }
+		set_variable = { name = idc_inst_army value = 1 }
+		set_variable = { name = idc_right_military value = 0 }
+		idc_change_centralization_effect = { VALUE = 8 }
+	}
+	else_if = {
+		limit = { scope:idc_topic = flag:reform_court }
+		set_variable = { name = idc_inst_court value = 1 }
+		idc_change_centralization_effect = { VALUE = 3 }
+	}
+	else_if = {
+		limit = { scope:idc_topic = flag:reform_chancellery }
+		set_variable = { name = idc_inst_chancellery value = 1 }
+		set_variable = { name = idc_right_diplomacy value = 0 }
+		idc_change_centralization_effect = { VALUE = 6 }
+		idc_form_alliances_effect = yes
+	}
+	else_if = {
+		limit = { scope:idc_topic = flag:reform_constitution }
+		set_variable = { name = idc_inst_constitution value = 1 }
+		idc_change_centralization_effect = { VALUE = 5 }
+		change_cohesion = 5
+	}
+	else_if = {
+		limit = { scope:idc_topic = flag:reform_executive }
+		set_variable = { name = idc_inst_executive value = 1 }
+		idc_change_centralization_effect = { VALUE = 10 }
+		var:idc_leader ?= {
+			idc_change_mandate_effect = { VALUE = 10 }
+		}
+	}
+	else_if = {
+		limit = { scope:idc_topic = flag:reform_restrict_war }
+		set_variable = { name = idc_right_war value = 0 }
+		idc_change_centralization_effect = { VALUE = 5 }
+	}
+	else_if = {
+		limit = { scope:idc_topic = flag:reform_abolish_secession }
+		set_variable = { name = idc_right_secession value = 0 }
+		idc_change_centralization_effect = { VALUE = 5 }
+		idc_change_tension_effect = { VALUE = 10 }
+	}
+	else_if = {
+		limit = { scope:idc_topic = flag:reform_restore_rights }
+		set_variable = { name = idc_right_war value = 1 }
+		set_variable = { name = idc_right_secession value = 1 }
+		set_variable = { name = idc_right_taxation value = 1 }
+		set_variable = { name = idc_right_diplomacy value = 1 }
+		set_variable = { name = idc_right_military value = 1 }
+		idc_change_centralization_effect = { VALUE = -15 }
+		idc_change_tension_effect = { VALUE = -10 }
+		change_cohesion = 10
+	}
+	# Centralising reforms anger those who value their autonomy
+	if = {
+		limit = { NOT = { scope:idc_topic = flag:reform_restore_rights } }
+		every_confederation_member = {
+			limit = {
+				OR = {
+					var:idc_stance ?= flag:particularist
+					var:idc_stance ?= flag:separatist
+				}
+			}
+			idc_change_grievance_effect = { VALUE = 5 }
+		}
+	}
+}
+
+# Confederation scope. Common Chancellery: every member allied to every other.
+idc_form_alliances_effect = {
+	save_scope_as = idc_conf
+	every_confederation_member = {
+		save_temporary_scope_as = idc_ally_a
+		scope:idc_conf = {
+			every_confederation_member = {
+				limit = {
+					this != scope:idc_ally_a
+					NOT = { is_allied_to = scope:idc_ally_a }
+					NOT = { is_at_war_with = scope:idc_ally_a }
+				}
+				create_alliance = {
+					target = scope:idc_ally_a
+					allied_through_owner = this
+					allied_through_target = scope:idc_ally_a
+				}
+			}
+		}
+	}
+}
+
+##################################################
+# Treasury (plan 4.12)
+##################################################
+
+# Confederation scope, monthly
+idc_treasury_monthly_effect = {
+	save_scope_as = idc_conf
+	every_confederation_member = {
+		save_scope_value_as = {
+			name = idc_due
+			value = idc_monthly_contribution_value
+		}
+		if = {
+			limit = { gold >= scope:idc_due }
+			remove_short_term_gold = scope:idc_due
+			scope:idc_conf = {
+				change_variable = {
+					name = idc_treasury
+					add = scope:idc_due
+				}
+			}
+			set_variable = { name = idc_arrears value = 0 }
+		}
+		else = {
+			if = {
+				limit = { NOT = { exists = var:idc_arrears } }
+				set_variable = { name = idc_arrears value = 0 }
+			}
+			change_variable = { name = idc_arrears add = 1 }
+			if = {
+				limit = { var:idc_arrears >= 6 }
+				set_variable = { name = idc_arrears value = 0 }
+				idc_change_grievance_effect = { VALUE = 5 }
+				save_scope_as = idc_debtor
+				scope:idc_conf = {
+					idc_change_tension_effect = { VALUE = 5 }
+					idc_fire_catalyst_effect = { CATALYST = catalyst_idc_economic_crisis }
+					var:idc_leader ?= {
+						if = {
+							limit = { is_ai = no }
+							trigger_event = idc_crisis.0003
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
+# Confederation scope
+idc_change_treasury_effect = {
+	change_variable = {
+		name = idc_treasury
+		add = $VALUE$
+	}
+	clamp_variable = {
+		name = idc_treasury
+		min = 0
+		max = 1000000
+	}
+}
+
+##################################################
+# Wars (plan 4.13)
+##################################################
+
+# on_war_started: scope:attacker, scope:defender, scope:war
+idc_on_war_started_effect = {
+	scope:attacker = { save_scope_as = idc_att }
+	scope:defender = { save_scope_as = idc_def }
+	# Member against member
+	if = {
+		limit = {
+			scope:idc_att = { idc_is_political_member_trigger = yes }
+			scope:idc_def = { idc_is_political_member_trigger = yes }
+			scope:idc_att.confederation = scope:idc_def.confederation
+		}
+		scope:idc_att.confederation = {
+			save_scope_as = idc_conf
+			if = {
+				limit = {
+					var:idc_right_war = 0
+					NOR = {
+						scope:war = { using_cb = idc_war_for_supremacy_cb }
+						scope:war = { using_cb = idc_separatist_war_cb }
+					}
+				}
+				# Rights violation
+				change_cohesion = -10
+				idc_change_tension_effect = { VALUE = 15 }
+				change_variable = { name = idc_violations_recent add = 1 }
+				idc_fire_catalyst_effect = { CATALYST = catalyst_idc_rights_violated }
+				every_confederation_member = {
+					limit = {
+						this != scope:idc_att
+					}
+					add_opinion = {
+						target = scope:idc_att
+						modifier = idc_violated_rights_opinion
+					}
+				}
+				scope:idc_att = {
+					if = {
+						limit = { NOT = { exists = var:idc_violations } }
+						set_variable = { name = idc_violations value = 0 }
+					}
+					change_variable = { name = idc_violations add = 1 }
+				}
+			}
+			else = {
+				idc_change_tension_effect = { VALUE = 8 }
+			}
+			idc_fire_catalyst_effect = { CATALYST = catalyst_idc_member_war }
+			scope:idc_def = { idc_change_grievance_effect = { VALUE = 10 } }
+		}
+	}
+	# An outsider attacks a member
+	else_if = {
+		limit = {
+			scope:idc_def = { idc_is_political_member_trigger = yes }
+			NOT = {
+				scope:idc_att = {
+					idc_is_political_member_trigger = yes
+					confederation = scope:idc_def.confederation
+				}
+			}
+		}
+		scope:idc_def.confederation = {
+			save_scope_as = idc_conf
+			set_variable = {
+				name = idc_external_threat
+				value = yes
+				years = 2
+			}
+			if = {
+				limit = { var:idc_inst_army >= 1 }
+				every_confederation_member = {
+					limit = {
+						this != scope:idc_def
+						this != scope:idc_att
+						is_imprisoned = no
+						NOT = { is_allied_to = scope:idc_att }
+						NOT = { is_at_war_with = scope:idc_att }
+					}
+					save_temporary_scope_as = idc_helper
+					scope:war = { add_defender = scope:idc_helper }
+				}
+			}
+			var:idc_leader ?= {
+				if = {
+					limit = {
+						is_ai = no
+						scope:idc_att.max_military_strength > {
+							value = scope:idc_conf.idc_avg_military_value
+							multiply = 3
+						}
+					}
+					trigger_event = idc_crisis.0002
+				}
+			}
+		}
+	}
+}
+
+# Wars ending. WINNER / LOSER = characters
+idc_on_war_ended_effect = {
+	$WINNER$ = { save_scope_as = idc_winner }
+	$LOSER$ = { save_scope_as = idc_loser }
+	if = {
+		limit = {
+			scope:idc_winner = { idc_is_political_member_trigger = yes }
+			scope:idc_loser = { idc_is_political_member_trigger = yes }
+			scope:idc_winner.confederation = scope:idc_loser.confederation
+		}
+		# Domination is earned, not owned (plan 4.9)
+		scope:idc_winner = {
+			if = {
+				limit = { var:idc_ambition ?= flag:supremacy }
+				idc_change_domination_effect = { VALUE = 20 }
+			}
+		}
+		scope:idc_loser = {
+			if = {
+				limit = { var:idc_ambition ?= flag:supremacy }
+				idc_change_domination_effect = { VALUE = -25 }
+			}
+			idc_change_grievance_effect = { VALUE = 5 }
+		}
+	}
+	else_if = {
+		limit = {
+			scope:idc_winner = { idc_is_political_member_trigger = yes }
+			NOT = { scope:idc_loser = { idc_is_political_member_trigger = yes } }
+			scope:idc_winner.confederation = { has_variable = idc_external_threat }
+		}
+		scope:idc_winner.confederation = {
+			idc_fire_catalyst_effect = { CATALYST = catalyst_idc_external_threat_won }
+			change_cohesion = 5
+			var:idc_leader ?= {
+				idc_change_mandate_effect = { VALUE = 5 }
+			}
+		}
+	}
+}
+
+##################################################
+# Mediation (Confederal Court / leader)
+##################################################
+
+# Confederation scope
+idc_mediation_success_effect = {
+	set_variable = {
+		name = idc_mediation_active
+		value = yes
+		years = 1
+	}
+	idc_change_tension_effect = { VALUE = -8 }
+	idc_fire_catalyst_effect = { CATALYST = catalyst_idc_mediation_success }
+}

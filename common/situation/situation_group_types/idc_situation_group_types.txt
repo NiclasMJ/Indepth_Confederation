@@ -1,0 +1,7 @@
+##################################################
+# Indepth Confederation - own foldable group in the situation list
+##################################################
+
+idc_confederations = {
+	sort_order = 200
+}

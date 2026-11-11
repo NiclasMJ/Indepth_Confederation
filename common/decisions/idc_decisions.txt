@@ -1,0 +1,894 @@
+##################################################
+# Indepth Confederation - decisions (plan section 5)
+# Founding and inviting are character interactions (a confederation
+# needs two members from day one), see idc_interactions.txt.
+##################################################
+
+##################################################
+# Membership
+##################################################
+
+idc_leave_confederation_decision = {
+	picture = { reference = "gfx/interface/illustrations/decisions/mpo_decision_confederation.dds" }
+	decision_group_type = idc_confederation
+	desc = idc_leave_confederation_decision_desc
+	selection_tooltip = idc_leave_confederation_decision_tooltip
+	ai_check_interval = 60
+
+	is_shown = {
+		idc_is_political_member_trigger = yes
+		idc_right_protected_trigger = { RIGHT = secession }
+	}
+
+	is_valid_showing_failures_only = {
+		is_available_adult = yes
+		NOT = { idc_founding_open_trigger = yes }
+		NOT = { idc_ultimatum_open_trigger = yes }
+	}
+
+	cost = {
+		prestige = minor_prestige_value
+	}
+
+	effect = {
+		custom_tooltip = idc_leave_confederation_decision_effect_tt
+		hidden_effect = { idc_secede_effect = yes }
+	}
+
+	ai_potential = {
+		OR = {
+			var:idc_stance ?= flag:separatist
+			var:idc_ambition ?= flag:independence
+		}
+	}
+
+	ai_will_do = {
+		base = 0
+		modifier = {
+			add = 30
+			var:idc_ambition ?= flag:independence
+		}
+		modifier = {
+			add = 20
+			confederation = { cohesion < 25 }
+		}
+		modifier = {
+			add = 20
+			exists = var:idc_grievance
+			var:idc_grievance >= 40
+		}
+	}
+}
+
+idc_demand_secession_decision = {
+	picture = { reference = "gfx/interface/illustrations/decisions/decision_siege_warfare.dds" }
+	decision_group_type = idc_confederation
+	desc = idc_demand_secession_decision_desc
+	selection_tooltip = idc_demand_secession_decision_tooltip
+	ai_check_interval = 60
+
+	is_shown = {
+		idc_is_political_member_trigger = yes
+		NOT = { idc_right_protected_trigger = { RIGHT = secession } }
+	}
+
+	is_valid = {
+		custom_tooltip = {
+			text = idc_requires_tension_or_low_cohesion_tt
+			OR = {
+				confederation.var:idc_tension >= 50
+				confederation = { cohesion < 30 }
+			}
+		}
+	}
+
+	is_valid_showing_failures_only = {
+		is_available_adult = yes
+		NOT = { idc_founding_open_trigger = yes }
+		NOT = { idc_ultimatum_open_trigger = yes }
+	}
+
+	cost = {
+		prestige = medium_prestige_value
+	}
+
+	effect = {
+		custom_tooltip = idc_demand_secession_decision_effect_tt
+		hidden_effect = { idc_secede_effect = yes }
+	}
+
+	ai_potential = {
+		var:idc_stance ?= flag:separatist
+	}
+
+	ai_will_do = {
+		base = 0
+		modifier = {
+			add = 40
+			var:idc_ambition ?= flag:independence
+		}
+		modifier = {
+			add = 20
+			exists = var:idc_grievance
+			var:idc_grievance >= 50
+		}
+	}
+}
+
+##################################################
+# Stance and everyday politics
+##################################################
+
+idc_choose_stance_decision = {
+	picture = { reference = "gfx/interface/illustrations/decisions/decision_realm.dds" }
+	decision_group_type = idc_confederation
+	desc = idc_choose_stance_decision_desc
+	selection_tooltip = idc_choose_stance_decision_tooltip
+
+	is_shown = {
+		idc_is_political_member_trigger = yes
+		is_ai = no
+	}
+
+	cooldown = { years = 2 }
+
+	effect = {
+		trigger_event = idc_core.0010
+	}
+
+	ai_potential = { always = no }
+	ai_will_do = { base = 0 }
+}
+
+idc_promote_unity_decision = {
+	picture = { reference = "gfx/interface/illustrations/decisions/mpo_decision_confederation.dds" }
+	decision_group_type = idc_confederation
+	desc = idc_promote_unity_decision_desc
+	ai_check_interval = 36
+
+	is_shown = {
+		idc_is_political_member_trigger = yes
+	}
+
+	is_valid_showing_failures_only = {
+		is_available_adult = yes
+	}
+
+	cooldown = { years = 5 }
+
+	cost = {
+		prestige = minor_prestige_value
+	}
+
+	effect = {
+		confederation = {
+			change_cohesion = 5
+			idc_change_centralization_effect = { VALUE = 2 }
+			idc_change_tension_effect = { VALUE = -3 }
+			idc_fire_catalyst_effect = { CATALYST = catalyst_idc_unity_promoted }
+		}
+		idc_change_mandate_effect = { VALUE = 2 }
+	}
+
+	ai_potential = {
+		OR = {
+			var:idc_stance ?= flag:confederalist
+			var:idc_stance ?= flag:centralist
+		}
+	}
+
+	ai_will_do = {
+		base = 10
+		modifier = {
+			add = 20
+			confederation = { cohesion < 40 }
+		}
+		modifier = {
+			add = 15
+			idc_is_leader_trigger = yes
+		}
+	}
+}
+
+idc_defend_rights_decision = {
+	picture = { reference = "gfx/interface/illustrations/decisions/decision_realm.dds" }
+	decision_group_type = idc_confederation
+	desc = idc_defend_rights_decision_desc
+	ai_check_interval = 36
+
+	is_shown = {
+		idc_is_political_member_trigger = yes
+	}
+
+	is_valid_showing_failures_only = {
+		is_available_adult = yes
+	}
+
+	cooldown = { years = 5 }
+
+	cost = {
+		prestige = minor_prestige_value
+	}
+
+	effect = {
+		confederation = {
+			idc_change_centralization_effect = { VALUE = -5 }
+			change_cohesion = 3
+		}
+		idc_change_grievance_effect = { VALUE = -5 }
+	}
+
+	ai_potential = {
+		OR = {
+			var:idc_stance ?= flag:particularist
+			var:idc_stance ?= flag:confederalist
+		}
+	}
+
+	ai_will_do = {
+		base = 5
+		modifier = {
+			add = 25
+			confederation.var:idc_centralization >= 50
+		}
+	}
+}
+
+##################################################
+# Leadership (plan 4.7)
+##################################################
+
+idc_stand_for_leadership_decision = {
+	picture = { reference = "gfx/interface/illustrations/decisions/decision_byz_throne.dds" }
+	decision_group_type = idc_confederation
+	desc = idc_stand_for_leadership_decision_desc
+	ai_check_interval = 3
+
+	is_shown = {
+		idc_election_open_trigger = yes
+		NOT = { idc_is_candidate_trigger = yes }
+	}
+
+	is_valid = {
+		custom_tooltip = {
+			text = idc_candidate_slot_free_tt
+			idc_candidate_slot_free_trigger = yes
+		}
+	}
+
+	is_valid_showing_failures_only = {
+		is_available_adult = yes
+	}
+
+	cost = {
+		prestige = minor_prestige_value
+	}
+
+	effect = {
+		custom_tooltip = idc_stand_for_leadership_effect_tt
+		hidden_effect = { idc_add_candidate_self_effect = yes }
+	}
+
+	ai_potential = {
+		idc_standing_value >= 20
+	}
+
+	ai_will_do = {
+		base = 0
+		modifier = {
+			add = 50
+			OR = {
+				var:idc_ambition ?= flag:protector
+				var:idc_ambition ?= flag:unifier
+			}
+		}
+		modifier = {
+			add = 20
+			has_trait = ambitious
+		}
+	}
+}
+
+idc_no_confidence_decision = {
+	picture = { reference = "gfx/interface/illustrations/decisions/decision_byz_throne.dds" }
+	decision_group_type = idc_confederation
+	desc = idc_no_confidence_decision_desc
+	ai_check_interval = 36
+
+	is_shown = {
+		idc_is_political_member_trigger = yes
+		NOT = { idc_is_leader_trigger = yes }
+		exists = confederation.var:idc_leader
+	}
+
+	is_valid = {
+		idc_phase_at_least_trigger = { PHASE = 2 }
+		custom_tooltip = {
+			text = idc_no_procedure_running_tt
+			NOT = { idc_procedure_running_trigger = yes }
+		}
+	}
+
+	is_valid_showing_failures_only = {
+		is_available_adult = yes
+	}
+
+	cooldown = { years = 5 }
+
+	cost = {
+		prestige = medium_prestige_value
+	}
+
+	effect = {
+		custom_tooltip = idc_no_confidence_effect_tt
+		save_scope_as = idc_proposer
+		confederation = {
+			idc_start_vote_effect = {
+				TOPIC = flag:no_confidence
+				PROPOSER = scope:idc_proposer
+			}
+		}
+	}
+
+	ai_potential = {
+		exists = confederation.var:idc_leader
+		opinion = {
+			target = confederation.var:idc_leader
+			value < -10
+		}
+	}
+
+	ai_will_do = {
+		base = 5
+		modifier = {
+			add = 30
+			opinion = {
+				target = confederation.var:idc_leader
+				value < -40
+			}
+		}
+		modifier = {
+			add = 20
+			OR = {
+				var:idc_ambition ?= flag:protector
+				var:idc_ambition ?= flag:unifier
+			}
+		}
+	}
+}
+
+##################################################
+# Assembly and reforms (plan 4.12)
+##################################################
+
+idc_call_assembly_decision = {
+	picture = { reference = "gfx/interface/illustrations/decisions/decision_realm.dds" }
+	decision_group_type = idc_confederation
+	desc = idc_call_assembly_decision_desc
+	ai_check_interval = 24
+
+	is_shown = {
+		idc_is_political_member_trigger = yes
+	}
+
+	is_valid = {
+		custom_tooltip = {
+			text = idc_leader_or_high_standing_tt
+			OR = {
+				idc_is_leader_trigger = yes
+				idc_standing_value >= 40
+			}
+		}
+		custom_tooltip = {
+			text = idc_no_procedure_running_tt
+			NOT = { idc_procedure_running_trigger = yes }
+		}
+	}
+
+	is_valid_showing_failures_only = {
+		is_available_adult = yes
+		is_at_war = no
+	}
+
+	cooldown = { years = 3 }
+
+	cost = {
+		gold = idc_assembly_cost_value
+	}
+
+	effect = {
+		trigger_event = idc_vote.0030
+	}
+
+	ai_will_do = {
+		base = 5
+		modifier = {
+			add = 20
+			idc_is_leader_trigger = yes
+			confederation.var:idc_tension >= 40
+		}
+	}
+}
+
+idc_propose_reform_decision = {
+	picture = { reference = "gfx/interface/illustrations/decisions/decision_realm.dds" }
+	decision_group_type = idc_confederation
+	desc = idc_propose_reform_decision_desc
+	ai_check_interval = 24
+
+	is_shown = {
+		idc_is_political_member_trigger = yes
+	}
+
+	is_valid = {
+		custom_tooltip = {
+			text = idc_leader_or_council_tt
+			OR = {
+				idc_is_leader_trigger = yes
+				AND = {
+					idc_has_institution_trigger = { INST = council }
+					idc_standing_value >= 30
+				}
+			}
+		}
+		custom_tooltip = {
+			text = idc_no_procedure_running_tt
+			NOT = { idc_procedure_running_trigger = yes }
+		}
+	}
+
+	is_valid_showing_failures_only = {
+		is_available_adult = yes
+	}
+
+	cooldown = { years = 3 }
+
+	cost = {
+		prestige = minor_prestige_value
+	}
+
+	effect = {
+		trigger_event = idc_vote.0020
+	}
+
+	ai_potential = {
+		OR = {
+			var:idc_stance ?= flag:centralist
+			var:idc_stance ?= flag:authoritarian
+			var:idc_stance ?= flag:particularist
+		}
+	}
+
+	ai_will_do = {
+		base = 10
+		modifier = {
+			add = 20
+			var:idc_stance ?= flag:centralist
+		}
+	}
+}
+
+idc_spend_treasury_decision = {
+	picture = { reference = "gfx/interface/illustrations/decisions/decision_realm.dds" }
+	decision_group_type = idc_confederation
+	desc = idc_spend_treasury_decision_desc
+	ai_check_interval = 12
+
+	is_shown = {
+		idc_is_leader_trigger = yes
+		idc_has_institution_trigger = { INST = treasury }
+	}
+
+	is_valid = {
+		custom_tooltip = {
+			text = idc_treasury_has_gold_tt
+			confederation.var:idc_treasury >= 50
+		}
+	}
+
+	cooldown = { months = 6 }
+
+	effect = {
+		trigger_event = idc_crisis.0010
+	}
+
+	ai_will_do = {
+		base = 30
+	}
+}
+
+##################################################
+# Ambitions (plan 5 / secrets)
+##################################################
+
+idc_declare_ambition_decision = {
+	picture = { reference = "gfx/interface/illustrations/decisions/decision_byz_throne.dds" }
+	decision_group_type = idc_confederation
+	desc = idc_declare_ambition_decision_desc
+	ai_check_interval = 60
+
+	is_shown = {
+		idc_is_political_member_trigger = yes
+		NOT = { exists = var:idc_ambition }
+	}
+
+	is_valid_showing_failures_only = {
+		is_available_adult = yes
+	}
+
+	cooldown = { years = 10 }
+
+	effect = {
+		trigger_event = idc_mandate.0010
+	}
+
+	ai_potential = {
+		OR = {
+			has_trait = ambitious
+			has_trait = arrogant
+			has_trait = wrathful
+			AND = {
+				exists = var:idc_grievance
+				var:idc_grievance >= 30
+			}
+		}
+	}
+
+	ai_will_do = {
+		base = 10
+		modifier = {
+			add = 30
+			has_trait = ambitious
+		}
+	}
+}
+
+##################################################
+# Unification (plan 4.8)
+##################################################
+
+# Unifier route
+idc_convene_founding_assembly_decision = {
+	picture = { reference = "gfx/interface/illustrations/decisions/decision_byz_throne.dds" }
+	decision_group_type = idc_confederation
+	desc = idc_convene_founding_assembly_decision_desc
+	ai_check_interval = 24
+
+	is_shown = {
+		idc_is_political_member_trigger = yes
+		var:idc_ambition ?= flag:unifier
+	}
+
+	is_valid = {
+		idc_phase_is_trigger = { PHASE = 4 }
+		custom_tooltip = {
+			text = idc_mandate_60_tt
+			var:idc_mandate >= 60
+		}
+		custom_tooltip = {
+			text = idc_no_procedure_running_tt
+			NOT = { idc_procedure_running_trigger = yes }
+		}
+		prestige_level >= 3
+	}
+
+	is_valid_showing_failures_only = {
+		is_available_adult = yes
+		is_at_war = no
+	}
+
+	cost = {
+		prestige = major_prestige_value
+	}
+
+	effect = {
+		trigger_event = idc_mandate.0100
+	}
+
+	ai_will_do = {
+		base = 100
+	}
+}
+
+# Constitutional route
+idc_proclaim_constitution_decision = {
+	picture = { reference = "gfx/interface/illustrations/decisions/decision_realm.dds" }
+	decision_group_type = idc_confederation
+	desc = idc_proclaim_constitution_decision_desc
+	ai_check_interval = 24
+
+	is_shown = {
+		idc_is_leader_trigger = yes
+		idc_has_institution_trigger = { INST = constitution }
+	}
+
+	is_valid = {
+		idc_phase_is_trigger = { PHASE = 4 }
+		custom_tooltip = {
+			text = idc_centralization_70_tt
+			confederation.var:idc_centralization >= 70
+		}
+		custom_tooltip = {
+			text = idc_cohesion_60_tt
+			confederation = { cohesion >= 60 }
+		}
+		custom_tooltip = {
+			text = idc_no_procedure_running_tt
+			NOT = { idc_procedure_running_trigger = yes }
+		}
+	}
+
+	is_valid_showing_failures_only = {
+		is_available_adult = yes
+		is_at_war = no
+	}
+
+	cost = {
+		prestige = medium_prestige_value
+	}
+
+	effect = {
+		set_variable = {
+			name = idc_constitutional_route
+			value = yes
+			days = 30
+		}
+		trigger_event = idc_mandate.0100
+	}
+
+	ai_will_do = {
+		base = 50
+		modifier = {
+			add = 50
+			var:idc_stance ?= flag:centralist
+		}
+	}
+}
+
+##################################################
+# Domination (plan 4.9)
+##################################################
+
+idc_gather_supporters_decision = {
+	picture = { reference = "gfx/interface/illustrations/decisions/decision_siege_warfare.dds" }
+	decision_group_type = idc_confederation
+	desc = idc_gather_supporters_decision_desc
+	ai_check_interval = 24
+
+	is_shown = {
+		idc_is_political_member_trigger = yes
+		var:idc_ambition ?= flag:supremacy
+	}
+
+	is_valid = {
+		custom_tooltip = {
+			text = idc_strong_army_tt
+			max_military_strength >= confederation.idc_avg_military_value
+		}
+	}
+
+	is_valid_showing_failures_only = {
+		is_available_adult = yes
+	}
+
+	cooldown = { years = 5 }
+
+	cost = {
+		prestige = medium_prestige_value
+	}
+
+	effect = {
+		idc_change_domination_effect = { VALUE = 10 }
+		add_character_modifier = {
+			modifier = idc_military_supporters_modifier
+			years = 10
+		}
+		confederation = {
+			idc_change_tension_effect = { VALUE = 5 }
+		}
+	}
+
+	ai_will_do = {
+		base = 50
+	}
+}
+
+idc_seize_institutions_decision = {
+	picture = { reference = "gfx/interface/illustrations/decisions/decision_siege_warfare.dds" }
+	decision_group_type = idc_confederation
+	desc = idc_seize_institutions_decision_desc
+	ai_check_interval = 24
+
+	is_shown = {
+		idc_is_political_member_trigger = yes
+		var:idc_ambition ?= flag:supremacy
+	}
+
+	is_valid = {
+		custom_tooltip = {
+			text = idc_domination_40_tt
+			var:idc_domination >= 40
+		}
+		idc_phase_at_least_trigger = { PHASE = 3 }
+	}
+
+	is_valid_showing_failures_only = {
+		is_available_adult = yes
+	}
+
+	cooldown = { years = 10 }
+
+	cost = {
+		prestige = medium_prestige_value
+	}
+
+	effect = {
+		save_scope_as = idc_seizer
+		idc_change_domination_effect = { VALUE = 15 }
+		confederation = {
+			save_scope_as = idc_conf
+			if = {
+				limit = { var:idc_treasury > 0 }
+				scope:idc_seizer = { add_gold = scope:idc_conf.var:idc_treasury }
+				set_variable = { name = idc_treasury value = 0 }
+			}
+			idc_change_tension_effect = { VALUE = 15 }
+			every_confederation_member = {
+				limit = { this != scope:idc_seizer }
+				add_opinion = {
+					target = scope:idc_seizer
+					modifier = idc_seized_institutions_opinion
+				}
+			}
+		}
+	}
+
+	ai_will_do = {
+		base = 40
+	}
+}
+
+idc_issue_ultimatum_decision = {
+	picture = { reference = "gfx/interface/illustrations/decisions/decision_siege_warfare.dds" }
+	decision_group_type = idc_confederation
+	desc = idc_issue_ultimatum_decision_desc
+	ai_check_interval = 12
+
+	is_shown = {
+		idc_is_political_member_trigger = yes
+		var:idc_ambition ?= flag:supremacy
+	}
+
+	is_valid = {
+		idc_phase_is_trigger = { PHASE = 4 }
+		custom_tooltip = {
+			text = idc_domination_60_tt
+			var:idc_domination >= 60
+		}
+		custom_tooltip = {
+			text = idc_no_procedure_running_tt
+			NOT = { idc_procedure_running_trigger = yes }
+		}
+	}
+
+	is_valid_showing_failures_only = {
+		is_available_adult = yes
+		is_at_war = no
+	}
+
+	cost = {
+		prestige = major_prestige_value
+	}
+
+	effect = {
+		custom_tooltip = idc_issue_ultimatum_effect_tt
+		hidden_effect = { idc_issue_ultimatum_effect = yes }
+	}
+
+	ai_will_do = {
+		base = 100
+	}
+}
+
+##################################################
+# Dissolution (plan 4.11)
+##################################################
+
+idc_propose_dissolution_decision = {
+	picture = { reference = "gfx/interface/illustrations/decisions/mpo_decision_confederation.dds" }
+	decision_group_type = idc_confederation
+	desc = idc_propose_dissolution_decision_desc
+	ai_check_interval = 24
+
+	is_shown = {
+		idc_is_political_member_trigger = yes
+	}
+
+	is_valid = {
+		idc_phase_at_least_trigger = { PHASE = 3 }
+		custom_tooltip = {
+			text = idc_cohesion_below_30_tt
+			confederation = { cohesion < 30 }
+		}
+		custom_tooltip = {
+			text = idc_no_procedure_running_tt
+			NOT = { idc_procedure_running_trigger = yes }
+		}
+	}
+
+	is_valid_showing_failures_only = {
+		is_available_adult = yes
+	}
+
+	cooldown = { years = 5 }
+
+	cost = {
+		prestige = medium_prestige_value
+	}
+
+	effect = {
+		custom_tooltip = idc_propose_dissolution_effect_tt
+		save_scope_as = idc_proposer
+		confederation = {
+			idc_start_vote_effect = {
+				TOPIC = flag:dissolution
+				PROPOSER = scope:idc_proposer
+			}
+		}
+	}
+
+	ai_potential = {
+		var:idc_stance ?= flag:separatist
+	}
+
+	ai_will_do = {
+		base = 30
+	}
+}
+
+idc_raise_separatist_banner_decision = {
+	picture = { reference = "gfx/interface/illustrations/decisions/decision_siege_warfare.dds" }
+	decision_group_type = idc_confederation
+	desc = idc_raise_separatist_banner_decision_desc
+	ai_check_interval = 12
+
+	is_shown = {
+		idc_is_political_member_trigger = yes
+		var:idc_stance ?= flag:separatist
+		NOT = { idc_is_leader_trigger = yes }
+	}
+
+	is_valid = {
+		exists = confederation.var:idc_leader
+		custom_tooltip = {
+			text = idc_cohesion_below_15_tt
+			confederation = { cohesion < 15 }
+		}
+		custom_tooltip = {
+			text = idc_tension_above_70_tt
+			confederation.var:idc_tension > 70
+		}
+		custom_tooltip = {
+			text = idc_separatists_30_tt
+			confederation.idc_bloc_share_separatist_value >= 30
+		}
+	}
+
+	is_valid_showing_failures_only = {
+		is_available_adult = yes
+		is_at_war = no
+	}
+
+	cost = {
+		prestige = medium_prestige_value
+	}
+
+	effect = {
+		custom_tooltip = idc_raise_separatist_banner_effect_tt
+		hidden_effect = { idc_raise_separatist_banner_effect = yes }
+	}
+
+	ai_will_do = {
+		base = 60
+	}
+}

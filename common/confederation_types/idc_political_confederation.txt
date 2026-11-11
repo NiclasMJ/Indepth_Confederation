@@ -1,0 +1,89 @@
+##################################################
+# Indepth Confederation - Political Confederation
+#
+# A character-based confederation of independent rulers of any
+# government. Every instance owns exactly one `idc_confederation_fate`
+# situation (see common/situation/situations/idc_confederation_fate.txt).
+#
+# Confederation variables (always initialised, the GUI reads them):
+#   idc_political         = yes          (marks our type)
+#   idc_situation         = <situation>
+#   idc_leader            = <character>
+#   idc_centralization    = 0..100
+#   idc_tension           = 0..100
+#   idc_phase_index       = 1..4         (mirror of the situation phase for the GUI)
+#   idc_inst_*            = 0/1          (institutions)
+#   idc_right_*           = 0/1          (constitutional rights still protected)
+#   idc_treasury          = gold
+#   idc_election_open     = 0/1, idc_election_months, idc_candidate_1..4
+#   idc_vote_open         = 0/1, idc_vote_topic (flag), idc_vote_months
+##################################################
+
+idc_political_confederation = {
+	house_based_confederation = no
+
+	# Dissolves when fewer than two independent members remain (forced dissolution, plan 4.11)
+	is_valid_confederation = {
+		any_confederation_member = {
+			is_independent_ruler = yes
+			count >= 2
+		}
+	}
+
+	on_confederation_destroyed = {
+		idc_on_confederation_destroyed_effect = yes
+	}
+
+	# Native cohesion drift (plan 4.4)
+	cohesion_base_change_monthly = {
+		value = idc_cohesion_monthly_change_value
+	}
+
+	cohesion_base_change_per_house_monthly = {
+		value = 0
+	}
+
+	cohesion_contribution = {
+		value = 0
+	}
+
+	cohesion_soft_cap = {
+		value = 80
+	}
+
+	cohesion_level = {
+		cohesion_threshold = 25
+		parameters = {
+			idc_cohesion_fragile = yes
+		}
+	}
+	cohesion_level = {
+		cohesion_threshold = 50
+		parameters = {
+			idc_cohesion_stable = yes
+		}
+	}
+	cohesion_level = {
+		cohesion_threshold = 75
+		parameters = {
+			idc_cohesion_united = yes
+		}
+	}
+
+	is_valid_member_character = {
+		scope:character = {
+			is_landed = yes
+			is_independent_ruler = yes
+		}
+	}
+
+	on_member_character_joined = {
+		save_scope_as = idc_confederation
+		idc_sync_add_member_effect = { MEMBER = scope:character }
+	}
+
+	on_member_character_left = {
+		save_scope_as = idc_confederation
+		idc_sync_remove_member_effect = { MEMBER = scope:character }
+	}
+}

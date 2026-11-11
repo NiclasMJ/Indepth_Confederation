@@ -1,0 +1,552 @@
+##################################################
+# Indepth Confederation - mandate, ambitions and the Founding Assembly
+# 0001 The Most Respected Member (pulse)
+# 0002 A Dynastic Claim (pulse)
+# 0010 declare an ambition, 0012 public or secret, 0011 ambition exposed
+# 0100 choose the constitution and crown (Founding Assembly)
+# 0101 recognise the crown candidate
+# 0102 the candidate is asked for autonomy guarantees
+# 0110 a new realm is proclaimed, 0111 the assembly failed
+# 0120 founding privileges come up for renegotiation
+##################################################
+
+namespace = idc_mandate
+
+# The Most Respected Member
+idc_mandate.0001 = {
+	type = character_event
+	title = idc_mandate.0001.t
+	desc = idc_mandate.0001.desc
+	theme = diplomacy
+	left_portrait = {
+		character = root
+		animation = admiration
+	}
+
+	trigger = {
+		idc_is_political_member_trigger = yes
+		idc_phase_at_least_trigger = { PHASE = 2 }
+		NOT = {
+			confederation = {
+				any_confederation_member = {
+					idc_standing_value > root.idc_standing_value
+				}
+			}
+		}
+	}
+
+	option = {
+		name = idc_mandate.0001.a
+		idc_change_mandate_effect = { VALUE = 10 }
+		confederation = { change_cohesion = 2 }
+		ai_chance = {
+			base = 50
+			modifier = { add = 30 has_trait = humble }
+		}
+	}
+	option = {
+		name = idc_mandate.0001.b
+		idc_change_mandate_effect = { VALUE = 15 }
+		add_prestige = minor_prestige_value
+		confederation = { idc_change_tension_effect = { VALUE = 5 } }
+		ai_chance = {
+			base = 30
+			modifier = { add = 30 has_trait = arrogant }
+			modifier = { add = 30 var:idc_ambition ?= flag:unifier }
+		}
+	}
+}
+
+# A Dynastic Claim
+idc_mandate.0002 = {
+	type = character_event
+	title = idc_mandate.0002.t
+	desc = idc_mandate.0002.desc
+	theme = dynasty
+	left_portrait = {
+		character = root
+		animation = scheme
+	}
+
+	trigger = {
+		idc_is_political_member_trigger = yes
+		OR = {
+			var:idc_ambition ?= flag:unifier
+			var:idc_ambition ?= flag:protector
+		}
+		NOT = { has_character_flag = idc_dynastic_claim_done }
+	}
+
+	immediate = {
+		add_character_flag = {
+			flag = idc_dynastic_claim_done
+			years = 30
+		}
+	}
+
+	# Have the genealogies researched honestly
+	option = {
+		name = idc_mandate.0002.a
+		trigger = { gold >= 100 }
+		remove_short_term_gold = 100
+		idc_change_mandate_effect = { VALUE = 15 }
+		ai_chance = {
+			base = 50
+			modifier = { add = 30 has_trait = honest }
+		}
+	}
+	# Embellish the record
+	option = {
+		name = idc_mandate.0002.b
+		random_list = {
+			70 = {
+				desc = idc_mandate.0002.b.success
+				idc_change_mandate_effect = { VALUE = 25 }
+			}
+			30 = {
+				desc = idc_mandate.0002.b.failure
+				idc_change_mandate_effect = { VALUE = -10 }
+				add_prestige = {
+					value = medium_prestige_value
+					multiply = -1
+				}
+			}
+		}
+		ai_chance = {
+			base = 30
+			modifier = { add = 30 has_trait = deceitful }
+		}
+	}
+	option = {
+		name = idc_mandate.0002.c
+		ai_chance = { base = 10 }
+	}
+}
+
+# Declare an ambition (plan section 5)
+idc_mandate.0010 = {
+	type = character_event
+	title = idc_mandate.0010.t
+	desc = idc_mandate.0010.desc
+	theme = intrigue
+	left_portrait = {
+		character = root
+		animation = scheme
+	}
+
+	trigger = {
+		idc_is_political_member_trigger = yes
+	}
+
+	option = {
+		name = idc_mandate.0010.unifier
+		custom_tooltip = idc_ambition_unifier_tt
+		set_variable = { name = idc_ambition value = flag:unifier }
+		trigger_event = idc_mandate.0012
+		ai_chance = {
+			base = 10
+			modifier = { add = 30 idc_standing_value >= 40 }
+		}
+	}
+	option = {
+		name = idc_mandate.0010.protector
+		custom_tooltip = idc_ambition_protector_tt
+		set_variable = { name = idc_ambition value = flag:protector }
+		trigger_event = idc_mandate.0012
+		ai_chance = {
+			base = 20
+			modifier = { add = 20 has_trait = diplomat }
+		}
+	}
+	option = {
+		name = idc_mandate.0010.supremacy
+		custom_tooltip = idc_ambition_supremacy_tt
+		set_variable = { name = idc_ambition value = flag:supremacy }
+		trigger_event = idc_mandate.0012
+		ai_chance = {
+			base = 5
+			modifier = {
+				add = 40
+				OR = {
+					has_trait = wrathful
+					has_trait = arrogant
+				}
+			}
+		}
+	}
+	option = {
+		name = idc_mandate.0010.independence
+		custom_tooltip = idc_ambition_independence_tt
+		set_variable = { name = idc_ambition value = flag:independence }
+		trigger_event = idc_mandate.0012
+		ai_chance = {
+			base = 5
+			modifier = {
+				add = 40
+				exists = var:idc_grievance
+				var:idc_grievance >= 30
+			}
+		}
+	}
+	option = {
+		name = idc_mandate.0010.none
+		ai_chance = { base = 5 }
+	}
+}
+
+# Ambition exposed (secret on_expose). root = owner
+idc_mandate.0011 = {
+	type = character_event
+	title = idc_mandate.0011.t
+	desc = idc_mandate.0011.desc
+	theme = intrigue
+	left_portrait = {
+		character = root
+		animation = shock
+	}
+
+	option = {
+		name = idc_mandate.0011.a
+	}
+}
+
+# Public or secret ambition
+idc_mandate.0012 = {
+	type = character_event
+	title = idc_mandate.0012.t
+	desc = idc_mandate.0012.desc
+	theme = intrigue
+	left_portrait = {
+		character = root
+		animation = thinking
+	}
+
+	trigger = {
+		exists = var:idc_ambition
+	}
+
+	option = {
+		name = idc_mandate.0012.a
+		set_variable = { name = idc_ambition_public value = yes }
+		if = {
+			limit = {
+				OR = {
+					var:idc_ambition = flag:unifier
+					var:idc_ambition = flag:protector
+				}
+			}
+			idc_change_mandate_effect = { VALUE = 5 }
+		}
+		idc_recalc_stance_effect = { FRESH = no }
+		ai_chance = {
+			base = 50
+			modifier = { add = 30 has_trait = honest }
+		}
+	}
+	option = {
+		name = idc_mandate.0012.b
+		add_secret = {
+			type = secret_idc_ambition
+		}
+		idc_recalc_stance_effect = { FRESH = no }
+		ai_chance = {
+			base = 50
+			modifier = { add = 30 has_trait = deceitful }
+			modifier = {
+				add = 40
+				OR = {
+					var:idc_ambition = flag:supremacy
+					var:idc_ambition = flag:independence
+				}
+			}
+		}
+	}
+}
+
+##################################################
+# Founding Assembly (plan 4.8)
+##################################################
+
+# Choose the constitution and the crown. root = crown candidate
+idc_mandate.0100 = {
+	type = character_event
+	title = idc_mandate.0100.t
+	desc = idc_mandate.0100.desc
+	theme = crown
+	left_portrait = {
+		character = root
+		animation = personality_honorable
+	}
+
+	trigger = {
+		idc_is_political_member_trigger = yes
+	}
+
+	immediate = {
+		save_scope_as = idc_candidate
+		confederation = { save_scope_as = idc_conf }
+	}
+
+	# Kingdoms are only possible while no member already holds a kingdom
+	option = {
+		name = idc_mandate.0100.hereditary_kingdom
+		trigger = {
+			NOT = { scope:idc_conf = { any_confederation_member = { highest_held_title_tier >= tier_kingdom } } }
+		}
+		scope:idc_conf = {
+			idc_start_founding_assembly_effect = { CANDIDATE = scope:idc_candidate CONSTITUTION = flag:hereditary TIER = flag:kingdom }
+		}
+		ai_chance = {
+			base = 30
+			modifier = { add = 30 var:idc_ambition ?= flag:unifier }
+		}
+	}
+	option = {
+		name = idc_mandate.0100.elective_kingdom
+		trigger = {
+			NOT = { scope:idc_conf = { any_confederation_member = { highest_held_title_tier >= tier_kingdom } } }
+		}
+		scope:idc_conf = {
+			idc_start_founding_assembly_effect = { CANDIDATE = scope:idc_candidate CONSTITUTION = flag:elective TIER = flag:kingdom }
+		}
+		ai_chance = {
+			base = 30
+			modifier = { add = 30 has_variable = idc_constitutional_route }
+		}
+	}
+	option = {
+		name = idc_mandate.0100.federated_kingdom
+		trigger = {
+			NOT = { scope:idc_conf = { any_confederation_member = { highest_held_title_tier >= tier_kingdom } } }
+		}
+		scope:idc_conf = {
+			idc_start_founding_assembly_effect = { CANDIDATE = scope:idc_candidate CONSTITUTION = flag:federated TIER = flag:kingdom }
+		}
+		ai_chance = {
+			base = 20
+			modifier = { add = 30 scope:idc_conf.idc_bloc_share_particularist_value >= 25 }
+		}
+	}
+	option = {
+		name = idc_mandate.0100.hereditary_empire
+		scope:idc_conf = {
+			idc_start_founding_assembly_effect = { CANDIDATE = scope:idc_candidate CONSTITUTION = flag:hereditary TIER = flag:empire }
+		}
+		ai_chance = {
+			base = 10
+			modifier = { add = 40 scope:idc_conf = { any_confederation_member = { highest_held_title_tier >= tier_kingdom } } }
+		}
+	}
+	option = {
+		name = idc_mandate.0100.elective_empire
+		scope:idc_conf = {
+			idc_start_founding_assembly_effect = { CANDIDATE = scope:idc_candidate CONSTITUTION = flag:elective TIER = flag:empire }
+		}
+		ai_chance = {
+			base = 10
+			modifier = { add = 30 scope:idc_conf = { any_confederation_member = { highest_held_title_tier >= tier_kingdom } } }
+		}
+	}
+	option = {
+		name = idc_mandate.0100.federated_empire
+		scope:idc_conf = {
+			idc_start_founding_assembly_effect = { CANDIDATE = scope:idc_candidate CONSTITUTION = flag:federated TIER = flag:empire }
+		}
+		ai_chance = {
+			base = 5
+			modifier = { add = 30 scope:idc_conf = { any_confederation_member = { highest_held_title_tier >= tier_kingdom } } }
+		}
+	}
+	option = {
+		name = idc_mandate.0100.postpone
+		ai_chance = { base = 0 }
+	}
+}
+
+# Recognise the crown candidate. root = member, scope:idc_candidate
+idc_mandate.0101 = {
+	type = character_event
+	title = idc_mandate.0101.t
+	desc = idc_mandate.0101.desc
+	theme = crown
+	left_portrait = {
+		character = root
+		animation = thinking
+	}
+	right_portrait = {
+		character = scope:idc_candidate
+		animation = personality_honorable
+	}
+
+	trigger = {
+		idc_founding_open_trigger = yes
+		exists = scope:idc_candidate
+	}
+
+	option = {
+		name = idc_mandate.0101.a
+		set_variable = { name = idc_recognizes value = flag:yes }
+	}
+	option = {
+		name = idc_mandate.0101.b
+		custom_tooltip = idc_recognize_for_concessions_tt
+		set_variable = { name = idc_recognizes value = flag:yes }
+		set_variable = { name = idc_req_council value = yes }
+		set_variable = { name = idc_req_succession value = yes }
+		set_variable = { name = idc_req_war value = yes }
+	}
+	option = {
+		name = idc_mandate.0101.c
+		custom_tooltip = idc_demand_guarantees_tt
+		set_variable = { name = idc_recognizes value = flag:no }
+		save_scope_as = idc_demander
+		scope:idc_candidate = { trigger_event = idc_mandate.0102 }
+	}
+	option = {
+		name = idc_mandate.0101.d
+		set_variable = { name = idc_recognizes value = flag:no }
+	}
+}
+
+# The candidate is asked for full autonomy guarantees. scope:idc_demander
+idc_mandate.0102 = {
+	type = character_event
+	title = idc_mandate.0102.t
+	desc = idc_mandate.0102.desc
+	theme = crown
+	left_portrait = {
+		character = root
+		animation = thinking
+	}
+	right_portrait = {
+		character = scope:idc_demander
+		animation = personality_rational
+	}
+
+	trigger = {
+		exists = scope:idc_demander
+		idc_founding_open_trigger = yes
+	}
+
+	option = {
+		name = idc_mandate.0102.a
+		scope:idc_demander = {
+			set_variable = { name = idc_recognizes value = flag:yes }
+			set_variable = { name = idc_req_council value = yes }
+			set_variable = { name = idc_req_succession value = yes }
+			set_variable = { name = idc_req_war value = yes }
+			set_variable = { name = idc_req_coinage value = yes }
+			set_variable = { name = idc_req_revocation value = yes }
+		}
+		ai_chance = {
+			base = 60
+			modifier = { add = 20 has_trait = generous }
+		}
+	}
+	option = {
+		name = idc_mandate.0102.b
+		scope:idc_demander = {
+			add_opinion = {
+				target = root
+				modifier = idc_refused_crown_opinion
+			}
+		}
+		ai_chance = {
+			base = 20
+			modifier = { add = 30 has_trait = arrogant }
+		}
+	}
+}
+
+# A new realm is proclaimed. scope:idc_crown, scope:new_title
+idc_mandate.0110 = {
+	type = character_event
+	title = idc_mandate.0110.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { root = scope:idc_crown }
+				desc = idc_mandate.0110.desc.crown
+			}
+			desc = idc_mandate.0110.desc.member
+		}
+	}
+	theme = crown
+	left_portrait = {
+		character = scope:idc_crown
+		animation = happiness
+	}
+
+	trigger = {
+		exists = scope:idc_crown
+	}
+
+	option = {
+		name = idc_mandate.0110.a
+	}
+}
+
+# The assembly failed. scope:idc_candidate (optional), scope:idc_recognize_share
+idc_mandate.0111 = {
+	type = character_event
+	title = idc_mandate.0111.t
+	desc = idc_mandate.0111.desc
+	theme = crown
+	left_portrait = {
+		character = root
+		animation = disapproval
+	}
+
+	option = {
+		name = idc_mandate.0111.a
+	}
+}
+
+# Founding privileges come up for renegotiation (20 years later). root = monarch
+idc_mandate.0120 = {
+	type = character_event
+	title = idc_mandate.0120.t
+	desc = idc_mandate.0120.desc
+	theme = crown
+	left_portrait = {
+		character = root
+		animation = thinking
+	}
+
+	trigger = {
+		any_vassal = { has_character_modifier = idc_founding_member_privileges_modifier }
+	}
+
+	# Confirm the privileges forever
+	option = {
+		name = idc_mandate.0120.a
+		every_vassal = {
+			limit = { has_character_modifier = idc_founding_member_privileges_modifier }
+			add_opinion = {
+				target = root
+				modifier = idc_founding_member_opinion
+			}
+		}
+		ai_chance = {
+			base = 50
+			modifier = { add = 20 has_trait = just }
+		}
+	}
+	# Open the contracts for renegotiation
+	option = {
+		name = idc_mandate.0120.b
+		every_vassal = {
+			limit = { has_character_modifier = idc_founding_member_privileges_modifier }
+			set_subject_contract_modification_blocked = no
+			add_opinion = {
+				target = root
+				modifier = idc_refused_crown_opinion
+			}
+		}
+		add_prestige = minor_prestige_value
+		ai_chance = {
+			base = 50
+			modifier = { add = 20 has_trait = ambitious }
+		}
+	}
+}

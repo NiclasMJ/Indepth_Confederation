@@ -1,0 +1,71 @@
+##################################################
+# Indepth Confederation - Regime laws (plan 9.2)
+# Only shown for a ruler who became dictator through the War for
+# Supremacy (var:idc_regime_holder). Locked for 10 years (var:idc_regime_lock).
+##################################################
+
+idc_regime_laws = {
+	default = idc_regime_military_rule
+	cumulative = no
+	flag = realm_law
+
+	idc_regime_military_rule = {
+		potential = {
+			has_variable = idc_regime_holder
+		}
+		can_keep = {
+			has_variable = idc_regime_holder
+		}
+		can_pass = {
+			custom_tooltip = {
+				text = idc_regime_locked_tt
+				NOT = { has_variable = idc_regime_lock }
+			}
+		}
+		modifier = {
+			levy_size = 0.15
+			knight_effectiveness_mult = 0.1
+			vassal_opinion = -10
+		}
+	}
+
+	idc_regime_personal_rule = {
+		potential = {
+			has_variable = idc_regime_holder
+		}
+		can_keep = {
+			has_variable = idc_regime_holder
+		}
+		can_pass = {
+			custom_tooltip = {
+				text = idc_regime_locked_tt
+				NOT = { has_variable = idc_regime_lock }
+			}
+		}
+		modifier = {
+			dread_baseline_add = 10
+			domain_limit = 1
+			vassal_opinion = -5
+		}
+	}
+
+	idc_regime_authoritarian_crown = {
+		potential = {
+			has_variable = idc_regime_holder
+		}
+		can_keep = {
+			has_variable = idc_regime_holder
+		}
+		can_pass = {
+			custom_tooltip = {
+				text = idc_regime_locked_tt
+				NOT = { has_variable = idc_regime_lock }
+			}
+		}
+		modifier = {
+			monthly_prestige = 1
+			vassal_tax_contribution_mult = 0.1
+			vassal_opinion = -5
+		}
+	}
+}
