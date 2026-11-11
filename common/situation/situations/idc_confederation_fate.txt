@@ -193,7 +193,7 @@ idc_confederation_fate = {
 
 		# Phase II - demands for reform, blocs start to form
 		idc_phase_awakening = {
-			icon = "gfx/interface/icons/flat_icons/confederations.dds"
+			icon = "gfx/interface/icons/flat_icons/election_vote_strength.dds"
 			illustration = "gfx/interface/illustrations/decisions/decision_realm.dds"
 
 			parameters = {
@@ -257,7 +257,7 @@ idc_confederation_fate = {
 
 		# Phase III - who should control the confederation?
 		idc_phase_struggle = {
-			icon = "gfx/interface/icons/flat_icons/confederations.dds"
+			icon = "gfx/interface/icons/flat_icons/faction_against_liege.dds"
 			illustration = "gfx/interface/illustrations/decisions/decision_byz_throne.dds"
 
 			parameters = {
@@ -326,7 +326,7 @@ idc_confederation_fate = {
 
 		# Phase IV - the constitutional crisis; endings become available
 		idc_phase_crisis = {
-			icon = "gfx/interface/icons/flat_icons/confederations.dds"
+			icon = "gfx/interface/icons/flat_icons/war_outcome_defeat.dds"
 			illustration = "gfx/interface/illustrations/decisions/decision_siege_warfare.dds"
 
 			parameters = {

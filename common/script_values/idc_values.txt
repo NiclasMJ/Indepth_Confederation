@@ -1024,9 +1024,9 @@ idc_intimidation_failure_chance_value = {
 # Phase pacing - tune here
 ##################################################
 
-# Months a phase lasts at least before it can change. Catalysts fired earlier do
-# not count (idc_fire_catalyst_effect); the monthly threshold check waits too
-# (idc_phase_check_effect). Catalyst takeovers need 150 points (situation file).
+# Months a phase lasts at least before the scripted threshold check can change it
+# (idc_phase_check_effect). Catalysts always count and take over a phase at 150
+# points (situation file), so many events can still turn a phase earlier.
 idc_min_phase_months_value = 36
 
 # Confederation scope: blocs holding at least 30% of the Standing each.

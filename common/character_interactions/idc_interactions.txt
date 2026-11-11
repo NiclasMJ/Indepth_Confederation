@@ -274,6 +274,7 @@ idc_back_candidate_interaction = {
 	auto_accept = yes
 
 	is_shown = {
+		scope:recipient != scope:actor
 		scope:actor = {
 			idc_election_open_trigger = yes
 			idc_same_confederation_trigger = { TARGET = scope:recipient }
@@ -322,6 +323,7 @@ idc_pressure_vote_interaction = {
 	auto_accept = yes
 
 	is_shown = {
+		scope:recipient != scope:actor
 		scope:actor = {
 			idc_is_candidate_trigger = yes
 			idc_same_confederation_trigger = { TARGET = scope:recipient }
@@ -380,6 +382,7 @@ idc_offer_concession_interaction = {
 	auto_accept = yes
 
 	is_shown = {
+		scope:recipient != scope:actor
 		scope:actor = {
 			idc_same_confederation_trigger = { TARGET = scope:recipient }
 			OR = {
@@ -454,6 +457,7 @@ idc_mediate_dispute_interaction = {
 	cooldown = { years = 2 }
 
 	is_shown = {
+		scope:recipient != scope:actor
 		scope:actor = {
 			idc_same_confederation_trigger = { TARGET = scope:recipient }
 			OR = {

@@ -9,24 +9,28 @@
 ##################################################
 
 # Confederation scope. Fires a catalyst on the confederation's situation.
-# trigger_situation_catalyst only works in situation scope (as in vanilla); the
-# character is just the instigator credited for it. A catalyst that the current
-# phase does not list is skipped.
+# trigger_situation_catalyst only works in situation scope (as in vanilla). The
+# instigator is a participant of the situation (a member as fallback). A catalyst
+# that the current phase does not list is skipped. Catalysts always count: they
+# build up takeover points (150) from the start of a phase, while the scripted
+# threshold check waits for the minimum stay (idc_min_phase_months_value).
 idc_fire_catalyst_effect = {
 	if = {
-		limit = {
-			exists = var:idc_situation
-			# A phase lasts at least idc_min_phase_months_value months; catalysts before
-			# that do not count towards the next phase
-			exists = var:idc_phase_months
-			var:idc_phase_months >= idc_min_phase_months_value
-		}
-		random_confederation_member = {
-			limit = {
-				is_independent_ruler = yes
-				is_alive = yes
+		limit = { exists = var:idc_situation }
+		var:idc_situation = {
+			random_situation_participant = {
+				save_temporary_scope_as = idc_catalyst_char
 			}
-			save_temporary_scope_as = idc_catalyst_char
+		}
+		if = {
+			limit = { NOT = { exists = scope:idc_catalyst_char } }
+			random_confederation_member = {
+				limit = {
+					is_independent_ruler = yes
+					is_alive = yes
+				}
+				save_temporary_scope_as = idc_catalyst_char
+			}
 		}
 		if = {
 			limit = { exists = scope:idc_catalyst_char }
