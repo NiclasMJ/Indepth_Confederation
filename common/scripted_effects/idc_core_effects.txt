@@ -14,7 +14,13 @@
 # phase does not list is skipped.
 idc_fire_catalyst_effect = {
 	if = {
-		limit = { exists = var:idc_situation }
+		limit = {
+			exists = var:idc_situation
+			# A phase lasts at least idc_min_phase_months_value months; catalysts before
+			# that do not count towards the next phase
+			exists = var:idc_phase_months
+			var:idc_phase_months >= idc_min_phase_months_value
+		}
 		random_confederation_member = {
 			limit = {
 				is_independent_ruler = yes

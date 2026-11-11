@@ -43,7 +43,7 @@ idc_war_for_supremacy_cb = {
 	}
 	on_victory = {
 		scope:attacker = { save_scope_as = idc_dictator }
-		scope:war = {
+		scope:war ?= {
 			every_war_defender = {
 				add_to_list = idc_defeated
 			}
@@ -95,7 +95,7 @@ idc_war_for_supremacy_cb = {
 				remove_confederation_member = scope:idc_failed_dictator
 			}
 		}
-		scope:war = {
+		scope:war ?= {
 			every_war_defender = {
 				add_prestige = medium_prestige_value
 			}
@@ -557,7 +557,8 @@ idc_overthrow_usurper_cb = {
 		on_declared_war = yes
 		scope:attacker = { save_scope_as = idc_rebel_leader }
 		scope:defender = { save_scope_as = idc_usurper }
-		# Every other direct vassal who dislikes the ruler rises too; players are asked
+		# Every other direct vassal who dislikes the ruler rises too, loyalists defend
+		# the ruler, players are asked
 		scope:defender = {
 			every_vassal = {
 				limit = {
@@ -572,7 +573,20 @@ idc_overthrow_usurper_cb = {
 						opinion = { target = scope:defender value < 0 }
 					}
 					save_temporary_scope_as = idc_rebel_joiner
-					scope:war = { add_attacker = scope:idc_rebel_joiner }
+					scope:war ?= { add_attacker = scope:idc_rebel_joiner }
+				}
+				# Loyalists ride to the ruler's defence
+				else_if = {
+					limit = {
+						is_ai = yes
+						OR = {
+							opinion = { target = scope:defender value >= 20 }
+							is_close_family_of = scope:defender
+							house ?= scope:defender.house
+						}
+					}
+					save_temporary_scope_as = idc_loyal_joiner
+					scope:war ?= { add_defender = scope:idc_loyal_joiner }
 				}
 				else_if = {
 					limit = { is_ai = no }
@@ -591,7 +605,7 @@ idc_overthrow_usurper_cb = {
 		scope:attacker = {
 			add_prestige = major_prestige_value
 		}
-		scope:war = {
+		scope:war ?= {
 			every_war_attacker = {
 				add_opinion = {
 					target = scope:defender
@@ -609,7 +623,7 @@ idc_overthrow_usurper_cb = {
 		desc = idc_overthrow_usurper_white_peace_desc
 	}
 	on_white_peace = {
-		scope:war = {
+		scope:war ?= {
 			every_war_attacker = {
 				scope:defender = {
 					add_opinion = {
@@ -626,7 +640,7 @@ idc_overthrow_usurper_cb = {
 		desc = idc_overthrow_usurper_defeat_desc
 	}
 	on_defeat = {
-		scope:war = {
+		scope:war ?= {
 			every_war_attacker = {
 				add_prestige = {
 					value = medium_prestige_value

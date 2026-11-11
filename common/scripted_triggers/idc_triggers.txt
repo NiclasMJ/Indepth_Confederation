@@ -192,3 +192,26 @@ idc_can_rise_against_trigger = {
 	liege ?= $TARGET$
 	$TARGET$ = { idc_unproven_ruler_trigger = yes }
 }
+
+# Character scope = a ruler defending an uprising (idc_overthrow_usurper_cb)
+idc_is_defending_uprising_trigger = {
+	any_character_war = {
+		using_cb = idc_overthrow_usurper_cb
+		primary_defender = prev
+	}
+}
+
+# Character scope = the ruler; TARGET = one of their direct vassals who is not
+# yet defending them in the uprising (neutral, or a rebel other than its leader)
+idc_can_win_for_defence_trigger = {
+	$TARGET$ = {
+		liege ?= prev
+		is_landed = yes
+	}
+	any_character_war = {
+		using_cb = idc_overthrow_usurper_cb
+		primary_defender = prev
+		NOT = { is_defender = $TARGET$ }
+		NOT = { primary_attacker = $TARGET$ }
+	}
+}

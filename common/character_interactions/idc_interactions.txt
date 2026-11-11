@@ -128,6 +128,9 @@ idc_propose_confederation_interaction = {
 	}
 
 	ai_potential = {
+		is_independent_ruler = yes
+		is_confederation_member = no
+		is_at_war = no
 		highest_held_title_tier <= tier_kingdom
 	}
 
@@ -1152,5 +1155,130 @@ idc_overthrow_interaction = {
 			factor = 0
 			"scope:actor.opinion(scope:recipient)" >= -10
 		}
+	}
+}
+
+# The ruler buys a vassal's support in an uprising: neutral vassals join the
+# defence, rebels switch sides (for twice the price)
+idc_buy_loyalty_interaction = {
+	category = interaction_category_diplomacy
+	icon = icon_gold
+	desc = idc_buy_loyalty_interaction_desc
+	popup_on_receive = yes
+
+	is_shown = {
+		scope:actor = {
+			idc_can_win_for_defence_trigger = { TARGET = scope:recipient }
+		}
+	}
+
+	is_valid_showing_failures_only = {
+		scope:recipient = {
+			is_available_adult = yes
+		}
+	}
+
+	cost = {
+		gold = idc_loyalty_bribe_cost_value
+	}
+
+	on_accept = {
+		scope:recipient = {
+			add_gold = idc_loyalty_bribe_cost_value
+			custom_tooltip = idc_loyalist_joins_tt
+			hidden_effect = {
+				idc_join_loyalists_effect = { LIEGE = scope:actor }
+			}
+		}
+	}
+
+	ai_accept = {
+		base = 10
+		opinion_modifier = {
+			who = scope:recipient
+			opinion_target = scope:actor
+			multiplier = 0.5
+		}
+		modifier = {
+			add = 30
+			desc = IDC_AI_GREEDY_GOLD
+			scope:recipient = { has_trait = greedy }
+		}
+		modifier = {
+			add = -15
+			desc = IDC_AI_REBEL
+			scope:actor = {
+				any_character_war = {
+					using_cb = idc_overthrow_usurper_cb
+					primary_defender = scope:actor
+					is_attacker = scope:recipient
+				}
+			}
+		}
+		modifier = {
+			add = -100
+			desc = IDC_AI_RIVAL
+			scope:recipient = {
+				OR = {
+					has_relation_rival = scope:actor
+					has_relation_nemesis = scope:actor
+				}
+			}
+		}
+	}
+
+	ai_targets = {
+		ai_recipients = vassals
+	}
+	ai_frequency = 6
+
+	ai_potential = {
+		idc_is_defending_uprising_trigger = yes
+	}
+
+	ai_will_do = {
+		base = 50
+	}
+}
+
+# The ruler calls in a favour: a vassal they hold a hook on must defend them
+# (a rebel abandons the rebellion)
+idc_call_in_favour_interaction = {
+	category = interaction_category_hostile
+	icon = hook_icon
+	desc = idc_call_in_favour_interaction_desc
+	auto_accept = yes
+
+	is_shown = {
+		scope:actor = {
+			idc_can_win_for_defence_trigger = { TARGET = scope:recipient }
+		}
+	}
+
+	is_valid_showing_failures_only = {
+		scope:actor = { has_usable_hook = scope:recipient }
+	}
+
+	on_accept = {
+		scope:actor = { use_hook = scope:recipient }
+		scope:recipient = {
+			custom_tooltip = idc_loyalist_joins_tt
+			hidden_effect = {
+				idc_join_loyalists_effect = { LIEGE = scope:actor }
+			}
+		}
+	}
+
+	ai_targets = {
+		ai_recipients = vassals
+	}
+	ai_frequency = 6
+
+	ai_potential = {
+		idc_is_defending_uprising_trigger = yes
+	}
+
+	ai_will_do = {
+		base = 100
 	}
 }

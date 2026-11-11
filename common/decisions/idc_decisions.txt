@@ -282,6 +282,9 @@ idc_stand_for_leadership_decision = {
 	}
 
 	ai_potential = {
+		# Cheap checks first: this runs for every AI character every 3 months
+		idc_election_open_trigger = yes
+		NOT = { idc_is_candidate_trigger = yes }
 		idc_standing_value >= 20
 	}
 

@@ -212,15 +212,23 @@ idc_regime.0050 = {
 			}
 		}
 	}
-	# Stay loyal
+	# Ride to the ruler's defence
 	option = {
 		name = idc_regime.0050.b
+		custom_tooltip = idc_regime.0050.b.tt
+		hidden_effect = {
+			idc_join_loyalists_effect = { LIEGE = scope:idc_usurper }
+		}
 		scope:idc_usurper = {
 			add_opinion = {
 				target = root
 				modifier = idc_backed_me_opinion
 			}
 		}
+	}
+	# Stay out of it
+	option = {
+		name = idc_regime.0050.c
 	}
 }
 

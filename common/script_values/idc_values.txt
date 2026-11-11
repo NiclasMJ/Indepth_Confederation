@@ -701,6 +701,7 @@ idc_ai_vote_yes_score_value = {
 			if = {
 				limit = {
 					exists = var:idc_stance
+					exists = scope:idc_leader.var:idc_stance
 					var:idc_stance = scope:idc_leader.var:idc_stance
 				}
 				add = -20
@@ -1023,25 +1024,10 @@ idc_intimidation_failure_chance_value = {
 # Phase pacing - tune here
 ##################################################
 
-# Months a phase lasts at least before it can change, by catalysts or by the
-# monthly threshold check (idc_phase_check_effect)
+# Months a phase lasts at least before it can change. Catalysts fired earlier do
+# not count (idc_fire_catalyst_effect); the monthly threshold check waits too
+# (idc_phase_check_effect). Catalyst takeovers need 150 points (situation file).
 idc_min_phase_months_value = 36
-
-# Situation scope (future_phases takeover_points). Catalyst points needed for
-# a takeover; effectively blocked until the phase has lasted the minimum time.
-# Points gathered meanwhile still count once the minimum is over.
-idc_phase_takeover_points_value = {
-	value = 150
-	if = {
-		limit = {
-			exists = var:idc_confederation
-			var:idc_confederation = {
-				var:idc_phase_months < idc_min_phase_months_value
-			}
-		}
-		add = 10000
-	}
-}
 
 # Confederation scope: blocs holding at least 30% of the Standing each.
 # Two of them make the confederation polarised (Awakening -> Struggle).
@@ -1112,4 +1098,24 @@ idc_overthrow_discontent_value = {
 		add = 5
 	}
 	max = 25
+}
+
+# Interaction scopes: scope:actor = ruler facing an uprising, scope:recipient = vassal.
+# Gold to buy the vassal's loyalty: 18 months of their income, doubled for a rebel.
+idc_loyalty_bribe_cost_value = {
+	value = scope:recipient.monthly_character_income
+	multiply = 18
+	min = 50
+	if = {
+		limit = {
+			scope:actor = {
+				any_character_war = {
+					using_cb = idc_overthrow_usurper_cb
+					primary_defender = scope:actor
+					is_attacker = scope:recipient
+				}
+			}
+		}
+		multiply = 2
+	}
 }

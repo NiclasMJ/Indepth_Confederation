@@ -246,11 +246,56 @@ idc_ai_choose_backing_effect = {
 	}
 }
 
+# Confederation scope. Removes candidates who died or left the confederation.
+idc_prune_candidates_effect = {
+	if = {
+		limit = {
+			exists = var:idc_candidate_1
+			OR = {
+				var:idc_candidate_1 = { is_alive = no }
+				NOT = { var:idc_candidate_1.confederation ?= this }
+			}
+		}
+		remove_variable = idc_candidate_1
+	}
+	if = {
+		limit = {
+			exists = var:idc_candidate_2
+			OR = {
+				var:idc_candidate_2 = { is_alive = no }
+				NOT = { var:idc_candidate_2.confederation ?= this }
+			}
+		}
+		remove_variable = idc_candidate_2
+	}
+	if = {
+		limit = {
+			exists = var:idc_candidate_3
+			OR = {
+				var:idc_candidate_3 = { is_alive = no }
+				NOT = { var:idc_candidate_3.confederation ?= this }
+			}
+		}
+		remove_variable = idc_candidate_3
+	}
+	if = {
+		limit = {
+			exists = var:idc_candidate_4
+			OR = {
+				var:idc_candidate_4 = { is_alive = no }
+				NOT = { var:idc_candidate_4.confederation ?= this }
+			}
+		}
+		remove_variable = idc_candidate_4
+	}
+}
+
 # Confederation scope, monthly
 idc_tick_election_effect = {
 	if = {
 		limit = { var:idc_election_open >= 1 }
 		save_scope_as = idc_conf
+		idc_prune_candidates_effect = yes
 		change_variable = { name = idc_election_months add = -1 }
 		# Nobody stands: the member with the highest Standing is put forward
 		if = {
@@ -285,6 +330,7 @@ idc_tick_election_effect = {
 # Confederation scope
 idc_close_election_effect = {
 	save_scope_as = idc_conf
+	idc_prune_candidates_effect = yes
 	set_local_variable = { name = idc_best_support value = -1 }
 	set_local_variable = { name = idc_second_support value = 0 }
 	if = {

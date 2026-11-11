@@ -32,7 +32,7 @@ idc_start_regime_clock_effect = {
 		set_variable = {
 			name = idc_regime_grace
 			value = yes
-			years = 1
+			years = 3
 		}
 	}
 	if = {
@@ -366,5 +366,27 @@ idc_overthrow_scheme_prep_effect = {
 			NOT = { exists = scope:suppress_next_event }
 		}
 		scheme_owner = { trigger_event = scheme_critical_moments.0002 }
+	}
+}
+
+# Character scope = a vassal; LIEGE = the ruler facing an uprising.
+# The vassal defends the ruler; a rebel abandons the rebellion first.
+idc_join_loyalists_effect = {
+	save_scope_as = idc_loyalist
+	$LIEGE$ = {
+		random_character_war = {
+			limit = {
+				using_cb = idc_overthrow_usurper_cb
+				primary_defender = $LIEGE$
+			}
+			save_scope_as = idc_loyal_war
+		}
+	}
+	scope:idc_loyal_war ?= {
+		if = {
+			limit = { is_attacker = scope:idc_loyalist }
+			remove_participant = scope:idc_loyalist
+		}
+		add_defender = scope:idc_loyalist
 	}
 }
