@@ -784,3 +784,8 @@ Built against the plan with every §8 prototype question assumed **yes**. Nothin
 - **The vote topic in the tab** uses custom loc on the player, so it is only shown for your own confederation.
 - **Assemblies are an event chain** (`idc_vote.0030`); the activity stays in Stage 6.
 - **Not built yet:** successor unions, the optional hook into vanilla nomadic confederations, a custom situation window.
+
+**Fixes after the first in-game test (2026-11-11):**
+- §8 #1 answered from the engine's own effect help: `create_confederation = { name type leader }` adds the *scoped character* as first member and saves the result as `scope:new_confederation`; `leader` only accepts a **house**. Passing a character aborted the whole effect, so no confederation was created. The founding effect now omits `leader`.
+- The same help text says `add_confederation_member` "will also make the character a vassal of the confederation leader". Vanilla behaviour suggests this is outdated, but watch for it in the next test.
+- Kingdom-tier members are supported everywhere: the proclamation forces an empire whenever any member holds a kingdom, a crown that already holds a title of that rank rules from it, and members who rank as high as the crown stay independent instead of swearing fealty.

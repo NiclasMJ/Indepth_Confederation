@@ -128,7 +128,7 @@ idc_propose_confederation_interaction = {
 	}
 
 	ai_potential = {
-		highest_held_title_tier <= tier_duchy
+		highest_held_title_tier <= tier_kingdom
 	}
 
 	ai_will_do = {

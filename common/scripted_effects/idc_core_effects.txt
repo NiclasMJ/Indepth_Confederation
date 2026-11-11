@@ -181,19 +181,21 @@ idc_ensure_situation_effect = {
 }
 
 # Character scope = the founder. Creates the confederation with PARTNER as second member.
+# create_confederation adds the scoped character as first member and saves the
+# confederation as scope:new_confederation. Its `leader` parameter only takes a
+# house (house blocs), so it is not used: our leader is var:idc_leader.
 idc_found_confederation_effect = {
 	save_scope_as = idc_founder
 	create_confederation = {
 		name = IDC_CONFEDERATION_NAME
 		type = confederation_type:idc_political_confederation
-		leader = scope:idc_founder
 	}
-	confederation ?= {
+	scope:new_confederation ?= {
 		save_scope_as = idc_conf
 		idc_ensure_situation_effect = yes
 		if = {
 			limit = {
-				NOT = { is_member_of_confederation = scope:idc_founder }
+				NOT = { scope:idc_founder = { is_member_of_confederation = scope:idc_conf } }
 			}
 			add_confederation_member = scope:idc_founder
 		}
@@ -202,8 +204,8 @@ idc_found_confederation_effect = {
 			limit = { NOT = { exists = var:idc_leader } }
 			idc_set_leader_effect = { LEADER = scope:idc_founder }
 		}
+		scope:idc_founder = { trigger_event = idc_core.0001 }
 	}
-	trigger_event = idc_core.0001
 }
 
 # Confederation scope. Used by every ending (unification, dissolution...).

@@ -573,8 +573,8 @@
  idc_mandate.0102.b: "Too much."
 
  idc_mandate.0110.t: "A New Realm"
- idc_mandate.0110.desc.crown: "The members have recognised us. The confederation is no more: we rule [new_title.GetName] as its first sovereign."
- idc_mandate.0110.desc.member: "The members have recognised [idc_crown.GetTitledFirstName] as sovereign of [new_title.GetName]. The confederation is no more."
+ idc_mandate.0110.desc.crown: "The members have recognised us. The confederation is no more: we rule [idc_crown_title.GetName] as its first sovereign."
+ idc_mandate.0110.desc.member: "The members have recognised [idc_crown.GetTitledFirstName] as sovereign of [idc_crown_title.GetName]. The confederation is no more."
  idc_mandate.0110.a: "A new age begins."
 
  idc_mandate.0111.t: "The Assembly Fails"

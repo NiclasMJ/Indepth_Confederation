@@ -458,7 +458,7 @@ idc_mandate.0102 = {
 	}
 }
 
-# A new realm is proclaimed. scope:idc_crown, scope:new_title
+# A new realm is proclaimed. scope:idc_crown, scope:idc_crown_title
 idc_mandate.0110 = {
 	type = character_event
 	title = idc_mandate.0110.t
