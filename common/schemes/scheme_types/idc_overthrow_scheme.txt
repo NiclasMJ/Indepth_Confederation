@@ -44,6 +44,7 @@ idc_overthrow = {
 		is_imprisoned = no
 		NOT = { is_at_war_with = scope:target }
 		idc_can_rise_against_trigger = { TARGET = scope:target }
+		scope:target = { idc_regime_consolidated_trigger = yes }
 	}
 
 	valid = {

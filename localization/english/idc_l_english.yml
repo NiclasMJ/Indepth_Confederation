@@ -915,6 +915,7 @@
  idc_rise_against_usurper_interaction: "Rise Against the Usurper"
  idc_rise_against_usurper_interaction_desc: "[recipient.GetTitledFirstName] holds a crown that has not yet earned its right. Take up arms and tear the realm down before it does."
  idc_rise_against_usurper_effect_tt: "You declare war on your [liege|E]. Every other [vassal|E] who dislikes them rises with you; [vassals|E] played by others may choose.\nIf you win, the realm collapses"
+ idc_regime_consolidating_tt: "The new regime has held power for at least a year (it is still consolidating its rule)"
  idc_overthrow_interaction: "Overthrow"
  idc_overthrow_interaction_desc: "Plot in secret to topple [recipient.GetTitledFirstName] before [recipient.GetHerHis] line becomes legitimate.\n@warning_icon! #X Failing this [scheme|E] lands you in [recipient.GetHerHis] dungeon!#!"
  idc_overthrow_interaction.tt.agent_focus_balance: "$coup_ceremonial_liege_interaction.tt.agent_focus_balance$"

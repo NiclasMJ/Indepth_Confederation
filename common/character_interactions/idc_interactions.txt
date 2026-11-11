@@ -947,6 +947,7 @@ idc_rise_against_usurper_interaction = {
 	}
 
 	is_valid_showing_failures_only = {
+		scope:recipient = { idc_regime_consolidated_trigger = yes }
 		scope:actor = {
 			is_available_adult = yes
 			NOT = { is_at_war_with = scope:recipient }
@@ -1024,6 +1025,7 @@ idc_overthrow_interaction = {
 	}
 
 	is_valid_showing_failures_only = {
+		scope:recipient = { idc_regime_consolidated_trigger = yes }
 		scope:actor = {
 			can_start_scheme = {
 				type = idc_overthrow

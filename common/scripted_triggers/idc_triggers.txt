@@ -176,6 +176,15 @@ idc_unproven_ruler_trigger = {
 	primary_title ?= { has_variable = idc_regime_pending }
 }
 
+# Character scope = an unproven ruler. False during the first year of a regime
+# (and the first year of an heir who claimed it): no uprising or coup yet.
+idc_regime_consolidated_trigger = {
+	custom_tooltip = {
+		text = idc_regime_consolidating_tt
+		primary_title ?= { NOT = { has_variable = idc_regime_grace } }
+	}
+}
+
 # Character scope = a direct vassal; TARGET = their liege
 idc_can_rise_against_trigger = {
 	is_landed = yes

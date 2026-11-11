@@ -28,6 +28,12 @@ idc_start_regime_clock_effect = {
 			value = yes
 			years = 10
 		}
+		# A year to consolidate before vassals can rise or plot (idc_regime_consolidated_trigger)
+		set_variable = {
+			name = idc_regime_grace
+			value = yes
+			years = 1
+		}
 	}
 	if = {
 		limit = { NOT = { has_character_modifier = idc_unproven_rule_modifier } }
@@ -81,6 +87,13 @@ idc_legitimize_regime_effect = {
 # Character scope = the heir who just inherited an unproven regime title
 # and chose to hold it. The clock keeps running.
 idc_claim_regime_effect = {
+	primary_title ?= {
+		set_variable = {
+			name = idc_regime_grace
+			value = yes
+			years = 1
+		}
+	}
 	if = {
 		limit = { NOT = { has_character_modifier = idc_unproven_rule_modifier } }
 		add_character_modifier = { modifier = idc_unproven_rule_modifier }
