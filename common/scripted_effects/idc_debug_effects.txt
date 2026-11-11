@@ -1,0 +1,93 @@
+##################################################
+# Indepth Confederation - debug effects (console only)
+#
+# Turn every ruler of a region into one political confederation:
+#   effect idc_debug_regional_confederation_effect = { REGION = world_westeros_dorne MIN_TIER = tier_duchy }
+#
+#   REGION    geographical region the ruler's capital must lie in
+#   MIN_TIER  lowest primary tier that counts as a "ruler" (tier_county, tier_duchy, tier_kingdom)
+#
+# Rulers who are vassals are made independent first (their own vassals stay
+# with them). Rulers already in another confederation leave it.
+# If the player is one of them, the player founds the confederation.
+##################################################
+
+idc_debug_regional_confederation_effect = {
+	# 1. Collect the rulers
+	every_ruler = {
+		limit = {
+			is_landed = yes
+			highest_held_title_tier >= $MIN_TIER$
+			exists = capital_county
+			capital_county.title_province = { geographical_region = $REGION$ }
+		}
+		add_to_list = idc_debug_members
+	}
+
+	# 2. Make the vassals among them independent
+	create_title_and_vassal_change = {
+		type = independency
+		save_scope_as = change
+		add_claim_on_loss = no
+	}
+	every_in_list = {
+		list = idc_debug_members
+		limit = { is_independent_ruler = no }
+		becomes_independent = { change = scope:change }
+	}
+	resolve_title_and_vassal_change = scope:change
+
+	# 3. Leave any existing confederation
+	every_in_list = {
+		list = idc_debug_members
+		limit = { is_confederation_member = yes }
+		save_temporary_scope_as = idc_debug_leaver
+		confederation = { remove_confederation_member = scope:idc_debug_leaver }
+	}
+
+	# 4. Founder: the player if they are one of them, else the strongest ruler
+	if = {
+		limit = {
+			any_in_list = {
+				list = idc_debug_members
+				this = root
+			}
+		}
+		root = { save_scope_as = idc_debug_founder }
+	}
+	else = {
+		ordered_in_list = {
+			list = idc_debug_members
+			order_by = max_military_strength
+			save_scope_as = idc_debug_founder
+		}
+	}
+	random_in_list = {
+		list = idc_debug_members
+		limit = { this != scope:idc_debug_founder }
+		save_scope_as = idc_debug_partner
+	}
+
+	# 5. Found it and add everyone else
+	if = {
+		limit = {
+			exists = scope:idc_debug_founder
+			exists = scope:idc_debug_partner
+		}
+		scope:idc_debug_founder = {
+			idc_found_confederation_effect = { PARTNER = scope:idc_debug_partner }
+			confederation ?= { save_scope_as = idc_debug_conf }
+		}
+		every_in_list = {
+			list = idc_debug_members
+			limit = {
+				is_independent_ruler = yes
+				is_confederation_member = no
+			}
+			save_temporary_scope_as = idc_debug_joiner
+			scope:idc_debug_conf ?= {
+				add_confederation_member = scope:idc_debug_joiner
+			}
+		}
+	}
+}
