@@ -1,7 +1,8 @@
 ﻿##################################################
 # Indepth Confederation - Regime laws (plan 9.2)
 # Only shown for a ruler who became dictator through the War for
-# Supremacy (var:idc_regime_holder). Locked for 10 years (var:idc_regime_lock).
+# Supremacy (var:idc_regime_holder). While the realm is unproven the regime can
+# change once a year (var:idc_regime_lock); once legitimized it is permanent.
 ##################################################
 
 idc_regime_laws = {
@@ -17,10 +18,19 @@ idc_regime_laws = {
 			has_variable = idc_regime_holder
 		}
 		can_pass = {
+			# Permanent once the realm is legitimized
+			custom_tooltip = {
+				text = idc_regime_not_legitimized_tt
+				idc_unproven_ruler_trigger = yes
+			}
+			# At most one change a year while unproven
 			custom_tooltip = {
 				text = idc_regime_locked_tt
 				NOT = { has_variable = idc_regime_lock }
 			}
+		}
+		on_pass = {
+			idc_set_regime_title_effect = { REGIME = military }
 		}
 		modifier = {
 			levy_size = 0.15
@@ -37,10 +47,19 @@ idc_regime_laws = {
 			has_variable = idc_regime_holder
 		}
 		can_pass = {
+			# Permanent once the realm is legitimized
+			custom_tooltip = {
+				text = idc_regime_not_legitimized_tt
+				idc_unproven_ruler_trigger = yes
+			}
+			# At most one change a year while unproven
 			custom_tooltip = {
 				text = idc_regime_locked_tt
 				NOT = { has_variable = idc_regime_lock }
 			}
+		}
+		on_pass = {
+			idc_set_regime_title_effect = { REGIME = personal }
 		}
 		modifier = {
 			dread_baseline_add = 10
@@ -57,10 +76,19 @@ idc_regime_laws = {
 			has_variable = idc_regime_holder
 		}
 		can_pass = {
+			# Permanent once the realm is legitimized
+			custom_tooltip = {
+				text = idc_regime_not_legitimized_tt
+				idc_unproven_ruler_trigger = yes
+			}
+			# At most one change a year while unproven
 			custom_tooltip = {
 				text = idc_regime_locked_tt
 				NOT = { has_variable = idc_regime_lock }
 			}
+		}
+		on_pass = {
+			idc_set_regime_title_effect = { REGIME = crown }
 		}
 		modifier = {
 			monthly_prestige = 1

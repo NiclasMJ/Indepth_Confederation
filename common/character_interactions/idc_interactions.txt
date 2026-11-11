@@ -928,3 +928,227 @@ idc_intimidate_member_interaction = {
 		}
 	}
 }
+
+##################################################
+# Overthrowing an unproven regime (idc_regime_effects.txt)
+##################################################
+
+# Open revolt: a direct vassal declares idc_overthrow_usurper_cb on their liege
+idc_rise_against_usurper_interaction = {
+	category = interaction_category_hostile
+	icon = declare_war_interaction
+	desc = idc_rise_against_usurper_interaction_desc
+	auto_accept = yes
+
+	is_shown = {
+		scope:actor = {
+			idc_can_rise_against_trigger = { TARGET = scope:recipient }
+		}
+	}
+
+	is_valid_showing_failures_only = {
+		scope:actor = {
+			is_available_adult = yes
+			NOT = { is_at_war_with = scope:recipient }
+			NOT = { has_truce = scope:recipient }
+		}
+	}
+
+	on_accept = {
+		scope:actor = {
+			custom_tooltip = idc_rise_against_usurper_effect_tt
+			start_war = {
+				cb = idc_overthrow_usurper_cb
+				target = scope:recipient
+			}
+		}
+	}
+
+	ai_targets = {
+		ai_recipients = liege
+	}
+	ai_frequency = 24
+
+	ai_potential = {
+		is_at_war = no
+		liege ?= { idc_unproven_ruler_trigger = yes }
+	}
+
+	ai_will_do = {
+		base = 0
+		# Hatred of the regime
+		modifier = {
+			add = {
+				value = "scope:actor.opinion(scope:recipient)"
+				multiply = -0.5
+			}
+		}
+		modifier = {
+			add = 20
+			scope:actor = {
+				OR = {
+					has_relation_rival = scope:recipient
+					has_relation_nemesis = scope:recipient
+				}
+			}
+		}
+		# Only with enough disaffected vassals to stand a chance
+		modifier = {
+			factor = 0
+			scope:recipient.idc_overthrow_rebel_strength_value < {
+				value = scope:recipient.max_military_strength
+				multiply = 0.6
+			}
+		}
+		modifier = {
+			factor = 0
+			"scope:actor.opinion(scope:recipient)" >= 0
+		}
+	}
+}
+
+# Secret coup: starts the idc_overthrow scheme
+idc_overthrow_interaction = {
+	icon = icon_scheme_claim_throne
+	category = interaction_category_hostile
+	interface_priority = 10
+	ignores_pending_interaction_block = yes
+
+	scheme = idc_overthrow
+	send_name = START_SCHEME
+
+	is_shown = {
+		scope:actor = {
+			idc_can_rise_against_trigger = { TARGET = scope:recipient }
+		}
+	}
+
+	is_valid_showing_failures_only = {
+		scope:actor = {
+			can_start_scheme = {
+				type = idc_overthrow
+				target_character = scope:recipient
+			}
+		}
+	}
+
+	desc = idc_overthrow_interaction_desc
+
+	options_heading = schemes.t.agent_packages
+	send_options_exclusive = yes
+	send_option = {
+		flag = agent_focus_balance
+		current_description = idc_overthrow_interaction.tt.agent_focus_balance
+	}
+	send_option = {
+		flag = agent_focus_success
+		current_description = idc_overthrow_interaction.tt.agent_focus_success
+	}
+	send_option = {
+		flag = agent_focus_speed
+		current_description = idc_overthrow_interaction.tt.agent_focus_speed
+	}
+	send_option = {
+		flag = agent_focus_secrecy
+		current_description = idc_overthrow_interaction.tt.agent_focus_secrecy
+	}
+
+	on_accept = {
+		scope:actor = {
+			stress_impact = {
+				honest = medium_stress_impact_gain
+				just = medium_stress_impact_gain
+			}
+			send_interface_toast = {
+				title = idc_overthrow_started_toast
+				left_icon = scope:actor
+				right_icon = scope:recipient
+				if = {
+					limit = { scope:agent_focus_success ?= yes }
+					begin_scheme_with_agents_effect = {
+						SCHEME_TYPE = idc_overthrow
+						TARGET_TYPE = target_character
+						TARGET_SCOPE = scope:recipient
+						AGENT_1 = agent_muscle
+						AGENT_2 = agent_muscle
+						AGENT_3 = agent_diplomat
+						AGENT_4 = agent_infiltrator
+						AGENT_5 = agent_lookout
+					}
+				}
+				else_if = {
+					limit = { scope:agent_focus_speed ?= yes }
+					begin_scheme_with_agents_effect = {
+						SCHEME_TYPE = idc_overthrow
+						TARGET_TYPE = target_character
+						TARGET_SCOPE = scope:recipient
+						AGENT_1 = agent_infiltrator
+						AGENT_2 = agent_footpad
+						AGENT_3 = agent_planner
+						AGENT_4 = agent_muscle
+						AGENT_5 = agent_lookout
+					}
+				}
+				else_if = {
+					limit = { scope:agent_focus_secrecy ?= yes }
+					begin_scheme_with_agents_effect = {
+						SCHEME_TYPE = idc_overthrow
+						TARGET_TYPE = target_character
+						TARGET_SCOPE = scope:recipient
+						AGENT_1 = agent_lookout
+						AGENT_2 = agent_decoy
+						AGENT_3 = agent_decoy
+						AGENT_4 = agent_muscle
+						AGENT_5 = agent_infiltrator
+					}
+				}
+				else = {
+					begin_scheme_with_agents_effect = {
+						SCHEME_TYPE = idc_overthrow
+						TARGET_TYPE = target_character
+						TARGET_SCOPE = scope:recipient
+						AGENT_1 = agent_muscle
+						AGENT_2 = agent_muscle
+						AGENT_3 = agent_infiltrator
+						AGENT_4 = agent_planner
+						AGENT_5 = agent_lookout
+					}
+				}
+			}
+		}
+	}
+
+	auto_accept = yes
+
+	ai_targets = {
+		ai_recipients = liege
+	}
+	ai_frequency = 36
+
+	ai_potential = {
+		liege ?= { idc_unproven_ruler_trigger = yes }
+		intrigue >= 10
+	}
+
+	ai_will_do = {
+		base = 0
+		modifier = {
+			add = {
+				value = "scope:actor.opinion(scope:recipient)"
+				multiply = -0.4
+			}
+		}
+		modifier = {
+			add = 15
+			scope:actor = { has_trait = ambitious }
+		}
+		modifier = {
+			add = 10
+			scope:actor = { has_trait = deceitful }
+		}
+		modifier = {
+			factor = 0
+			"scope:actor.opinion(scope:recipient)" >= -10
+		}
+	}
+}

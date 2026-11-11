@@ -5,6 +5,7 @@
 # idc_founding_claim_cb     - declarable: founding monarch vs members who refused the crown
 # idc_restore_union_cb      - declarable: leader vs member who seceded without the right to
 # idc_member_feud_cb        - script only: a private war between two members (idc_settle_by_arms_interaction)
+# idc_overthrow_usurper_cb  - script only: vassals rise against an unproven regime (idc_rise_against_usurper_interaction)
 ##################################################
 
 idc_war_for_supremacy_cb = {
@@ -524,4 +525,139 @@ idc_member_feud_cb = {
 	war_name_base = "IDC_MEMBER_FEUD_WAR_NAME_BASE"
 	cb_name = "IDC_MEMBER_FEUD_CB_NAME"
 	interface_priority = 60
+}
+
+# Vassals rise against a ruler whose regime is not yet legitimized.
+# Declared with idc_rise_against_usurper_interaction (script only).
+# Victory: the realm collapses (idc_collapse_regime_effect).
+idc_overthrow_usurper_cb = {
+	icon = independence_faction_war
+	group = event
+	target_titles = none
+	target_title_tier = all
+	ignore_effect = change_title_holder
+
+	attacker_score_from_occupation_scale = 120
+	attacker_score_from_battles_scale = 120
+	defender_score_from_battles_scale = 120
+	max_attacker_score_from_occupation = 120
+	max_defender_score_from_occupation = 120
+
+	allowed_for_character = {
+		always = yes
+	}
+	allowed_against_character = {
+		always = yes
+	}
+	valid_to_start = {
+		always = yes
+	}
+
+	on_declaration = {
+		on_declared_war = yes
+		scope:attacker = { save_scope_as = idc_rebel_leader }
+		scope:defender = { save_scope_as = idc_usurper }
+		# Every other direct vassal who dislikes the ruler rises too; players are asked
+		scope:defender = {
+			every_vassal = {
+				limit = {
+					this != scope:attacker
+					is_available_adult = yes
+					highest_held_title_tier >= tier_county
+					NOT = { is_at_war_with = scope:attacker }
+				}
+				if = {
+					limit = {
+						is_ai = yes
+						opinion = { target = scope:defender value < 0 }
+					}
+					save_temporary_scope_as = idc_rebel_joiner
+					scope:war = { add_attacker = scope:idc_rebel_joiner }
+				}
+				else_if = {
+					limit = { is_ai = no }
+					trigger_event = idc_regime.0050
+				}
+			}
+		}
+	}
+
+	on_invalidated_desc = msg_invalidate_war_title
+
+	on_victory_desc = {
+		desc = idc_overthrow_usurper_victory_desc
+	}
+	on_victory = {
+		scope:attacker = {
+			add_prestige = major_prestige_value
+		}
+		scope:war = {
+			every_war_attacker = {
+				add_opinion = {
+					target = scope:defender
+					modifier = idc_rose_against_me_opinion
+				}
+			}
+		}
+		scope:defender = {
+			idc_collapse_regime_effect = { KEEP_RULER = no }
+		}
+		add_truce_attacker_victory_effect = yes
+	}
+
+	on_white_peace_desc = {
+		desc = idc_overthrow_usurper_white_peace_desc
+	}
+	on_white_peace = {
+		scope:war = {
+			every_war_attacker = {
+				scope:defender = {
+					add_opinion = {
+						target = prev
+						modifier = idc_rose_against_me_opinion
+					}
+				}
+			}
+		}
+		add_truce_white_peace_effect = yes
+	}
+
+	on_defeat_desc = {
+		desc = idc_overthrow_usurper_defeat_desc
+	}
+	on_defeat = {
+		scope:war = {
+			every_war_attacker = {
+				add_prestige = {
+					value = medium_prestige_value
+					multiply = -1
+				}
+				scope:defender = {
+					add_opinion = {
+						target = prev
+						modifier = idc_rose_against_me_opinion
+					}
+				}
+			}
+		}
+		scope:defender = {
+			add_prestige = major_prestige_value
+		}
+		rightfully_imprison_character_less_verbose_effect = {
+			TARGET = scope:attacker
+			IMPRISONER = scope:defender
+		}
+		add_truce_attacker_defeat_effect = yes
+	}
+
+	on_invalidated = {
+	}
+
+	on_primary_attacker_death = inherit
+	on_primary_defender_death = invalidate
+
+	war_name = "IDC_OVERTHROW_USURPER_WAR_NAME"
+	war_name_base = "IDC_OVERTHROW_USURPER_WAR_NAME_BASE"
+	cb_name = "IDC_OVERTHROW_USURPER_CB_NAME"
+	interface_priority = 80
 }

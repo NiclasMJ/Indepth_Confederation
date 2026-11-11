@@ -300,6 +300,7 @@ idc_domination.0120 = {
 	option = {
 		name = idc_domination.0120.a
 		add_realm_law_skip_effects = idc_regime_military_rule
+		idc_set_regime_title_effect = { REGIME = military }
 		ai_chance = {
 			base = 40
 			modifier = { add = 20 martial >= 12 }
@@ -308,6 +309,7 @@ idc_domination.0120 = {
 	option = {
 		name = idc_domination.0120.b
 		add_realm_law_skip_effects = idc_regime_personal_rule
+		idc_set_regime_title_effect = { REGIME = personal }
 		ai_chance = {
 			base = 30
 			modifier = { add = 20 intrigue >= 12 }
@@ -316,6 +318,7 @@ idc_domination.0120 = {
 	option = {
 		name = idc_domination.0120.c
 		add_realm_law_skip_effects = idc_regime_authoritarian_crown
+		idc_set_regime_title_effect = { REGIME = crown }
 		ai_chance = {
 			base = 30
 			modifier = { add = 20 diplomacy >= 12 }

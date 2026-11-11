@@ -32,6 +32,10 @@ on_join_war_as_secondary = {
 	on_actions = { idc_on_join_war_as_secondary }
 }
 
+quarterly_playable_pulse = {
+	on_actions = { idc_on_quarterly_regime_check }
+}
+
 ##################################################
 
 # root = character joining a war as a secondary participant, scope:war
@@ -64,6 +68,18 @@ idc_on_title_gain = {
 idc_on_title_gain_inheritance = {
 	effect = {
 		idc_on_inherit_title_effect = yes
+		idc_on_regime_title_inherited_effect = yes
+	}
+}
+
+# root = playable character. Unproven regimes become legitimate after 10 years.
+idc_on_quarterly_regime_check = {
+	trigger = {
+		is_landed = yes
+		primary_title ?= { has_variable = idc_regime_pending }
+	}
+	effect = {
+		idc_regime_quarterly_check_effect = yes
 	}
 }
 

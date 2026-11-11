@@ -202,6 +202,7 @@ idc_proclaim_realm_effect = {
 			resolve_title_and_vassal_change = scope:change
 			scope:new_title = {
 				save_scope_as = idc_crown_title
+				set_variable = { name = idc_regime_created value = yes }
 				set_color_from_title = scope:idc_crown.primary_title
 				generate_coa = yes
 				set_capital_county = scope:idc_crown.capital_county
@@ -268,6 +269,7 @@ idc_proclaim_realm_effect = {
 			modifier = idc_founding_monarch_modifier
 			years = 30
 		}
+		idc_start_regime_clock_effect = { KIND = founding }
 		add_prestige = major_prestige_value
 		trigger_event = {
 			id = idc_mandate.0120
@@ -449,6 +451,7 @@ idc_ensure_outranks_list_effect = {
 		}
 		resolve_title_and_vassal_change = scope:change
 		scope:new_title = {
+			set_variable = { name = idc_regime_created value = yes }
 			set_color_from_title = scope:idc_outranker.primary_title
 			generate_coa = yes
 			set_capital_county = scope:idc_outranker.capital_county
@@ -564,6 +567,21 @@ idc_resolve_ultimatum_effect = {
 }
 
 # Character scope = the dictator
+# Character scope = the dictator. REGIME = military / personal / crown.
+# The character flag selects the ruler title (common/flavorization/idc_regime_flavorization.txt).
+idc_set_regime_title_effect = {
+	remove_character_flag = idc_regime_title_military
+	remove_character_flag = idc_regime_title_personal
+	remove_character_flag = idc_regime_title_crown
+	add_character_flag = idc_regime_title_$REGIME$
+	# The regime can be changed again in a year (only while unproven, see the laws)
+	set_variable = {
+		name = idc_regime_lock
+		value = yes
+		years = 1
+	}
+}
+
 idc_establish_dictatorship_effect = {
 	save_scope_as = idc_dictator
 	add_character_modifier = { modifier = idc_dictator_modifier }
@@ -572,11 +590,7 @@ idc_establish_dictatorship_effect = {
 		years = 20
 	}
 	set_variable = { name = idc_regime_holder value = yes }
-	set_variable = {
-		name = idc_regime_lock
-		value = yes
-		years = 10
-	}
+	idc_start_regime_clock_effect = { KIND = dictatorship }
 	add_prestige = major_prestige_value
 	trigger_event = idc_domination.0120
 	confederation ?= {

@@ -164,3 +164,22 @@ idc_at_war_with_fellow_member_trigger = {
 		}
 	}
 }
+
+##################################################
+# Unproven regimes (idc_regime_effects.txt)
+##################################################
+
+# Character scope: rules a realm from the confederation that is not yet
+# legitimized (fewer than 10 years since the regime began)
+idc_unproven_ruler_trigger = {
+	is_landed = yes
+	primary_title ?= { has_variable = idc_regime_pending }
+}
+
+# Character scope = a direct vassal; TARGET = their liege
+idc_can_rise_against_trigger = {
+	is_landed = yes
+	highest_held_title_tier >= tier_county
+	liege ?= $TARGET$
+	$TARGET$ = { idc_unproven_ruler_trigger = yes }
+}

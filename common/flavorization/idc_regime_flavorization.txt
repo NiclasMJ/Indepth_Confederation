@@ -1,0 +1,75 @@
+﻿##################################################
+# Indepth Confederation - dictator titles by regime law
+# The regime laws set a character flag (idc_set_regime_title_effect) that
+# picks the title. Only the dictator personally (not vassals, not the spouse).
+# Priority is above every AGOT title holder entry (max ~300).
+##################################################
+
+idc_regime_despot_male = {
+	type = character
+	gender = male
+	special = holder
+	priority = 1000
+	flag = idc_regime_title_military
+	flavourization_rules = {
+		top_liege = no
+		only_holder = yes
+	}
+}
+idc_regime_despot_female = {
+	type = character
+	gender = female
+	special = holder
+	priority = 1000
+	flag = idc_regime_title_military
+	flavourization_rules = {
+		top_liege = no
+		only_holder = yes
+	}
+}
+
+idc_regime_autocrat_male = {
+	type = character
+	gender = male
+	special = holder
+	priority = 1000
+	flag = idc_regime_title_personal
+	flavourization_rules = {
+		top_liege = no
+		only_holder = yes
+	}
+}
+idc_regime_autocrat_female = {
+	type = character
+	gender = female
+	special = holder
+	priority = 1000
+	flag = idc_regime_title_personal
+	flavourization_rules = {
+		top_liege = no
+		only_holder = yes
+	}
+}
+
+idc_regime_king_male = {
+	type = character
+	gender = male
+	special = holder
+	priority = 1000
+	flag = idc_regime_title_crown
+	flavourization_rules = {
+		top_liege = no
+		only_holder = yes
+	}
+}
+idc_regime_king_female = {
+	type = character
+	gender = female
+	special = holder
+	priority = 1000
+	flag = idc_regime_title_crown
+	flavourization_rules = {
+		top_liege = no
+		only_holder = yes
+	}
+}

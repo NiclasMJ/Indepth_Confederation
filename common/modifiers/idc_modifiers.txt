@@ -67,3 +67,17 @@ idc_separatist_defeated_modifier = {
 	fellow_confederation_member_opinion = -10
 }
 
+# Unproven regime: the realm is less than 10 years old (idc_regime_effects.txt)
+idc_unproven_rule_modifier = {
+	icon = prestige_negative
+	vassal_opinion = -10
+	enemy_hostile_scheme_success_chance_add = 10
+}
+
+# The line has outlasted its enemies and is now legitimate
+idc_legitimized_rule_modifier = {
+	icon = prestige_positive
+	vassal_opinion = 10
+	monthly_prestige = 1
+	enemy_hostile_scheme_success_chance_add = -10
+}

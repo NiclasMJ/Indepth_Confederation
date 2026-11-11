@@ -1053,3 +1053,63 @@ idc_polarised_bloc_count_value = {
 	if = { limit = { idc_bloc_share_authoritarian_value >= 30 } add = 1 }
 	if = { limit = { idc_bloc_share_separatist_value >= 30 } add = 1 }
 }
+
+##################################################
+# Unproven regimes
+##################################################
+
+# Character scope = a freed ruler voting on a new confederation. Positive = yes.
+idc_reunion_vote_score_value = {
+	value = 10
+	if = { limit = { has_trait = content } add = 15 }
+	if = { limit = { has_trait = trusting } add = 10 }
+	if = { limit = { has_trait = gregarious } add = 5 }
+	if = { limit = { has_trait = just } add = 5 }
+	if = { limit = { has_trait = ambitious } add = -20 }
+	if = { limit = { has_trait = arrogant } add = -10 }
+	if = { limit = { has_trait = paranoid } add = -10 }
+	# Kings prefer to stand alone
+	if = {
+		limit = { highest_held_title_tier >= tier_kingdom }
+		add = -15
+	}
+	# A dangerous neighbour makes the union attractive
+	if = {
+		limit = {
+			any_neighboring_top_liege_realm_owner = {
+				max_military_strength > {
+					value = prev.max_military_strength
+					multiply = 2
+				}
+			}
+		}
+		add = 15
+	}
+}
+
+# Character scope = the liege; scope:actor = a vassal thinking about rising.
+# Military strength of the vassal plus every other direct vassal who dislikes
+# the liege. Used as scope:recipient.idc_overthrow_rebel_strength_value.
+idc_overthrow_rebel_strength_value = {
+	value = scope:actor.max_military_strength
+	every_vassal = {
+		limit = {
+			this != scope:actor
+			opinion = { target = scope:recipient value < 0 }
+		}
+		add = max_military_strength
+	}
+}
+
+# Character scope = an unproven ruler. +5 per direct vassal who dislikes them, max 25
+# (success chance of the idc_overthrow scheme).
+idc_overthrow_discontent_value = {
+	value = 0
+	every_vassal = {
+		limit = {
+			opinion = { target = liege value < 0 }
+		}
+		add = 5
+	}
+	max = 25
+}

@@ -1,0 +1,357 @@
+﻿##################################################
+# Indepth Confederation - unproven regimes
+#
+# A realm born from the confederation (dictatorship through the War for
+# Supremacy, or a crown granted by the Founding Assembly) is unproven for
+# 10 years. Its primary title carries:
+#   var:idc_regime_pending = flag:dictatorship / flag:founding
+#   var:idc_regime_clock   (expires 10 years after the regime began)
+#   var:idc_regime_created (the title was created for the regime; it is
+#                           destroyed if the regime collapses)
+# The clock keeps running when an heir claims the realm. When it expires the
+# line is legitimized (quarterly check). Until then vassals may rise in war
+# (idc_overthrow_usurper_cb) or plot a coup (idc_overthrow scheme); an heir
+# may also let the realm fall. A collapse frees the vassals, who then vote
+# on forming a new confederation.
+##################################################
+
+# Character scope = the ruler, right after the regime title is theirs.
+# KIND = dictatorship / founding
+idc_start_regime_clock_effect = {
+	primary_title = {
+		set_variable = {
+			name = idc_regime_pending
+			value = flag:$KIND$
+		}
+		set_variable = {
+			name = idc_regime_clock
+			value = yes
+			years = 10
+		}
+	}
+	if = {
+		limit = { NOT = { has_character_modifier = idc_unproven_rule_modifier } }
+		add_character_modifier = { modifier = idc_unproven_rule_modifier }
+	}
+}
+
+# Character scope, quarterly (on_actions: quarterly_playable_pulse)
+idc_regime_quarterly_check_effect = {
+	if = {
+		limit = {
+			is_landed = yes
+			primary_title ?= {
+				has_variable = idc_regime_pending
+				NOT = { has_variable = idc_regime_clock }
+			}
+		}
+		idc_legitimize_regime_effect = yes
+	}
+}
+
+# Character scope = the ruler whose line is now legitimate
+idc_legitimize_regime_effect = {
+	save_scope_as = idc_legit_ruler
+	primary_title = {
+		save_scope_as = idc_regime_title
+		remove_variable = idc_regime_pending
+		remove_variable = idc_regime_clock
+		remove_variable = idc_regime_created
+	}
+	if = {
+		limit = { has_character_modifier = idc_unproven_rule_modifier }
+		remove_character_modifier = idc_unproven_rule_modifier
+	}
+	if = {
+		limit = { has_character_modifier = idc_dictatorship_unstable_modifier }
+		remove_character_modifier = idc_dictatorship_unstable_modifier
+	}
+	add_character_modifier = {
+		modifier = idc_legitimized_rule_modifier
+		years = 20
+	}
+	add_prestige = major_prestige_value
+	trigger_event = idc_regime.0010
+	every_vassal = {
+		limit = { is_ai = no }
+		trigger_event = idc_regime.0011
+	}
+}
+
+# Character scope = the heir who just inherited an unproven regime title
+# and chose to hold it. The clock keeps running.
+idc_claim_regime_effect = {
+	if = {
+		limit = { NOT = { has_character_modifier = idc_unproven_rule_modifier } }
+		add_character_modifier = { modifier = idc_unproven_rule_modifier }
+	}
+	if = {
+		limit = {
+			primary_title ?= { var:idc_regime_pending ?= flag:dictatorship }
+		}
+		set_variable = { name = idc_regime_holder value = yes }
+		# The heir sets up their own regime (Despot, Autocrat or King)
+		trigger_event = idc_domination.0120
+	}
+}
+
+# Character scope = the ruler whose unproven realm collapses.
+# KEEP_RULER = yes: the ruler takes part in the vote on a new confederation
+# (an heir who let the realm fall); no: they do not (overthrown by war or coup).
+idc_collapse_regime_effect = {
+	save_scope_as = idc_fallen_ruler
+	primary_title = { save_scope_as = idc_fallen_title }
+
+	# Kings, and dukes whose duchy is not de jure part of a kingdom the ruler
+	# keeps, become independent. Counts stay with the ruler.
+	every_vassal = {
+		limit = {
+			highest_held_title_tier >= tier_duchy
+			NOT = {
+				AND = {
+					highest_held_title_tier = tier_duchy
+					primary_title.de_jure_liege ?= {
+						this != scope:idc_fallen_title
+						holder ?= scope:idc_fallen_ruler
+					}
+				}
+			}
+		}
+		add_to_list = idc_freed_rulers
+	}
+	create_title_and_vassal_change = {
+		type = independency
+		save_scope_as = change
+		add_claim_on_loss = no
+	}
+	every_in_list = {
+		list = idc_freed_rulers
+		becomes_independent = { change = scope:change }
+	}
+	resolve_title_and_vassal_change = scope:change
+
+	# The crown itself
+	if = {
+		limit = { scope:idc_fallen_title = { has_variable = idc_regime_created } }
+		destroy_title = scope:idc_fallen_title
+	}
+	else = {
+		scope:idc_fallen_title = {
+			remove_variable = idc_regime_pending
+			remove_variable = idc_regime_clock
+		}
+	}
+
+	# The regime is gone
+	if = {
+		limit = { has_character_modifier = idc_unproven_rule_modifier }
+		remove_character_modifier = idc_unproven_rule_modifier
+	}
+	if = {
+		limit = { has_character_modifier = idc_dictator_modifier }
+		remove_character_modifier = idc_dictator_modifier
+	}
+	if = {
+		limit = { has_character_modifier = idc_dictatorship_unstable_modifier }
+		remove_character_modifier = idc_dictatorship_unstable_modifier
+	}
+	remove_variable = idc_regime_holder
+	remove_variable = idc_regime_lock
+	remove_character_flag = idc_regime_title_military
+	remove_character_flag = idc_regime_title_personal
+	remove_character_flag = idc_regime_title_crown
+	add_prestige = {
+		value = major_prestige_value
+		multiply = -1
+	}
+
+	every_in_list = {
+		list = idc_freed_rulers
+		limit = { is_ai = no }
+		trigger_event = idc_regime.0030
+	}
+	if = {
+		limit = { is_ai = no }
+		trigger_event = idc_regime.0031
+	}
+
+	# Vote on a new confederation
+	if = {
+		limit = {
+			always = $KEEP_RULER$
+			is_alive = yes
+			is_landed = yes
+			is_independent_ruler = yes
+		}
+		add_to_list = idc_freed_rulers
+	}
+	idc_start_reunion_vote_effect = yes
+}
+
+# Uses the list idc_freed_rulers. Every freed ruler votes; a majority founds
+# a new confederation that all of them join (idc_regime.0041 tallies).
+idc_start_reunion_vote_effect = {
+	if = {
+		limit = {
+			any_in_list = {
+				list = idc_freed_rulers
+				count >= 2
+			}
+		}
+		ordered_in_list = {
+			list = idc_freed_rulers
+			order_by = max_military_strength
+			save_scope_as = idc_reunion_host
+		}
+		scope:idc_reunion_host = { clear_variable_list = idc_reunion_voters }
+		every_in_list = {
+			list = idc_freed_rulers
+			save_temporary_scope_as = idc_voter
+			scope:idc_reunion_host = {
+				add_to_variable_list = {
+					name = idc_reunion_voters
+					target = scope:idc_voter
+				}
+			}
+			remove_variable = idc_reunion_vote
+			if = {
+				limit = { is_ai = yes }
+				if = {
+					limit = { idc_reunion_vote_score_value > 0 }
+					set_variable = {
+						name = idc_reunion_vote
+						value = flag:yes
+						days = 60
+					}
+				}
+				else = {
+					set_variable = {
+						name = idc_reunion_vote
+						value = flag:no
+						days = 60
+					}
+				}
+			}
+			else = {
+				trigger_event = idc_regime.0040
+			}
+		}
+		scope:idc_reunion_host = {
+			trigger_event = {
+				id = idc_regime.0041
+				days = 30
+			}
+		}
+	}
+}
+
+# Character scope = the vote host (idc_regime.0041)
+idc_tally_reunion_vote_effect = {
+	save_scope_as = idc_reunion_host
+	every_in_list = {
+		variable = idc_reunion_voters
+		limit = {
+			is_alive = yes
+			is_landed = yes
+			is_independent_ruler = yes
+			is_confederation_member = no
+		}
+		add_to_list = idc_reunion_eligible
+	}
+	save_scope_value_as = {
+		name = idc_reunion_yes
+		value = {
+			value = 0
+			every_in_list = {
+				list = idc_reunion_eligible
+				limit = { var:idc_reunion_vote ?= flag:yes }
+				add = 1
+			}
+		}
+	}
+	save_scope_value_as = {
+		name = idc_reunion_total
+		value = {
+			value = 0
+			every_in_list = {
+				list = idc_reunion_eligible
+				add = 1
+			}
+		}
+	}
+	if = {
+		limit = {
+			scope:idc_reunion_total >= 2
+			scope:idc_reunion_yes > {
+				value = scope:idc_reunion_total
+				divide = 2
+			}
+		}
+		# The strongest supporter founds it; everyone joins (majority decision)
+		ordered_in_list = {
+			list = idc_reunion_eligible
+			limit = { var:idc_reunion_vote ?= flag:yes }
+			order_by = max_military_strength
+			save_scope_as = idc_reunion_founder
+		}
+		ordered_in_list = {
+			list = idc_reunion_eligible
+			limit = { this != scope:idc_reunion_founder }
+			order_by = max_military_strength
+			save_scope_as = idc_reunion_partner
+		}
+		scope:idc_reunion_founder = {
+			idc_found_confederation_effect = { PARTNER = scope:idc_reunion_partner }
+		}
+		scope:idc_reunion_founder.confederation ?= {
+			save_scope_as = idc_reunion_conf
+			every_in_list = {
+				list = idc_reunion_eligible
+				limit = { is_confederation_member = no }
+				save_temporary_scope_as = idc_reunion_joiner
+				scope:idc_reunion_conf = { add_confederation_member = scope:idc_reunion_joiner }
+			}
+		}
+		save_scope_value_as = { name = idc_reunion_formed value = yes }
+	}
+	every_in_list = {
+		list = idc_reunion_eligible
+		limit = { is_ai = no }
+		trigger_event = idc_regime.0042
+	}
+	every_in_list = {
+		variable = idc_reunion_voters
+		remove_variable = idc_reunion_vote
+	}
+	clear_variable_list = idc_reunion_voters
+}
+
+# Character scope = new heir (on_title_gain_inheritance), scope:title
+idc_on_regime_title_inherited_effect = {
+	if = {
+		limit = {
+			scope:title = {
+				has_variable = idc_regime_pending
+				tier >= tier_kingdom
+			}
+			primary_title ?= scope:title
+		}
+		trigger_event = idc_regime.0020
+	}
+}
+
+# Scheme scope (idc_overthrow). Opens the vanilla launch screen; launching it
+# fires idc_regime.0060, which resolves the coup.
+idc_overthrow_scheme_prep_effect = {
+	save_scope_as = scheme
+	save_scope_value_as = {
+		name = follow_up_event
+		value = event_id:idc_regime.0060
+	}
+	if = {
+		limit = {
+			NOT = { exists = scope:suppress_next_event }
+		}
+		scheme_owner = { trigger_event = scheme_critical_moments.0002 }
+	}
+}

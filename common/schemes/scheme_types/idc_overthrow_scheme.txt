@@ -1,0 +1,177 @@
+﻿##################################################
+# Indepth Confederation - Overthrow (coup against an unproven regime)
+# Modelled on vanilla coup_ceremonial_liege. A direct vassal plots to topple a
+# liege whose realm is not yet legitimized. Launched through the vanilla
+# scheme preparation screen (scheme_critical_moments.0002), resolved in
+# idc_regime.0060 - 0062. Success: the realm collapses.
+##################################################
+
+idc_overthrow = {
+	# Basic Setup
+	skill = intrigue
+	desc = idc_overthrow_desc_general
+	success_desc = "IDC_OVERTHROW_SUCCESS_DESC"
+	discovery_desc = "IDC_OVERTHROW_DISCOVERY_DESC"
+	icon = icon_scheme_claim_throne
+	illustration = "gfx/interface/illustrations/event_scenes/corridor.dds"
+	category = hostile
+	target_type = character
+	is_secret = yes
+	maximum_breaches = 5
+	cooldown = { years = 10 }
+
+	freeze_scheme_when_traveling = yes
+	freeze_scheme_when_traveling_target = yes
+
+	speed_per_skill_point = t3_spsp_owner_value
+	speed_per_target_skill_point = t3_spsp_target_value
+	spymaster_speed_per_skill_point = t3_spsp_owner_spy_value
+	target_spymaster_speed_per_skill_point = t3_spsp_target_spy_value
+	tier_speed = 1
+	base_progress_goal = t3_base_phase_length_value
+	maximum_secrecy = 95
+	base_maximum_success = t2_base_max_success_value
+	phases_per_agent_charge = 1
+	success_chance_growth_per_skill_point = t3_scgpsp_value
+	base_secrecy = {
+		add = secrecy_base_value
+		add = countermeasure_apply_secrecy_maluses_value
+	}
+
+	# Core Triggers
+	allow = {
+		is_adult = yes
+		is_imprisoned = no
+		NOT = { is_at_war_with = scope:target }
+		idc_can_rise_against_trigger = { TARGET = scope:target }
+	}
+
+	valid = {
+		NOT = { is_at_war_with = scope:target }
+		custom_description = {
+			object = scope:target
+			text = "I_have_imprisoned_target"
+			NOT = {
+				scope:target = { is_imprisoned_by = scope:owner }
+			}
+		}
+		idc_can_rise_against_trigger = { TARGET = scope:target }
+	}
+
+	# Agents
+	agent_leave_threshold = -25
+	agent_join_chance = {
+		base = 0
+		ai_agent_join_chance_basic_suite_modifier = yes
+		ai_agent_join_chance_hostile_grievous_modifier = yes
+	}
+	valid_agent = { is_valid_agent_standard_trigger = yes }
+	agent_groups_owner_perspective = { courtiers peer_vassals vassals }
+
+	odds_prediction = {
+		add = base_odds_prediction_target_is_char_value
+		add = odds_skill_contribution_intrigue_value
+		add = agent_groups_owner_perspective_value
+		min = 0
+	}
+
+	# Base Chances
+	base_success_chance = {
+		base = 0
+		scheme_type_skill_success_chance_modifier = { SKILL = INTRIGUE }
+
+		hostile_scheme_base_chance_modifier = yes
+
+		# Skill
+		compare_modifier = {
+			desc = "SCHEME_MY_INTRIGUE"
+			value = scope:owner.intrigue
+			multiplier = 3
+		}
+		# The realm resents the regime
+		modifier = {
+			add = scope:target.idc_overthrow_discontent_value
+			desc = "IDC_OVERTHROW_DISCONTENT"
+		}
+		# Repeat
+		modifier = {
+			add = -50
+			scope:target = {
+				has_opinion_modifier = {
+					target = scope:owner
+					modifier = idc_plotted_overthrow_opinion
+				}
+			}
+			desc = "IDC_OVERTHROW_TRIED_BEFORE"
+		}
+		# Family Feud
+		house_feud_hostile_scheme_success_modifier = yes
+		# Diarchs are better at schemes within their liege's realm
+		diarch_scheming_within_realm_bonus_modifier = yes
+	}
+
+	# On Actions
+	on_start = {
+		set_variable = {
+			name = apply_countermeasures
+			value = flag:calculating
+		}
+		add_scheme_starting_opportunities_intrigue_effect = yes
+		# Fallback agents - a balanced config if the scheme is started from script.
+		if = {
+			limit = {
+				scheme_owner = {
+					NOT = { has_variable = agents_added }
+				}
+			}
+			add_agent_slot = agent_muscle
+			add_agent_slot = agent_muscle
+			add_agent_slot = agent_infiltrator
+			add_agent_slot = agent_planner
+			add_agent_slot = agent_lookout
+		}
+	}
+	on_phase_completed = {
+		suppress_scheme_follow_up_event_till_input_given_effect = yes
+		idc_overthrow_scheme_prep_effect = yes
+		cap_schemes_and_fire_reminders_effect = yes
+	}
+	on_hud_click = { idc_overthrow_scheme_prep_effect = yes }
+	on_semiyearly = {
+		if = {
+			limit = {
+				scheme_owner = { is_ai = yes }
+			}
+			idc_overthrow_scheme_prep_effect = yes
+		}
+	}
+
+	## Invalidation
+	on_invalidated = {
+		scheme_owner = {
+			send_interface_toast = {
+				title = idc_overthrow_invalidated_title
+				type = event_toast_effect_neutral
+				left_icon = scope:target
+				if = {
+					limit = { scope:target = { is_alive = no } }
+					custom_tooltip = idc_overthrow_target_died_tt
+				}
+				else = {
+					custom_tooltip = idc_overthrow_invalidated_tt
+				}
+			}
+		}
+	}
+
+	## Ongoing
+	on_monthly = {
+		hostile_scheme_monthly_discovery_chance_effect = yes
+		if = {
+			limit = {
+				NOT = { exists = scope:discovery_event_happening }
+			}
+			fire_generic_contract_scheme_on_going_events_effect = yes
+		}
+	}
+}
