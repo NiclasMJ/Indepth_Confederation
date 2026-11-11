@@ -1,4 +1,4 @@
-##################################################
+﻿##################################################
 # Indepth Confederation - endings
 # Founding Assembly (plan 4.8), Ultimatum and War for Supremacy (4.9),
 # foreign protection and hegemony (4.10), dissolution (4.11).
@@ -583,6 +583,7 @@ idc_seek_protection_effect = {
 		limit = { idc_is_political_member_trigger = yes }
 		confederation = {
 			idc_change_tension_effect = { VALUE = 10 }
+			idc_left_confederation_opinion_effect = { LEAVER = scope:idc_protected }
 			remove_confederation_member = scope:idc_protected
 		}
 	}
@@ -734,6 +735,7 @@ idc_secede_effect = {
 			idc_change_tension_effect = { VALUE = 5 }
 			change_cohesion = -5
 		}
+		idc_left_confederation_opinion_effect = { LEAVER = scope:idc_seceder }
 		remove_confederation_member = scope:idc_seceder
 	}
 }

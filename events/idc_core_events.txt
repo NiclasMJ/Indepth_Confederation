@@ -1,4 +1,4 @@
-##################################################
+﻿##################################################
 # Indepth Confederation - core events
 # 0001 founder picks the starting constitution (plan section 19)
 # 0002 member joined, 0003 member left

@@ -1,4 +1,4 @@
-##################################################
+﻿##################################################
 # Indepth Confederation - decisions (plan section 5)
 # Founding and inviting are character interactions (a confederation
 # needs two members from day one), see idc_interactions.txt.
@@ -18,6 +18,10 @@ idc_leave_confederation_decision = {
 	is_shown = {
 		idc_is_political_member_trigger = yes
 		idc_right_protected_trigger = { RIGHT = secession }
+	}
+
+	is_valid = {
+		idc_join_cooldown_over_trigger = yes
 	}
 
 	is_valid_showing_failures_only = {
@@ -80,6 +84,7 @@ idc_demand_secession_decision = {
 				confederation = { cohesion < 30 }
 			}
 		}
+		idc_join_cooldown_over_trigger = yes
 	}
 
 	is_valid_showing_failures_only = {
@@ -124,6 +129,7 @@ idc_choose_stance_decision = {
 	decision_group_type = idc_confederation
 	desc = idc_choose_stance_decision_desc
 	selection_tooltip = idc_choose_stance_decision_tooltip
+	ai_check_interval = 0
 
 	is_shown = {
 		idc_is_political_member_trigger = yes

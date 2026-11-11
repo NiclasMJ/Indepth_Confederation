@@ -1251,6 +1251,17 @@ types ConfederationWindow
 						text = "IDC_GUI_LEADER_STATS"
 						default_format = "#low"
 						align = nobaseline
+						tooltip = "IDC_GUI_LEADER_STATS_TT"
+						using = tooltip_se
+					}
+					text_single = {
+						datacontext = "[GetScriptedGui( 'idc_term_running_sgui' )]"
+						visible = "[ScriptedGui.IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'idc_gui_conf', Confederation.MakeScope ).End )]"
+						text = "IDC_GUI_LEADER_TERM"
+						default_format = "#low"
+						align = nobaseline
+						tooltip = "IDC_GUI_LEADER_TERM_TT"
+						using = tooltip_se
 					}
 				}
 			}
@@ -1361,6 +1372,57 @@ types ConfederationWindow
 			blockoverride "number" {
 				text = "IDC_GUI_TENSION_VALUE"
 			}
+		}
+
+		# Your own ambition progress (only the declaring player, own confederation)
+		idc_hbox_value_row = {
+			datacontext = "[GetScriptedGui( 'idc_player_ambition_unifier_sgui' )]"
+			visible = "[ScriptedGui.IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'idc_gui_conf', Confederation.MakeScope ).End )]"
+			tooltip = "IDC_GUI_MY_MANDATE_TT"
+			blockoverride "label" {
+				text = "IDC_GUI_MY_MANDATE"
+			}
+			blockoverride "value" {
+				value = "[FixedPointToFloat( GetPlayer.MakeScope.Var( 'idc_mandate' ).GetValue )]"
+			}
+			blockoverride "number" {
+				text = "IDC_GUI_MY_MANDATE_VALUE"
+			}
+		}
+
+		idc_hbox_value_row = {
+			datacontext = "[GetScriptedGui( 'idc_player_ambition_supremacy_sgui' )]"
+			visible = "[ScriptedGui.IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'idc_gui_conf', Confederation.MakeScope ).End )]"
+			tooltip = "IDC_GUI_MY_DOMINATION_TT"
+			blockoverride "label" {
+				text = "IDC_GUI_MY_DOMINATION"
+			}
+			blockoverride "value" {
+				value = "[FixedPointToFloat( GetPlayer.MakeScope.Var( 'idc_domination' ).GetValue )]"
+			}
+			blockoverride "number" {
+				text = "IDC_GUI_MY_DOMINATION_VALUE"
+			}
+		}
+
+		hbox = {
+			datacontext = "[GetScriptedGui( 'idc_player_ambition_protector_sgui' )]"
+			visible = "[ScriptedGui.IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'idc_gui_conf', Confederation.MakeScope ).End )]"
+			layoutpolicy_horizontal = expanding
+			spacing = 8
+			tooltip = "IDC_GUI_MY_TERMS_TT"
+
+			text_single = {
+				min_width = 150
+				text = "IDC_GUI_MY_TERMS"
+				align = nobaseline
+			}
+			text_single = {
+				text = "IDC_GUI_MY_TERMS_VALUE"
+				default_format = "#high"
+				align = nobaseline
+			}
+			expand = {}
 		}
 
 		# Running procedures
@@ -1593,286 +1655,298 @@ types ConfederationWindow
 	}
 
 	# Politics sub-tab: blocs and the election
-	type idc_scrollbox_politics = scrollbox {
-		scrollbarpolicy_horizontal = always_off
+	type idc_scrollbox_politics = vbox {
+		scrollbox = {
+			layoutpolicy_horizontal = expanding
+			layoutpolicy_vertical = expanding
+			scrollbarpolicy_horizontal = always_off
 
-		blockoverride "scrollbox_margins" {
-			margin_top = 10
-			margin_bottom = 15
-			margin_left = 15
-			margin_right = 15
-		}
+			blockoverride "scrollbox_margins" {
+				margin_top = 10
+				margin_bottom = 15
+				margin_left = 15
+				margin_right = 15
+			}
 
-		blockoverride "scrollbox_content" {
-			vbox = {
-				layoutpolicy_horizontal = expanding
-				spacing = 4
-
-				idc_text_header = {
-					text = "IDC_GUI_BLOCS_HEADER"
-				}
-
-				idc_hbox_value_row = {
-					tooltip = "idc_stance_confederalist_tt"
-					blockoverride "label" { text = "idc_stance_confederalist" }
-					blockoverride "value" { value = "[FixedPointToFloat( Confederation.MakeScope.ScriptValue( 'idc_bloc_share_confederalist_value' ) )]" }
-					blockoverride "number" { text = "IDC_GUI_BLOC_CONFEDERALIST" }
-				}
-				idc_hbox_value_row = {
-					tooltip = "idc_stance_centralist_tt"
-					blockoverride "label" { text = "idc_stance_centralist" }
-					blockoverride "value" { value = "[FixedPointToFloat( Confederation.MakeScope.ScriptValue( 'idc_bloc_share_centralist_value' ) )]" }
-					blockoverride "number" { text = "IDC_GUI_BLOC_CENTRALIST" }
-				}
-				idc_hbox_value_row = {
-					tooltip = "idc_stance_particularist_tt"
-					blockoverride "label" { text = "idc_stance_particularist" }
-					blockoverride "value" { value = "[FixedPointToFloat( Confederation.MakeScope.ScriptValue( 'idc_bloc_share_particularist_value' ) )]" }
-					blockoverride "number" { text = "IDC_GUI_BLOC_PARTICULARIST" }
-				}
-				idc_hbox_value_row = {
-					tooltip = "idc_stance_authoritarian_tt"
-					blockoverride "label" { text = "idc_stance_authoritarian" }
-					blockoverride "value" { value = "[FixedPointToFloat( Confederation.MakeScope.ScriptValue( 'idc_bloc_share_authoritarian_value' ) )]" }
-					blockoverride "number" { text = "IDC_GUI_BLOC_AUTHORITARIAN" }
-				}
-				idc_hbox_value_row = {
-					tooltip = "idc_stance_separatist_tt"
-					blockoverride "label" { text = "idc_stance_separatist" }
-					blockoverride "value" { value = "[FixedPointToFloat( Confederation.MakeScope.ScriptValue( 'idc_bloc_share_separatist_value' ) )]" }
-					blockoverride "number" { text = "IDC_GUI_BLOC_SEPARATIST" }
-				}
-
-				# Election
+			blockoverride "scrollbox_content" {
 				vbox = {
-					visible = "[GreaterThan_CFixedPoint( Confederation.MakeScope.Var( 'idc_election_open' ).GetValue, '(CFixedPoint)0.5' )]"
 					layoutpolicy_horizontal = expanding
 					spacing = 4
 
 					idc_text_header = {
-						text = "IDC_GUI_ELECTION_HEADER"
+						text = "IDC_GUI_BLOCS_HEADER"
 					}
 
-					hbox = {
+					idc_hbox_value_row = {
+						tooltip = "idc_stance_confederalist_tt"
+						blockoverride "label" { text = "idc_stance_confederalist" }
+						blockoverride "value" { value = "[FixedPointToFloat( Confederation.MakeScope.ScriptValue( 'idc_bloc_share_confederalist_value' ) )]" }
+						blockoverride "number" { text = "IDC_GUI_BLOC_CONFEDERALIST" }
+					}
+					idc_hbox_value_row = {
+						tooltip = "idc_stance_centralist_tt"
+						blockoverride "label" { text = "idc_stance_centralist" }
+						blockoverride "value" { value = "[FixedPointToFloat( Confederation.MakeScope.ScriptValue( 'idc_bloc_share_centralist_value' ) )]" }
+						blockoverride "number" { text = "IDC_GUI_BLOC_CENTRALIST" }
+					}
+					idc_hbox_value_row = {
+						tooltip = "idc_stance_particularist_tt"
+						blockoverride "label" { text = "idc_stance_particularist" }
+						blockoverride "value" { value = "[FixedPointToFloat( Confederation.MakeScope.ScriptValue( 'idc_bloc_share_particularist_value' ) )]" }
+						blockoverride "number" { text = "IDC_GUI_BLOC_PARTICULARIST" }
+					}
+					idc_hbox_value_row = {
+						tooltip = "idc_stance_authoritarian_tt"
+						blockoverride "label" { text = "idc_stance_authoritarian" }
+						blockoverride "value" { value = "[FixedPointToFloat( Confederation.MakeScope.ScriptValue( 'idc_bloc_share_authoritarian_value' ) )]" }
+						blockoverride "number" { text = "IDC_GUI_BLOC_AUTHORITARIAN" }
+					}
+					idc_hbox_value_row = {
+						tooltip = "idc_stance_separatist_tt"
+						blockoverride "label" { text = "idc_stance_separatist" }
+						blockoverride "value" { value = "[FixedPointToFloat( Confederation.MakeScope.ScriptValue( 'idc_bloc_share_separatist_value' ) )]" }
+						blockoverride "number" { text = "IDC_GUI_BLOC_SEPARATIST" }
+					}
+
+					# Election
+					vbox = {
+						visible = "[GreaterThan_CFixedPoint( Confederation.MakeScope.Var( 'idc_election_open' ).GetValue, '(CFixedPoint)0.5' )]"
 						layoutpolicy_horizontal = expanding
-						datacontext = "[GetScriptedGui( 'idc_candidate_1_sgui' )]"
-						visible = "[ScriptedGui.IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'idc_gui_conf', Confederation.MakeScope ).End )]"
-						idc_hbox_candidate = {
-							datacontext = "[Confederation.MakeScope.Var( 'idc_candidate_1' ).Char]"
-							blockoverride "support" { text = "IDC_GUI_CANDIDATE_SUPPORT_1" }
+						spacing = 4
+
+						idc_text_header = {
+							text = "IDC_GUI_ELECTION_HEADER"
+						}
+
+						hbox = {
+							layoutpolicy_horizontal = expanding
+							datacontext = "[GetScriptedGui( 'idc_candidate_1_sgui' )]"
+							visible = "[ScriptedGui.IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'idc_gui_conf', Confederation.MakeScope ).End )]"
+							idc_hbox_candidate = {
+								datacontext = "[Confederation.MakeScope.Var( 'idc_candidate_1' ).Char]"
+								blockoverride "support" { text = "IDC_GUI_CANDIDATE_SUPPORT_1" }
+							}
+						}
+						hbox = {
+							layoutpolicy_horizontal = expanding
+							datacontext = "[GetScriptedGui( 'idc_candidate_2_sgui' )]"
+							visible = "[ScriptedGui.IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'idc_gui_conf', Confederation.MakeScope ).End )]"
+							idc_hbox_candidate = {
+								datacontext = "[Confederation.MakeScope.Var( 'idc_candidate_2' ).Char]"
+								blockoverride "support" { text = "IDC_GUI_CANDIDATE_SUPPORT_2" }
+							}
+						}
+						hbox = {
+							layoutpolicy_horizontal = expanding
+							datacontext = "[GetScriptedGui( 'idc_candidate_3_sgui' )]"
+							visible = "[ScriptedGui.IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'idc_gui_conf', Confederation.MakeScope ).End )]"
+							idc_hbox_candidate = {
+								datacontext = "[Confederation.MakeScope.Var( 'idc_candidate_3' ).Char]"
+								blockoverride "support" { text = "IDC_GUI_CANDIDATE_SUPPORT_3" }
+							}
+						}
+						hbox = {
+							layoutpolicy_horizontal = expanding
+							datacontext = "[GetScriptedGui( 'idc_candidate_4_sgui' )]"
+							visible = "[ScriptedGui.IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'idc_gui_conf', Confederation.MakeScope ).End )]"
+							idc_hbox_candidate = {
+								datacontext = "[Confederation.MakeScope.Var( 'idc_candidate_4' ).Char]"
+								blockoverride "support" { text = "IDC_GUI_CANDIDATE_SUPPORT_4" }
+							}
 						}
 					}
-					hbox = {
+
+					# Open vote (only readable for your own confederation)
+					vbox = {
+						visible = "[And( ConfederationWindow.IsPlayerConfederation, GreaterThan_CFixedPoint( Confederation.MakeScope.Var( 'idc_vote_open' ).GetValue, '(CFixedPoint)0.5' ) )]"
 						layoutpolicy_horizontal = expanding
-						datacontext = "[GetScriptedGui( 'idc_candidate_2_sgui' )]"
-						visible = "[ScriptedGui.IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'idc_gui_conf', Confederation.MakeScope ).End )]"
-						idc_hbox_candidate = {
-							datacontext = "[Confederation.MakeScope.Var( 'idc_candidate_2' ).Char]"
-							blockoverride "support" { text = "IDC_GUI_CANDIDATE_SUPPORT_2" }
+
+						idc_text_header = {
+							text = "IDC_GUI_VOTE_HEADER"
+						}
+						text_multi = {
+							layoutpolicy_horizontal = expanding
+							max_width = 520
+							autoresize = yes
+							text = "IDC_GUI_VOTE_TEXT"
 						}
 					}
-					hbox = {
-						layoutpolicy_horizontal = expanding
-						datacontext = "[GetScriptedGui( 'idc_candidate_3_sgui' )]"
-						visible = "[ScriptedGui.IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'idc_gui_conf', Confederation.MakeScope ).End )]"
-						idc_hbox_candidate = {
-							datacontext = "[Confederation.MakeScope.Var( 'idc_candidate_3' ).Char]"
-							blockoverride "support" { text = "IDC_GUI_CANDIDATE_SUPPORT_3" }
-						}
-					}
-					hbox = {
-						layoutpolicy_horizontal = expanding
-						datacontext = "[GetScriptedGui( 'idc_candidate_4_sgui' )]"
-						visible = "[ScriptedGui.IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'idc_gui_conf', Confederation.MakeScope ).End )]"
-						idc_hbox_candidate = {
-							datacontext = "[Confederation.MakeScope.Var( 'idc_candidate_4' ).Char]"
-							blockoverride "support" { text = "IDC_GUI_CANDIDATE_SUPPORT_4" }
-						}
-					}
+
+					expand = {}
 				}
-
-				# Open vote (only readable for your own confederation)
-				vbox = {
-					visible = "[And( ConfederationWindow.IsPlayerConfederation, GreaterThan_CFixedPoint( Confederation.MakeScope.Var( 'idc_vote_open' ).GetValue, '(CFixedPoint)0.5' ) )]"
-					layoutpolicy_horizontal = expanding
-
-					idc_text_header = {
-						text = "IDC_GUI_VOTE_HEADER"
-					}
-					text_multi = {
-						layoutpolicy_horizontal = expanding
-						max_width = 520
-						autoresize = yes
-						text = "IDC_GUI_VOTE_TEXT"
-					}
-				}
-
-				expand = {}
 			}
 		}
 	}
 
 	# Institutions sub-tab
-	type idc_scrollbox_institutions = scrollbox {
-		scrollbarpolicy_horizontal = always_off
+	type idc_scrollbox_institutions = vbox {
+		scrollbox = {
+			layoutpolicy_horizontal = expanding
+			layoutpolicy_vertical = expanding
+			scrollbarpolicy_horizontal = always_off
 
-		blockoverride "scrollbox_margins" {
-			margin_top = 10
-			margin_bottom = 15
-			margin_left = 15
-			margin_right = 15
-		}
+			blockoverride "scrollbox_margins" {
+				margin_top = 10
+				margin_bottom = 15
+				margin_left = 15
+				margin_right = 15
+			}
 
-		blockoverride "scrollbox_content" {
-			vbox = {
-				layoutpolicy_horizontal = expanding
-				spacing = 3
+			blockoverride "scrollbox_content" {
+				vbox = {
+					layoutpolicy_horizontal = expanding
+					spacing = 3
 
-				idc_text_header = {
-					text = "IDC_GUI_INSTITUTIONS_HEADER"
-				}
+					idc_text_header = {
+						text = "IDC_GUI_INSTITUTIONS_HEADER"
+					}
 
-				idc_hbox_flag_row = {
-					tooltip = "idc_inst_assembly_tt"
-					blockoverride "label" { text = "idc_inst_assembly" }
-					blockoverride "yes_visible" { visible = yes }
-					blockoverride "no_visible" { visible = no }
-				}
-				idc_hbox_flag_row = {
-					tooltip = "idc_inst_council_tt"
-					blockoverride "label" { text = "idc_inst_council" }
-					blockoverride "yes_visible" { visible = "[GreaterThan_CFixedPoint( Confederation.MakeScope.Var( 'idc_inst_council' ).GetValue, '(CFixedPoint)0.5' )]" }
-					blockoverride "no_visible" { visible = "[Not( GreaterThan_CFixedPoint( Confederation.MakeScope.Var( 'idc_inst_council' ).GetValue, '(CFixedPoint)0.5' ) )]" }
-				}
-				idc_hbox_flag_row = {
-					tooltip = "idc_inst_treasury_tt"
-					blockoverride "label" { text = "idc_inst_treasury" }
-					blockoverride "yes_visible" { visible = "[GreaterThan_CFixedPoint( Confederation.MakeScope.Var( 'idc_inst_treasury' ).GetValue, '(CFixedPoint)0.5' )]" }
-					blockoverride "no_visible" { visible = "[Not( GreaterThan_CFixedPoint( Confederation.MakeScope.Var( 'idc_inst_treasury' ).GetValue, '(CFixedPoint)0.5' ) )]" }
-				}
-				idc_hbox_flag_row = {
-					tooltip = "idc_inst_army_tt"
-					blockoverride "label" { text = "idc_inst_army" }
-					blockoverride "yes_visible" { visible = "[GreaterThan_CFixedPoint( Confederation.MakeScope.Var( 'idc_inst_army' ).GetValue, '(CFixedPoint)0.5' )]" }
-					blockoverride "no_visible" { visible = "[Not( GreaterThan_CFixedPoint( Confederation.MakeScope.Var( 'idc_inst_army' ).GetValue, '(CFixedPoint)0.5' ) )]" }
-				}
-				idc_hbox_flag_row = {
-					tooltip = "idc_inst_court_tt"
-					blockoverride "label" { text = "idc_inst_court" }
-					blockoverride "yes_visible" { visible = "[GreaterThan_CFixedPoint( Confederation.MakeScope.Var( 'idc_inst_court' ).GetValue, '(CFixedPoint)0.5' )]" }
-					blockoverride "no_visible" { visible = "[Not( GreaterThan_CFixedPoint( Confederation.MakeScope.Var( 'idc_inst_court' ).GetValue, '(CFixedPoint)0.5' ) )]" }
-				}
-				idc_hbox_flag_row = {
-					tooltip = "idc_inst_chancellery_tt"
-					blockoverride "label" { text = "idc_inst_chancellery" }
-					blockoverride "yes_visible" { visible = "[GreaterThan_CFixedPoint( Confederation.MakeScope.Var( 'idc_inst_chancellery' ).GetValue, '(CFixedPoint)0.5' )]" }
-					blockoverride "no_visible" { visible = "[Not( GreaterThan_CFixedPoint( Confederation.MakeScope.Var( 'idc_inst_chancellery' ).GetValue, '(CFixedPoint)0.5' ) )]" }
-				}
-				idc_hbox_flag_row = {
-					tooltip = "idc_inst_constitution_tt"
-					blockoverride "label" { text = "idc_inst_constitution" }
-					blockoverride "yes_visible" { visible = "[GreaterThan_CFixedPoint( Confederation.MakeScope.Var( 'idc_inst_constitution' ).GetValue, '(CFixedPoint)0.5' )]" }
-					blockoverride "no_visible" { visible = "[Not( GreaterThan_CFixedPoint( Confederation.MakeScope.Var( 'idc_inst_constitution' ).GetValue, '(CFixedPoint)0.5' ) )]" }
-				}
-				idc_hbox_flag_row = {
-					tooltip = "idc_inst_executive_tt"
-					blockoverride "label" { text = "idc_inst_executive" }
-					blockoverride "yes_visible" { visible = "[GreaterThan_CFixedPoint( Confederation.MakeScope.Var( 'idc_inst_executive' ).GetValue, '(CFixedPoint)0.5' )]" }
-					blockoverride "no_visible" { visible = "[Not( GreaterThan_CFixedPoint( Confederation.MakeScope.Var( 'idc_inst_executive' ).GetValue, '(CFixedPoint)0.5' ) )]" }
-				}
+					idc_hbox_flag_row = {
+						tooltip = "idc_inst_assembly_tt"
+						blockoverride "label" { text = "idc_inst_assembly" }
+						blockoverride "yes_visible" { visible = yes }
+						blockoverride "no_visible" { visible = no }
+					}
+					idc_hbox_flag_row = {
+						tooltip = "idc_inst_council_tt"
+						blockoverride "label" { text = "idc_inst_council" }
+						blockoverride "yes_visible" { visible = "[GreaterThan_CFixedPoint( Confederation.MakeScope.Var( 'idc_inst_council' ).GetValue, '(CFixedPoint)0.5' )]" }
+						blockoverride "no_visible" { visible = "[Not( GreaterThan_CFixedPoint( Confederation.MakeScope.Var( 'idc_inst_council' ).GetValue, '(CFixedPoint)0.5' ) )]" }
+					}
+					idc_hbox_flag_row = {
+						tooltip = "idc_inst_treasury_tt"
+						blockoverride "label" { text = "idc_inst_treasury" }
+						blockoverride "yes_visible" { visible = "[GreaterThan_CFixedPoint( Confederation.MakeScope.Var( 'idc_inst_treasury' ).GetValue, '(CFixedPoint)0.5' )]" }
+						blockoverride "no_visible" { visible = "[Not( GreaterThan_CFixedPoint( Confederation.MakeScope.Var( 'idc_inst_treasury' ).GetValue, '(CFixedPoint)0.5' ) )]" }
+					}
+					idc_hbox_flag_row = {
+						tooltip = "idc_inst_army_tt"
+						blockoverride "label" { text = "idc_inst_army" }
+						blockoverride "yes_visible" { visible = "[GreaterThan_CFixedPoint( Confederation.MakeScope.Var( 'idc_inst_army' ).GetValue, '(CFixedPoint)0.5' )]" }
+						blockoverride "no_visible" { visible = "[Not( GreaterThan_CFixedPoint( Confederation.MakeScope.Var( 'idc_inst_army' ).GetValue, '(CFixedPoint)0.5' ) )]" }
+					}
+					idc_hbox_flag_row = {
+						tooltip = "idc_inst_court_tt"
+						blockoverride "label" { text = "idc_inst_court" }
+						blockoverride "yes_visible" { visible = "[GreaterThan_CFixedPoint( Confederation.MakeScope.Var( 'idc_inst_court' ).GetValue, '(CFixedPoint)0.5' )]" }
+						blockoverride "no_visible" { visible = "[Not( GreaterThan_CFixedPoint( Confederation.MakeScope.Var( 'idc_inst_court' ).GetValue, '(CFixedPoint)0.5' ) )]" }
+					}
+					idc_hbox_flag_row = {
+						tooltip = "idc_inst_chancellery_tt"
+						blockoverride "label" { text = "idc_inst_chancellery" }
+						blockoverride "yes_visible" { visible = "[GreaterThan_CFixedPoint( Confederation.MakeScope.Var( 'idc_inst_chancellery' ).GetValue, '(CFixedPoint)0.5' )]" }
+						blockoverride "no_visible" { visible = "[Not( GreaterThan_CFixedPoint( Confederation.MakeScope.Var( 'idc_inst_chancellery' ).GetValue, '(CFixedPoint)0.5' ) )]" }
+					}
+					idc_hbox_flag_row = {
+						tooltip = "idc_inst_constitution_tt"
+						blockoverride "label" { text = "idc_inst_constitution" }
+						blockoverride "yes_visible" { visible = "[GreaterThan_CFixedPoint( Confederation.MakeScope.Var( 'idc_inst_constitution' ).GetValue, '(CFixedPoint)0.5' )]" }
+						blockoverride "no_visible" { visible = "[Not( GreaterThan_CFixedPoint( Confederation.MakeScope.Var( 'idc_inst_constitution' ).GetValue, '(CFixedPoint)0.5' ) )]" }
+					}
+					idc_hbox_flag_row = {
+						tooltip = "idc_inst_executive_tt"
+						blockoverride "label" { text = "idc_inst_executive" }
+						blockoverride "yes_visible" { visible = "[GreaterThan_CFixedPoint( Confederation.MakeScope.Var( 'idc_inst_executive' ).GetValue, '(CFixedPoint)0.5' )]" }
+						blockoverride "no_visible" { visible = "[Not( GreaterThan_CFixedPoint( Confederation.MakeScope.Var( 'idc_inst_executive' ).GetValue, '(CFixedPoint)0.5' ) )]" }
+					}
 
-				text_single = {
-					visible = "[GreaterThan_CFixedPoint( Confederation.MakeScope.Var( 'idc_inst_treasury' ).GetValue, '(CFixedPoint)0.5' )]"
-					margin_left = 10
-					text = "IDC_GUI_TREASURY"
-					align = nobaseline
-				}
+					text_single = {
+						visible = "[GreaterThan_CFixedPoint( Confederation.MakeScope.Var( 'idc_inst_treasury' ).GetValue, '(CFixedPoint)0.5' )]"
+						margin_left = 10
+						text = "IDC_GUI_TREASURY"
+						align = nobaseline
+					}
 
-				idc_text_header = {
-					text = "IDC_GUI_RIGHTS_HEADER"
-				}
+					idc_text_header = {
+						text = "IDC_GUI_RIGHTS_HEADER"
+					}
 
-				idc_hbox_flag_row = {
-					tooltip = "idc_right_war_tt"
-					blockoverride "label" { text = "idc_right_war" }
-					blockoverride "yes_visible" { visible = "[GreaterThan_CFixedPoint( Confederation.MakeScope.Var( 'idc_right_war' ).GetValue, '(CFixedPoint)0.5' )]" }
-					blockoverride "no_visible" { visible = "[Not( GreaterThan_CFixedPoint( Confederation.MakeScope.Var( 'idc_right_war' ).GetValue, '(CFixedPoint)0.5' ) )]" }
-				}
-				idc_hbox_flag_row = {
-					tooltip = "idc_right_secession_tt"
-					blockoverride "label" { text = "idc_right_secession" }
-					blockoverride "yes_visible" { visible = "[GreaterThan_CFixedPoint( Confederation.MakeScope.Var( 'idc_right_secession' ).GetValue, '(CFixedPoint)0.5' )]" }
-					blockoverride "no_visible" { visible = "[Not( GreaterThan_CFixedPoint( Confederation.MakeScope.Var( 'idc_right_secession' ).GetValue, '(CFixedPoint)0.5' ) )]" }
-				}
-				idc_hbox_flag_row = {
-					tooltip = "idc_right_taxation_tt"
-					blockoverride "label" { text = "idc_right_taxation" }
-					blockoverride "yes_visible" { visible = "[GreaterThan_CFixedPoint( Confederation.MakeScope.Var( 'idc_right_taxation' ).GetValue, '(CFixedPoint)0.5' )]" }
-					blockoverride "no_visible" { visible = "[Not( GreaterThan_CFixedPoint( Confederation.MakeScope.Var( 'idc_right_taxation' ).GetValue, '(CFixedPoint)0.5' ) )]" }
-				}
-				idc_hbox_flag_row = {
-					tooltip = "idc_right_diplomacy_tt"
-					blockoverride "label" { text = "idc_right_diplomacy" }
-					blockoverride "yes_visible" { visible = "[GreaterThan_CFixedPoint( Confederation.MakeScope.Var( 'idc_right_diplomacy' ).GetValue, '(CFixedPoint)0.5' )]" }
-					blockoverride "no_visible" { visible = "[Not( GreaterThan_CFixedPoint( Confederation.MakeScope.Var( 'idc_right_diplomacy' ).GetValue, '(CFixedPoint)0.5' ) )]" }
-				}
-				idc_hbox_flag_row = {
-					tooltip = "idc_right_military_tt"
-					blockoverride "label" { text = "idc_right_military" }
-					blockoverride "yes_visible" { visible = "[GreaterThan_CFixedPoint( Confederation.MakeScope.Var( 'idc_right_military' ).GetValue, '(CFixedPoint)0.5' )]" }
-					blockoverride "no_visible" { visible = "[Not( GreaterThan_CFixedPoint( Confederation.MakeScope.Var( 'idc_right_military' ).GetValue, '(CFixedPoint)0.5' ) )]" }
-				}
+					idc_hbox_flag_row = {
+						tooltip = "idc_right_war_tt"
+						blockoverride "label" { text = "idc_right_war" }
+						blockoverride "yes_visible" { visible = "[GreaterThan_CFixedPoint( Confederation.MakeScope.Var( 'idc_right_war' ).GetValue, '(CFixedPoint)0.5' )]" }
+						blockoverride "no_visible" { visible = "[Not( GreaterThan_CFixedPoint( Confederation.MakeScope.Var( 'idc_right_war' ).GetValue, '(CFixedPoint)0.5' ) )]" }
+					}
+					idc_hbox_flag_row = {
+						tooltip = "idc_right_secession_tt"
+						blockoverride "label" { text = "idc_right_secession" }
+						blockoverride "yes_visible" { visible = "[GreaterThan_CFixedPoint( Confederation.MakeScope.Var( 'idc_right_secession' ).GetValue, '(CFixedPoint)0.5' )]" }
+						blockoverride "no_visible" { visible = "[Not( GreaterThan_CFixedPoint( Confederation.MakeScope.Var( 'idc_right_secession' ).GetValue, '(CFixedPoint)0.5' ) )]" }
+					}
+					idc_hbox_flag_row = {
+						tooltip = "idc_right_taxation_tt"
+						blockoverride "label" { text = "idc_right_taxation" }
+						blockoverride "yes_visible" { visible = "[GreaterThan_CFixedPoint( Confederation.MakeScope.Var( 'idc_right_taxation' ).GetValue, '(CFixedPoint)0.5' )]" }
+						blockoverride "no_visible" { visible = "[Not( GreaterThan_CFixedPoint( Confederation.MakeScope.Var( 'idc_right_taxation' ).GetValue, '(CFixedPoint)0.5' ) )]" }
+					}
+					idc_hbox_flag_row = {
+						tooltip = "idc_right_diplomacy_tt"
+						blockoverride "label" { text = "idc_right_diplomacy" }
+						blockoverride "yes_visible" { visible = "[GreaterThan_CFixedPoint( Confederation.MakeScope.Var( 'idc_right_diplomacy' ).GetValue, '(CFixedPoint)0.5' )]" }
+						blockoverride "no_visible" { visible = "[Not( GreaterThan_CFixedPoint( Confederation.MakeScope.Var( 'idc_right_diplomacy' ).GetValue, '(CFixedPoint)0.5' ) )]" }
+					}
+					idc_hbox_flag_row = {
+						tooltip = "idc_right_military_tt"
+						blockoverride "label" { text = "idc_right_military" }
+						blockoverride "yes_visible" { visible = "[GreaterThan_CFixedPoint( Confederation.MakeScope.Var( 'idc_right_military' ).GetValue, '(CFixedPoint)0.5' )]" }
+						blockoverride "no_visible" { visible = "[Not( GreaterThan_CFixedPoint( Confederation.MakeScope.Var( 'idc_right_military' ).GetValue, '(CFixedPoint)0.5' ) )]" }
+					}
 
-				text_single = {
-					visible = "[GreaterThan_CFixedPoint( Confederation.MakeScope.Var( 'idc_under_hegemony' ).GetValue, '(CFixedPoint)0.5' )]"
-					margin_left = 10
-					margin_top = 8
-					text = "IDC_GUI_UNDER_HEGEMONY"
-					default_format = "#warning"
-					align = nobaseline
-				}
+					text_single = {
+						visible = "[GreaterThan_CFixedPoint( Confederation.MakeScope.Var( 'idc_under_hegemony' ).GetValue, '(CFixedPoint)0.5' )]"
+						margin_left = 10
+						margin_top = 8
+						text = "IDC_GUI_UNDER_HEGEMONY"
+						default_format = "#warning"
+						align = nobaseline
+					}
 
-				expand = {}
+					expand = {}
+				}
 			}
 		}
 	}
 
 	# Actions sub-tab: every decision of the mod
-	type idc_scrollbox_actions = scrollbox {
-		scrollbarpolicy_horizontal = always_off
+	type idc_scrollbox_actions = vbox {
+		scrollbox = {
+			layoutpolicy_horizontal = expanding
+			layoutpolicy_vertical = expanding
+			scrollbarpolicy_horizontal = always_off
 
-		blockoverride "scrollbox_margins" {
-			margin_top = 10
-			margin_bottom = 15
-			margin_left = 10
-			margin_right = 10
-		}
+			blockoverride "scrollbox_margins" {
+				margin_top = 10
+				margin_bottom = 15
+				margin_left = 10
+				margin_right = 10
+			}
 
-		blockoverride "scrollbox_content" {
-			vbox = {
-				layoutpolicy_horizontal = expanding
-				spacing = 5
+			blockoverride "scrollbox_content" {
+				vbox = {
+					layoutpolicy_horizontal = expanding
+					spacing = 5
 
-				idc_button_decision = { datacontext = "[GetDecisionWithKey( 'idc_choose_stance_decision' )]" }
-				idc_button_decision = { datacontext = "[GetDecisionWithKey( 'idc_declare_ambition_decision' )]" }
-				idc_button_decision = { datacontext = "[GetDecisionWithKey( 'idc_stand_for_leadership_decision' )]" }
-				idc_button_decision = { datacontext = "[GetDecisionWithKey( 'idc_promote_unity_decision' )]" }
-				idc_button_decision = { datacontext = "[GetDecisionWithKey( 'idc_defend_rights_decision' )]" }
-				idc_button_decision = { datacontext = "[GetDecisionWithKey( 'idc_call_assembly_decision' )]" }
-				idc_button_decision = { datacontext = "[GetDecisionWithKey( 'idc_propose_reform_decision' )]" }
-				idc_button_decision = { datacontext = "[GetDecisionWithKey( 'idc_spend_treasury_decision' )]" }
-				idc_button_decision = { datacontext = "[GetDecisionWithKey( 'idc_no_confidence_decision' )]" }
-				idc_button_decision = { datacontext = "[GetDecisionWithKey( 'idc_convene_founding_assembly_decision' )]" }
-				idc_button_decision = { datacontext = "[GetDecisionWithKey( 'idc_proclaim_constitution_decision' )]" }
-				idc_button_decision = { datacontext = "[GetDecisionWithKey( 'idc_gather_supporters_decision' )]" }
-				idc_button_decision = { datacontext = "[GetDecisionWithKey( 'idc_seize_institutions_decision' )]" }
-				idc_button_decision = { datacontext = "[GetDecisionWithKey( 'idc_issue_ultimatum_decision' )]" }
-				idc_button_decision = { datacontext = "[GetDecisionWithKey( 'idc_propose_dissolution_decision' )]" }
-				idc_button_decision = { datacontext = "[GetDecisionWithKey( 'idc_raise_separatist_banner_decision' )]" }
-				idc_button_decision = { datacontext = "[GetDecisionWithKey( 'idc_leave_confederation_decision' )]" }
-				idc_button_decision = { datacontext = "[GetDecisionWithKey( 'idc_demand_secession_decision' )]" }
+					idc_button_decision = { datacontext = "[GetDecisionWithKey( 'idc_choose_stance_decision' )]" }
+					idc_button_decision = { datacontext = "[GetDecisionWithKey( 'idc_declare_ambition_decision' )]" }
+					idc_button_decision = { datacontext = "[GetDecisionWithKey( 'idc_stand_for_leadership_decision' )]" }
+					idc_button_decision = { datacontext = "[GetDecisionWithKey( 'idc_promote_unity_decision' )]" }
+					idc_button_decision = { datacontext = "[GetDecisionWithKey( 'idc_defend_rights_decision' )]" }
+					idc_button_decision = { datacontext = "[GetDecisionWithKey( 'idc_call_assembly_decision' )]" }
+					idc_button_decision = { datacontext = "[GetDecisionWithKey( 'idc_propose_reform_decision' )]" }
+					idc_button_decision = { datacontext = "[GetDecisionWithKey( 'idc_spend_treasury_decision' )]" }
+					idc_button_decision = { datacontext = "[GetDecisionWithKey( 'idc_no_confidence_decision' )]" }
+					idc_button_decision = { datacontext = "[GetDecisionWithKey( 'idc_convene_founding_assembly_decision' )]" }
+					idc_button_decision = { datacontext = "[GetDecisionWithKey( 'idc_proclaim_constitution_decision' )]" }
+					idc_button_decision = { datacontext = "[GetDecisionWithKey( 'idc_gather_supporters_decision' )]" }
+					idc_button_decision = { datacontext = "[GetDecisionWithKey( 'idc_seize_institutions_decision' )]" }
+					idc_button_decision = { datacontext = "[GetDecisionWithKey( 'idc_issue_ultimatum_decision' )]" }
+					idc_button_decision = { datacontext = "[GetDecisionWithKey( 'idc_propose_dissolution_decision' )]" }
+					idc_button_decision = { datacontext = "[GetDecisionWithKey( 'idc_raise_separatist_banner_decision' )]" }
+					idc_button_decision = { datacontext = "[GetDecisionWithKey( 'idc_leave_confederation_decision' )]" }
+					idc_button_decision = { datacontext = "[GetDecisionWithKey( 'idc_demand_secession_decision' )]" }
 
-				expand = {}
+					expand = {}
+				}
 			}
 		}
 	}

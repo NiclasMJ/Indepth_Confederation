@@ -1,4 +1,4 @@
-##################################################
+﻿##################################################
 # Indepth Confederation - politics effects
 # Leader (plan 4.7), elections, yes/no votes, reforms and institutions
 # (4.12), treasury, wars between members and external threats (4.13).
@@ -24,6 +24,8 @@ idc_set_leader_effect = {
 		name = idc_leader
 		value = $LEADER$
 	}
+	# A term lasts 5 years; idc_tick_term_effect calls the next regular election
+	set_variable = { name = idc_term_months value = 60 }
 	$LEADER$ = {
 		save_scope_as = idc_new_leader
 		if = {
@@ -130,6 +132,17 @@ idc_start_election_effect = {
 			remove_variable = idc_backs
 			remove_variable = idc_backs_forced
 		}
+		# Regular election at the end of a term: an AI leader stands again
+		# (a player leader chooses in idc_election.0001)
+		var:idc_leader ?= {
+			if = {
+				limit = {
+					is_ai = yes
+					is_available_adult = yes
+				}
+				idc_add_candidate_self_effect = yes
+			}
+		}
 		# The AI member with the highest Standing always stands
 		ordered_confederation_member = {
 			limit = {
@@ -156,6 +169,28 @@ idc_start_election_effect = {
 		every_confederation_member = {
 			limit = { is_ai = no }
 			trigger_event = idc_election.0001
+		}
+	}
+}
+
+# Confederation scope, monthly. Counts down the leader's term and calls a
+# regular election when it ends. The leader stays in office until it closes.
+idc_tick_term_effect = {
+	if = {
+		limit = {
+			exists = var:idc_leader
+			var:idc_election_open = 0
+		}
+		# Leaders from before terms existed start a fresh term
+		if = {
+			limit = { NOT = { exists = var:idc_term_months } }
+			set_variable = { name = idc_term_months value = 60 }
+		}
+		change_variable = { name = idc_term_months add = -1 }
+		if = {
+			limit = { var:idc_term_months <= 0 }
+			set_variable = { name = idc_election_regular value = yes }
+			idc_start_election_effect = yes
 		}
 	}
 }
@@ -339,6 +374,15 @@ idc_close_election_effect = {
 
 	set_variable = { name = idc_election_open value = 0 }
 	set_variable = { name = idc_election_months value = 0 }
+	remove_variable = idc_election_regular
+	# Safety: no winner but a sitting leader - they serve another term
+	if = {
+		limit = {
+			NOT = { exists = local_var:idc_best_cand }
+			exists = var:idc_leader
+		}
+		set_variable = { name = idc_term_months value = 60 }
+	}
 	idc_clear_candidates_effect = yes
 	every_confederation_member = {
 		remove_variable = idc_backs
@@ -373,8 +417,8 @@ idc_start_vote_effect = {
 		if = {
 			limit = {
 				NOR = {
-					var:idc_vote_topic = flag:no_confidence
-					var:idc_vote_topic = flag:dissolution
+					var:idc_vote_topic ?= flag:no_confidence
+					var:idc_vote_topic ?= flag:dissolution
 				}
 			}
 			idc_fire_catalyst_effect = { CATALYST = catalyst_idc_reform_proposed }
@@ -395,7 +439,6 @@ idc_tick_vote_effect = {
 		limit = { var:idc_vote_open >= 1 }
 		save_scope_as = idc_conf
 		change_variable = { name = idc_vote_months add = -1 }
-		save_scope_value_as = { name = idc_topic value = var:idc_vote_topic }
 		if = {
 			limit = { exists = var:idc_vote_proposer }
 			var:idc_vote_proposer = { save_scope_as = idc_proposer }
@@ -423,7 +466,6 @@ idc_tick_vote_effect = {
 # Confederation scope
 idc_close_vote_effect = {
 	save_scope_as = idc_conf
-	save_scope_value_as = { name = idc_topic value = var:idc_vote_topic }
 	save_scope_value_as = { name = idc_vote_share value = idc_vote_yes_share_value }
 	if = {
 		limit = { exists = var:idc_vote_proposer }
@@ -482,7 +524,7 @@ idc_close_vote_effect = {
 			idc_change_mandate_effect = { VALUE = -5 }
 		}
 		if = {
-			limit = { scope:idc_topic = flag:dissolution }
+			limit = { var:idc_vote_topic ?= flag:dissolution }
 			every_confederation_member = {
 				limit = {
 					var:idc_stance ?= flag:confederalist
@@ -500,10 +542,10 @@ idc_close_vote_effect = {
 	remove_variable = idc_vote_proposer
 }
 
-# Confederation scope, scope:idc_topic, scope:idc_proposer
+# Confederation scope, var:idc_vote_topic, scope:idc_proposer
 idc_apply_vote_result_effect = {
 	if = {
-		limit = { scope:idc_topic = flag:no_confidence }
+		limit = { var:idc_vote_topic ?= flag:no_confidence }
 		if = {
 			limit = { exists = var:idc_leader }
 			var:idc_leader = {
@@ -518,7 +560,7 @@ idc_apply_vote_result_effect = {
 		idc_start_election_effect = yes
 	}
 	else_if = {
-		limit = { scope:idc_topic = flag:dissolution }
+		limit = { var:idc_vote_topic ?= flag:dissolution }
 		idc_dissolve_peacefully_effect = yes
 	}
 	else = {
@@ -533,46 +575,46 @@ idc_apply_vote_result_effect = {
 # Reforms and institutions (plan 4.12)
 ##################################################
 
-# Confederation scope, scope:idc_topic
+# Confederation scope, var:idc_vote_topic
 idc_apply_reform_effect = {
 	save_scope_as = idc_conf
 	if = {
-		limit = { scope:idc_topic = flag:reform_council }
+		limit = { var:idc_vote_topic ?= flag:reform_council }
 		set_variable = { name = idc_inst_council value = 1 }
 		idc_change_centralization_effect = { VALUE = 5 }
 	}
 	else_if = {
-		limit = { scope:idc_topic = flag:reform_treasury }
+		limit = { var:idc_vote_topic ?= flag:reform_treasury }
 		set_variable = { name = idc_inst_treasury value = 1 }
 		set_variable = { name = idc_right_taxation value = 0 }
 		idc_change_centralization_effect = { VALUE = 8 }
 	}
 	else_if = {
-		limit = { scope:idc_topic = flag:reform_army }
+		limit = { var:idc_vote_topic ?= flag:reform_army }
 		set_variable = { name = idc_inst_army value = 1 }
 		set_variable = { name = idc_right_military value = 0 }
 		idc_change_centralization_effect = { VALUE = 8 }
 	}
 	else_if = {
-		limit = { scope:idc_topic = flag:reform_court }
+		limit = { var:idc_vote_topic ?= flag:reform_court }
 		set_variable = { name = idc_inst_court value = 1 }
 		idc_change_centralization_effect = { VALUE = 3 }
 	}
 	else_if = {
-		limit = { scope:idc_topic = flag:reform_chancellery }
+		limit = { var:idc_vote_topic ?= flag:reform_chancellery }
 		set_variable = { name = idc_inst_chancellery value = 1 }
 		set_variable = { name = idc_right_diplomacy value = 0 }
 		idc_change_centralization_effect = { VALUE = 6 }
 		idc_form_alliances_effect = yes
 	}
 	else_if = {
-		limit = { scope:idc_topic = flag:reform_constitution }
+		limit = { var:idc_vote_topic ?= flag:reform_constitution }
 		set_variable = { name = idc_inst_constitution value = 1 }
 		idc_change_centralization_effect = { VALUE = 5 }
 		change_cohesion = 5
 	}
 	else_if = {
-		limit = { scope:idc_topic = flag:reform_executive }
+		limit = { var:idc_vote_topic ?= flag:reform_executive }
 		set_variable = { name = idc_inst_executive value = 1 }
 		idc_change_centralization_effect = { VALUE = 10 }
 		var:idc_leader ?= {
@@ -580,18 +622,18 @@ idc_apply_reform_effect = {
 		}
 	}
 	else_if = {
-		limit = { scope:idc_topic = flag:reform_restrict_war }
+		limit = { var:idc_vote_topic ?= flag:reform_restrict_war }
 		set_variable = { name = idc_right_war value = 0 }
 		idc_change_centralization_effect = { VALUE = 5 }
 	}
 	else_if = {
-		limit = { scope:idc_topic = flag:reform_abolish_secession }
+		limit = { var:idc_vote_topic ?= flag:reform_abolish_secession }
 		set_variable = { name = idc_right_secession value = 0 }
 		idc_change_centralization_effect = { VALUE = 5 }
 		idc_change_tension_effect = { VALUE = 10 }
 	}
 	else_if = {
-		limit = { scope:idc_topic = flag:reform_restore_rights }
+		limit = { var:idc_vote_topic ?= flag:reform_restore_rights }
 		set_variable = { name = idc_right_war value = 1 }
 		set_variable = { name = idc_right_secession value = 1 }
 		set_variable = { name = idc_right_taxation value = 1 }
@@ -603,7 +645,7 @@ idc_apply_reform_effect = {
 	}
 	# Centralising reforms anger those who value their autonomy
 	if = {
-		limit = { NOT = { scope:idc_topic = flag:reform_restore_rights } }
+		limit = { NOT = { var:idc_vote_topic ?= flag:reform_restore_rights } }
 		every_confederation_member = {
 			limit = {
 				OR = {

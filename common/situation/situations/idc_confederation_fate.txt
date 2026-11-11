@@ -1,4 +1,4 @@
-##################################################
+﻿##################################################
 # Indepth Confederation - The Fate of the Confederation
 #
 # One instance per political confederation (is_unique = no).

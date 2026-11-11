@@ -1,16 +1,20 @@
-##################################################
+﻿##################################################
 # Indepth Confederation - script values
 #
 # Scopes used when a value is evaluated from an effect:
 #   scope:idc_conf        the confederation
 #   scope:idc_leader      the confederation leader (may not exist)
 #   scope:idc_candidate   a candidate being scored by a voter
-#   scope:idc_topic       the flag of the open vote
+#   scope:idc_conf.var:idc_vote_topic   the flag of the open vote
 #   scope:idc_avg_mil     average max military strength of the members
+#
+# Never use root in these values to mean the scope being evaluated: root is
+# the top of the call chain (usually the situation, from on_monthly/on_yearly).
+# Use this, or confederation / prev to reach the confederation from a member.
 ##################################################
 
 ##################################################
-# Standing (plan 4.7) - character root. Never stored.
+# Standing (plan 4.7) - character scope. Never stored.
 ##################################################
 idc_standing_value = {
 	value = 1
@@ -56,7 +60,7 @@ idc_standing_value = {
 }
 
 ##################################################
-# Confederation-root aggregates
+# Confederation-scope aggregates
 ##################################################
 idc_member_count_value = {
 	value = 0
@@ -88,7 +92,7 @@ idc_member_war_count_value = {
 	every_confederation_member = {
 		limit = {
 			save_temporary_scope_as = idc_war_check_member
-			root = {
+			confederation = {
 				any_confederation_member = {
 					is_at_war_with = scope:idc_war_check_member
 				}
@@ -205,7 +209,7 @@ idc_significant_bloc_count_value = {
 }
 
 ##################################################
-# Drift (plan 4.4) - confederation root, monthly
+# Drift (plan 4.4) - confederation scope, monthly
 ##################################################
 idc_centralization_monthly_change_value = {
 	value = -0.1
@@ -329,7 +333,7 @@ idc_cohesion_monthly_change_value = {
 }
 
 ##################################################
-# Stance scores (plan 4.6) - character root
+# Stance scores (plan 4.6) - character scope
 # Needs scope:idc_conf, optionally scope:idc_leader and scope:idc_avg_mil
 ##################################################
 idc_stance_score_confederalist_value = {
@@ -346,7 +350,7 @@ idc_stance_score_confederalist_value = {
 	if = {
 		limit = {
 			exists = scope:idc_leader
-			scope:idc_leader != root
+			scope:idc_leader != this
 			opinion = { target = scope:idc_leader value > 20 }
 		}
 		add = 10
@@ -374,7 +378,7 @@ idc_stance_score_centralist_value = {
 	if = {
 		limit = {
 			exists = scope:idc_leader
-			scope:idc_leader != root
+			scope:idc_leader != this
 		}
 		add = {
 			value = "opinion(scope:idc_leader)"
@@ -485,7 +489,7 @@ idc_stance_score_separatist_value = {
 	if = {
 		limit = {
 			exists = scope:idc_leader
-			scope:idc_leader != root
+			scope:idc_leader != this
 		}
 		if = {
 			limit = { NOT = { has_same_culture_as = scope:idc_leader } }
@@ -542,7 +546,7 @@ idc_current_stance_score_value = {
 ##################################################
 # Elections (plan 4.7)
 ##################################################
-# Voter root, scope:idc_candidate
+# Voter scope, scope:idc_candidate
 idc_vote_score_value = {
 	value = 0
 	if = {
@@ -588,13 +592,13 @@ idc_vote_score_value = {
 	}
 }
 
-# Confederation root: support per candidate slot (Standing of all members backing them)
+# Confederation scope: support per candidate slot (Standing of all members backing them)
 idc_candidate_support_1_value = {
 	value = 0
 	if = {
 		limit = { exists = var:idc_candidate_1 }
 		every_confederation_member = {
-			limit = { var:idc_backs ?= root.var:idc_candidate_1 }
+			limit = { var:idc_backs ?= confederation.var:idc_candidate_1 }
 			add = idc_standing_value
 		}
 	}
@@ -604,7 +608,7 @@ idc_candidate_support_2_value = {
 	if = {
 		limit = { exists = var:idc_candidate_2 }
 		every_confederation_member = {
-			limit = { var:idc_backs ?= root.var:idc_candidate_2 }
+			limit = { var:idc_backs ?= confederation.var:idc_candidate_2 }
 			add = idc_standing_value
 		}
 	}
@@ -614,7 +618,7 @@ idc_candidate_support_3_value = {
 	if = {
 		limit = { exists = var:idc_candidate_3 }
 		every_confederation_member = {
-			limit = { var:idc_backs ?= root.var:idc_candidate_3 }
+			limit = { var:idc_backs ?= confederation.var:idc_candidate_3 }
 			add = idc_standing_value
 		}
 	}
@@ -624,7 +628,7 @@ idc_candidate_support_4_value = {
 	if = {
 		limit = { exists = var:idc_candidate_4 }
 		every_confederation_member = {
-			limit = { var:idc_backs ?= root.var:idc_candidate_4 }
+			limit = { var:idc_backs ?= confederation.var:idc_candidate_4 }
 			add = idc_standing_value
 		}
 	}
@@ -655,7 +659,7 @@ idc_candidate_share_4_value = {
 ##################################################
 # Yes/No votes, recognition, ultimatum
 ##################################################
-# Confederation root: Standing share (0-100) of members voting yes
+# Confederation scope: Standing share (0-100) of members voting yes
 idc_vote_yes_share_value = {
 	value = 0
 	every_confederation_member = {
@@ -666,7 +670,7 @@ idc_vote_yes_share_value = {
 	divide = idc_total_standing_value
 }
 
-# Confederation root: Standing share (0-100) recognising the crown candidate
+# Confederation scope: Standing share (0-100) recognising the crown candidate
 idc_recognize_share_value = {
 	value = 0
 	every_confederation_member = {
@@ -677,13 +681,13 @@ idc_recognize_share_value = {
 	divide = idc_total_standing_value
 }
 
-# Voter root, scope:idc_topic (flag), scope:idc_conf, scope:idc_proposer.
+# Voter scope, scope:idc_conf (var:idc_vote_topic), scope:idc_proposer.
 # Positive = votes yes.
 idc_ai_vote_yes_score_value = {
 	value = 0
 	# Leadership challenge
 	if = {
-		limit = { scope:idc_topic = flag:no_confidence }
+		limit = { scope:idc_conf.var:idc_vote_topic ?= flag:no_confidence }
 		if = {
 			limit = { idc_is_leader_trigger = yes }
 			add = -1000
@@ -708,7 +712,7 @@ idc_ai_vote_yes_score_value = {
 	}
 	# Peaceful dissolution
 	else_if = {
-		limit = { scope:idc_topic = flag:dissolution }
+		limit = { scope:idc_conf.var:idc_vote_topic ?= flag:dissolution }
 		if = {
 			limit = { var:idc_stance ?= flag:separatist }
 			add = 50
@@ -727,7 +731,7 @@ idc_ai_vote_yes_score_value = {
 	}
 	# Rights restored = decentralising reform
 	else_if = {
-		limit = { scope:idc_topic = flag:reform_restore_rights }
+		limit = { scope:idc_conf.var:idc_vote_topic ?= flag:reform_restore_rights }
 		if = {
 			limit = {
 				OR = {
@@ -746,10 +750,10 @@ idc_ai_vote_yes_score_value = {
 	else_if = {
 		limit = {
 			OR = {
-				scope:idc_topic = flag:reform_council
-				scope:idc_topic = flag:reform_court
-				scope:idc_topic = flag:reform_chancellery
-				scope:idc_topic = flag:reform_constitution
+				scope:idc_conf.var:idc_vote_topic ?= flag:reform_council
+				scope:idc_conf.var:idc_vote_topic ?= flag:reform_court
+				scope:idc_conf.var:idc_vote_topic ?= flag:reform_chancellery
+				scope:idc_conf.var:idc_vote_topic ?= flag:reform_constitution
 			}
 		}
 		if = {
@@ -790,7 +794,7 @@ idc_ai_vote_yes_score_value = {
 	if = {
 		limit = {
 			exists = scope:idc_proposer
-			scope:idc_proposer != root
+			scope:idc_proposer != this
 		}
 		add = {
 			value = "opinion(scope:idc_proposer)"
@@ -803,7 +807,7 @@ idc_ai_vote_yes_score_value = {
 	}
 }
 
-# Member root, scope:idc_candidate (crown candidate). Positive = recognises.
+# Member scope, scope:idc_candidate (crown candidate). Positive = recognises.
 idc_ai_recognition_score_value = {
 	value = 0
 	if = {
@@ -832,7 +836,7 @@ idc_ai_recognition_score_value = {
 	if = {
 		limit = {
 			scope:idc_candidate.idc_standing_value > {
-				value = root.idc_standing_value
+				value = idc_standing_value
 				multiply = 2
 			}
 		}
@@ -857,7 +861,7 @@ idc_ai_recognition_score_value = {
 	}
 }
 
-# Member root, scope:idc_issuer. Positive = submits to the ultimatum.
+# Member scope, scope:idc_issuer. Positive = submits to the ultimatum.
 idc_ai_ultimatum_submit_score_value = {
 	value = -10
 	if = {
@@ -883,7 +887,7 @@ idc_ai_ultimatum_submit_score_value = {
 	if = {
 		limit = {
 			scope:idc_issuer.max_military_strength > {
-				value = root.max_military_strength
+				value = max_military_strength
 				multiply = 3
 			}
 		}
@@ -892,7 +896,7 @@ idc_ai_ultimatum_submit_score_value = {
 	else_if = {
 		limit = {
 			scope:idc_issuer.max_military_strength > {
-				value = root.max_military_strength
+				value = max_military_strength
 				multiply = 1.5
 			}
 		}
@@ -910,7 +914,7 @@ idc_ai_ultimatum_submit_score_value = {
 ##################################################
 # Treasury
 ##################################################
-# Member root, scope:idc_conf
+# Member scope, scope:idc_conf
 idc_monthly_contribution_value = {
 	value = monthly_character_income
 	multiply = scope:idc_conf.var:idc_contribution_rate
@@ -919,4 +923,13 @@ idc_monthly_contribution_value = {
 
 idc_assembly_cost_value = {
 	value = 100
+}
+
+# Character scope: elected terms as leader, 0 if never elected (GUI)
+idc_terms_served_value = {
+	value = 0
+	if = {
+		limit = { exists = var:idc_terms_served }
+		add = var:idc_terms_served
+	}
 }

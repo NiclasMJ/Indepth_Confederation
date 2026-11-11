@@ -1,4 +1,4 @@
-##################################################
+﻿##################################################
 # Indepth Confederation - dissolution (plan 4.11)
 # 0001 The First Secession, 0002 The Collapse of Trust (pulse)
 # 0100 peaceful dissolution

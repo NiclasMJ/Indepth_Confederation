@@ -1,4 +1,4 @@
-##################################################
+﻿##################################################
 # Indepth Confederation - Regime laws (plan 9.2)
 # Only shown for a ruler who became dictator through the War for
 # Supremacy (var:idc_regime_holder). Locked for 10 years (var:idc_regime_lock).

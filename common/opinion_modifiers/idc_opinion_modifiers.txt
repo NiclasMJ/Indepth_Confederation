@@ -1,4 +1,4 @@
-##################################################
+﻿##################################################
 # Indepth Confederation - opinion modifiers
 ##################################################
 
@@ -37,6 +37,12 @@ idc_violated_rights_opinion = {
 	years = 10
 	decaying = yes
 	stacking = yes
+}
+
+idc_left_confederation_opinion = {
+	opinion = -25
+	years = 10
+	decaying = yes
 }
 
 idc_seceded_opinion = {

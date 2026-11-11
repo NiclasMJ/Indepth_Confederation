@@ -1,4 +1,4 @@
-##################################################
+﻿##################################################
 # Indepth Confederation - general and centralization events (pulse)
 # 0001 A Question of Unity
 # 0002 A Dispute Between Members

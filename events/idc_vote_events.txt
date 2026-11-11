@@ -1,4 +1,4 @@
-##################################################
+﻿##################################################
 # Indepth Confederation - votes, reforms and assemblies (plan 4.12)
 # 0001 cast your vote
 # 0010 result

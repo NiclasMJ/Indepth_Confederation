@@ -1,4 +1,4 @@
-##################################################
+﻿##################################################
 # Indepth Confederation - core effects
 # Lifecycle, sync between confederation and situation (plan 4.1-4.3),
 # stance engine (4.6), drift and phase check (4.4-4.5), cleanup (4.14).
@@ -9,15 +9,52 @@
 ##################################################
 
 # Confederation scope. Fires a catalyst on the confederation's situation.
+# trigger_situation_catalyst only works in situation scope (as in vanilla); the
+# character is just the instigator credited for it. A catalyst that the current
+# phase does not list is skipped.
 idc_fire_catalyst_effect = {
-	random_confederation_member = {
-		limit = {
-			is_independent_ruler = yes
-			is_alive = yes
+	if = {
+		limit = { exists = var:idc_situation }
+		random_confederation_member = {
+			limit = {
+				is_independent_ruler = yes
+				is_alive = yes
+			}
+			save_temporary_scope_as = idc_catalyst_char
 		}
-		trigger_situation_catalyst = {
-			catalyst = $CATALYST$
-			character = this
+		if = {
+			limit = { exists = scope:idc_catalyst_char }
+			var:idc_situation = {
+				if = {
+					limit = { situation_top_has_catalyst = $CATALYST$ }
+					trigger_situation_catalyst = {
+						catalyst = $CATALYST$
+						character = scope:idc_catalyst_char
+					}
+				}
+			}
+		}
+	}
+}
+
+# Character scope = a member who just joined. Bound to the confederation for
+# 10 years (checked by idc_join_cooldown_over_trigger).
+idc_start_join_cooldown_effect = {
+	set_variable = {
+		name = idc_join_cooldown
+		value = yes
+		years = 10
+	}
+}
+
+# Confederation scope, before LEAVER is removed. Every other member resents a
+# member who leaves of their own will.
+idc_left_confederation_opinion_effect = {
+	every_confederation_member = {
+		limit = { this != $LEAVER$ }
+		add_opinion = {
+			target = $LEAVER$
+			modifier = idc_left_confederation_opinion
 		}
 	}
 }
@@ -204,6 +241,9 @@ idc_found_confederation_effect = {
 			limit = { NOT = { exists = var:idc_leader } }
 			idc_set_leader_effect = { LEADER = scope:idc_founder }
 		}
+		# create_confederation may add the founder without on_member_character_joined
+		scope:idc_founder = { idc_start_join_cooldown_effect = yes }
+		$PARTNER$ = { idc_start_join_cooldown_effect = yes }
 		scope:idc_founder = { trigger_event = idc_core.0001 }
 	}
 }
@@ -444,7 +484,6 @@ idc_clear_member_vars_effect = {
 	remove_variable = idc_violations
 	remove_variable = idc_grievance
 	remove_variable = idc_promised_by
-	remove_variable = idc_promised_right
 	remove_variable = idc_req_council
 	remove_variable = idc_req_succession
 	remove_variable = idc_req_war
@@ -585,6 +624,7 @@ idc_monthly_update_effect = {
 	idc_change_tension_effect = { VALUE = idc_tension_monthly_change_value }
 
 	# Running procedures
+	idc_tick_term_effect = yes
 	idc_tick_election_effect = yes
 	idc_tick_vote_effect = yes
 	idc_tick_founding_effect = yes

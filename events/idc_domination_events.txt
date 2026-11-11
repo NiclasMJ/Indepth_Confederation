@@ -1,4 +1,4 @@
-##################################################
+﻿##################################################
 # Indepth Confederation - military domination (plan 4.9)
 # 0001 The Ambitious Commander, 0002 The Refusal to Obey, 0003 The Armed Assembly (pulse)
 # 0100 the ultimatum: member's answer
@@ -201,6 +201,7 @@ idc_domination.0100 = {
 	option = {
 		name = idc_domination.0100.d
 		trigger = {
+			idc_join_cooldown_over_trigger = yes
 			any_neighboring_top_liege_realm_owner = {
 				NOT = { idc_same_confederation_trigger = { TARGET = root } }
 				highest_held_title_tier > root.highest_held_title_tier

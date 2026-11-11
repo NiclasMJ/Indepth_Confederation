@@ -1,4 +1,4 @@
-##################################################
+﻿##################################################
 # Indepth Confederation - scripted triggers
 ##################################################
 
@@ -6,6 +6,15 @@
 idc_is_political_member_trigger = {
 	exists = confederation
 	confederation = { has_variable = idc_political }
+}
+
+# Character scope. A member may only leave once 10 years have passed since
+# joining (var:idc_join_cooldown is set by on_member_character_joined).
+idc_join_cooldown_over_trigger = {
+	custom_tooltip = {
+		text = idc_join_cooldown_tt
+		NOT = { has_variable = idc_join_cooldown }
+	}
 }
 
 # Character may sit in a stance group of the given situation

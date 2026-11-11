@@ -1,4 +1,4 @@
-##################################################
+﻿##################################################
 # Indepth Confederation - debug effects (console only)
 #
 # Turn every ruler of a region into one political confederation:
@@ -25,17 +25,17 @@ idc_debug_regional_confederation_effect = {
 	}
 
 	# 2. Make the vassals among them independent
-	create_title_and_vassal_change = {
-		type = independency
-		save_scope_as = change
-		add_claim_on_loss = no
-	}
-	every_in_list = {
-		list = idc_debug_members
-		limit = { is_independent_ruler = no }
-		becomes_independent = { change = scope:change }
-	}
-	resolve_title_and_vassal_change = scope:change
+	# create_title_and_vassal_change = {
+	# 	type = independency
+	# 	save_scope_as = change
+	# 	add_claim_on_loss = no
+	# }
+	# every_in_list = {
+	# 	list = idc_debug_members
+	# 	limit = { is_independent_ruler = no }
+	# 	becomes_independent = { change = scope:change }
+	# }
+	# resolve_title_and_vassal_change = scope:change
 
 	# 3. Leave any existing confederation
 	every_in_list = {

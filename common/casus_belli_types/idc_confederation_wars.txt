@@ -1,4 +1,4 @@
-##################################################
+﻿##################################################
 # Indepth Confederation - wars
 # idc_war_for_supremacy_cb  - script only (ultimatum, plan 4.9)
 # idc_separatist_war_cb     - script only (violent dissolution, plan 4.11)
@@ -33,6 +33,8 @@ idc_war_for_supremacy_cb = {
 	on_declaration = {
 		on_declared_war = yes
 	}
+
+	on_invalidated_desc = msg_invalidate_war_title
 
 	on_victory_desc = {
 		desc = idc_war_for_supremacy_victory_desc
@@ -138,6 +140,8 @@ idc_separatist_war_cb = {
 	on_declaration = {
 		on_declared_war = yes
 	}
+
+	on_invalidated_desc = msg_invalidate_war_title
 
 	on_victory_desc = {
 		desc = idc_separatist_war_victory_desc
@@ -257,6 +261,8 @@ idc_founding_claim_cb = {
 		on_declared_war = yes
 	}
 
+	on_invalidated_desc = msg_invalidate_war_title
+
 	on_victory_desc = {
 		desc = idc_founding_claim_victory_desc
 	}
@@ -362,6 +368,8 @@ idc_restore_union_cb = {
 	on_declaration = {
 		on_declared_war = yes
 	}
+
+	on_invalidated_desc = msg_invalidate_war_title
 
 	on_victory_desc = {
 		desc = idc_restore_union_victory_desc

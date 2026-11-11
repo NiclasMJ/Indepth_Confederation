@@ -1,4 +1,4 @@
-##################################################
+﻿##################################################
 # Indepth Confederation - leadership elections (plan 4.7)
 # 0001 an election is called: stand, back a candidate or abstain
 # 0010 result
@@ -9,7 +9,15 @@ namespace = idc_election
 idc_election.0001 = {
 	type = character_event
 	title = idc_election.0001.t
-	desc = idc_election.0001.desc
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { exists = confederation.var:idc_election_regular }
+				desc = idc_election.0001.desc.regular
+			}
+			desc = idc_election.0001.desc
+		}
+	}
 	theme = diplomacy
 	left_portrait = {
 		character = root

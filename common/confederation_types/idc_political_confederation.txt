@@ -1,4 +1,4 @@
-##################################################
+﻿##################################################
 # Indepth Confederation - Political Confederation
 #
 # A character-based confederation of independent rulers of any
@@ -80,6 +80,8 @@ idc_political_confederation = {
 	on_member_character_joined = {
 		save_scope_as = idc_confederation
 		idc_sync_add_member_effect = { MEMBER = scope:character }
+		# Heirs who simply keep their parent's membership do not pass through here.
+		scope:character = { idc_start_join_cooldown_effect = yes }
 	}
 
 	on_member_character_left = {

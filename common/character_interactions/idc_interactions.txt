@@ -1,4 +1,4 @@
-##################################################
+﻿##################################################
 # Indepth Confederation - character interactions (plan section 5)
 ##################################################
 
@@ -662,6 +662,7 @@ idc_seek_protection_interaction = {
 				text = idc_must_be_neighbors_tt
 				idc_neighbor_of_trigger = { TARGET = scope:recipient }
 			}
+			idc_join_cooldown_over_trigger = yes
 		}
 	}
 
@@ -686,10 +687,6 @@ idc_seek_protection_interaction = {
 			desc = IDC_AI_SAME_FAITH
 			scope:recipient.faith = scope:actor.faith
 		}
-	}
-
-	ai_potential = {
-		idc_ultimatum_open_trigger = yes
 	}
 
 	ai_will_do = { base = 0 }

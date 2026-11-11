@@ -1,4 +1,4 @@
-##################################################
+﻿##################################################
 # Indepth Confederation - scripted GUIs (plan 6.3/6.4)
 # Visibility checks only - no gameplay runs from the GUI.
 # Root = the player. Saved scopes:
@@ -82,5 +82,43 @@ idc_target_has_backs_sgui = {
 	saved_scopes = { idc_gui_target }
 	is_shown = {
 		scope:idc_gui_target = { exists = var:idc_backs }
+	}
+}
+
+# Overview: a regular election is due - show how long the leader's term lasts
+idc_term_running_sgui = {
+	scope = character
+	saved_scopes = { idc_gui_conf }
+	is_shown = {
+		exists = scope:idc_gui_conf.var:idc_term_months
+		scope:idc_gui_conf.var:idc_election_open = 0
+	}
+}
+
+# Overview: the player's own ambition progress, only in their own confederation
+idc_player_ambition_unifier_sgui = {
+	scope = character
+	saved_scopes = { idc_gui_conf }
+	is_shown = {
+		confederation ?= scope:idc_gui_conf
+		var:idc_ambition ?= flag:unifier
+	}
+}
+
+idc_player_ambition_protector_sgui = {
+	scope = character
+	saved_scopes = { idc_gui_conf }
+	is_shown = {
+		confederation ?= scope:idc_gui_conf
+		var:idc_ambition ?= flag:protector
+	}
+}
+
+idc_player_ambition_supremacy_sgui = {
+	scope = character
+	saved_scopes = { idc_gui_conf }
+	is_shown = {
+		confederation ?= scope:idc_gui_conf
+		var:idc_ambition ?= flag:supremacy
 	}
 }
