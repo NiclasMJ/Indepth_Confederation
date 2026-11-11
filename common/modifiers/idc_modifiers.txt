@@ -50,7 +50,7 @@ idc_dictator_modifier = {
 
 idc_dictatorship_unstable_modifier = {
 	icon = martial_negative
-	vassal_opinion = -15
+	# vassal_opinion = -5
 	monthly_legitimacy_add = -0.5
 }
 
@@ -70,7 +70,7 @@ idc_separatist_defeated_modifier = {
 # Unproven regime: the realm is less than 10 years old (idc_regime_effects.txt)
 idc_unproven_rule_modifier = {
 	icon = prestige_negative
-	vassal_opinion = -10
+	# vassal_opinion = -5
 	enemy_hostile_scheme_success_chance_add = 10
 }
 

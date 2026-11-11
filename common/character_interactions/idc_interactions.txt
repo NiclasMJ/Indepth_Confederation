@@ -1174,7 +1174,7 @@ idc_buy_loyalty_interaction = {
 
 	is_valid_showing_failures_only = {
 		scope:recipient = {
-			is_available_adult = yes
+			is_adult = yes
 		}
 	}
 
@@ -1193,11 +1193,11 @@ idc_buy_loyalty_interaction = {
 	}
 
 	ai_accept = {
-		base = 10
+		base = 31
 		opinion_modifier = {
 			who = scope:recipient
 			opinion_target = scope:actor
-			multiplier = 0.5
+			multiplier = 0.1
 		}
 		modifier = {
 			add = 30
