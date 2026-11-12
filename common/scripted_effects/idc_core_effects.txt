@@ -1,7 +1,7 @@
 ﻿##################################################
 # Indepth Confederation - core effects
-# Lifecycle, sync between confederation and situation (plan 4.1-4.3),
-# stance engine (4.6), drift and phase check (4.4-4.5), cleanup (4.14).
+# Lifecycle, sync between confederation and situation,
+# stance engine, drift and phase check, cleanup.
 ##################################################
 
 ##################################################
@@ -156,7 +156,7 @@ idc_change_grievance_effect = {
 }
 
 ##################################################
-# Lifecycle (plan 4.1)
+# Lifecycle
 ##################################################
 
 # Confederation scope. All variables the GUI reads are initialised here.
@@ -302,7 +302,7 @@ idc_on_confederation_destroyed_effect = {
 }
 
 ##################################################
-# Sync (plan 4.2)
+# Sync
 ##################################################
 
 # Confederation scope (type hook on_member_character_joined)
@@ -398,7 +398,7 @@ idc_sync_remove_member_effect = {
 	}
 }
 
-# Confederation scope (plan 4.2 rebuild_area). Yearly safety net.
+# Confederation scope (rebuild_area). Yearly safety net.
 idc_rebuild_area_effect = {
 	save_scope_as = idc_conf
 	if = {
@@ -478,7 +478,7 @@ idc_on_county_changed_hands_effect = {
 }
 
 ##################################################
-# Cleanup (plan 4.14) - character scope
+# Cleanup - character scope
 ##################################################
 idc_clear_member_vars_effect = {
 	remove_variable = idc_situation
@@ -518,7 +518,7 @@ idc_clear_member_vars_effect = {
 }
 
 ##################################################
-# Stance engine (plan 4.6) - character scope
+# Stance engine - character scope
 ##################################################
 idc_update_stance_index_effect = {
 	if = {
@@ -646,7 +646,7 @@ idc_monthly_update_effect = {
 		idc_treasury_monthly_effect = yes
 	}
 
-	# Phases (plan 4.5)
+	# Phases
 	idc_phase_check_effect = yes
 
 	# Political pulse: about one political event per confederation per year
@@ -694,7 +694,7 @@ idc_yearly_update_effect = {
 	}
 	idc_rebuild_area_effect = yes
 	idc_hegemony_yearly_effect = yes
-	# Keep the map pin on the leader
+	# Keep the map pin on the leader ;D
 	if = {
 		limit = {
 			exists = var:idc_leader
@@ -707,7 +707,7 @@ idc_yearly_update_effect = {
 }
 
 ##################################################
-# Phases (plan 4.5)
+# Phases
 ##################################################
 
 # Situation scope (phase on_start)
@@ -824,7 +824,7 @@ idc_phase_check_effect = {
 }
 
 ##################################################
-# Member succession (plan 4.3)
+# Member succession
 ##################################################
 
 # Character scope = dying character (on_death)

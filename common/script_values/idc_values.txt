@@ -14,7 +14,7 @@
 ##################################################
 
 ##################################################
-# Standing (plan 4.7) - character scope. Never stored.
+# Standing
 ##################################################
 idc_standing_value = {
 	value = 1
@@ -183,7 +183,7 @@ idc_bloc_share_separatist_value = {
 	divide = idc_total_standing_value
 }
 
-# Number of blocs holding at least 20% of the Standing (phase check, plan 4.5)
+# Number of blocs holding at least 20% of the Standing
 idc_significant_bloc_count_value = {
 	value = 0
 	if = {
@@ -209,7 +209,7 @@ idc_significant_bloc_count_value = {
 }
 
 ##################################################
-# Drift (plan 4.4) - confederation scope, monthly
+# Drift - confederation scope, monthly
 ##################################################
 idc_centralization_monthly_change_value = {
 	value = -0.1
@@ -333,7 +333,7 @@ idc_cohesion_monthly_change_value = {
 }
 
 ##################################################
-# Stance scores (plan 4.6) - character scope
+# Stance scores - character scope
 # Needs scope:idc_conf, optionally scope:idc_leader and scope:idc_avg_mil
 ##################################################
 idc_stance_score_confederalist_value = {
@@ -544,7 +544,7 @@ idc_current_stance_score_value = {
 }
 
 ##################################################
-# Elections (plan 4.7)
+# Elections
 ##################################################
 # Voter scope, scope:idc_candidate
 idc_vote_score_value = {

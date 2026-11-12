@@ -1,5 +1,5 @@
 ﻿##################################################
-# Indepth Confederation - military domination (plan 4.9)
+# Indepth Confederation - military domination
 # 0001 The Ambitious Commander, 0002 The Refusal to Obey, 0003 The Armed Assembly (pulse)
 # 0100 the ultimatum: member's answer
 # 0101 a member asks the issuer for terms

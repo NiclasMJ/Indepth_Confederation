@@ -28,7 +28,8 @@ idc_start_regime_clock_effect = {
 			value = yes
 			years = 10
 		}
-		# A year to consolidate before vassals can rise or plot (idc_regime_consolidated_trigger)
+		# Three years to consolidate before vassals can rise or plot (idc_regime_consolidated_trigger)
+		# Else it is too difficult for a newly mented kingdom to even have a chance
 		set_variable = {
 			name = idc_regime_grace
 			value = yes

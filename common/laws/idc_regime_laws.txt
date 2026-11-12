@@ -1,5 +1,5 @@
 ﻿##################################################
-# Indepth Confederation - Regime laws (plan 9.2)
+# Indepth Confederation - Regime laws
 # Only shown for a ruler who became dictator through the War for
 # Supremacy (var:idc_regime_holder). While the realm is unproven the regime can
 # change once a year (var:idc_regime_lock); once legitimized it is permanent.

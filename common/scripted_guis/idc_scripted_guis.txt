@@ -1,5 +1,5 @@
 ﻿##################################################
-# Indepth Confederation - scripted GUIs (plan 6.3/6.4)
+# Indepth Confederation - scripted GUIs
 # Visibility checks only - no gameplay runs from the GUI.
 # Root = the player. Saved scopes:
 #   idc_gui_conf   = the confederation shown in the window

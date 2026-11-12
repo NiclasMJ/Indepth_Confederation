@@ -1,9 +1,6 @@
 ﻿##################################################
 # Indepth Confederation - Overthrow (coup against an unproven regime)
-# Modelled on vanilla coup_ceremonial_liege. A direct vassal plots to topple a
-# liege whose realm is not yet legitimized. Launched through the vanilla
-# scheme preparation screen (scheme_critical_moments.0002), resolved in
-# idc_regime.0060 - 0062. Success: the realm collapses.
+# Modelled on vanilla coup_ceremonial_liege.
 ##################################################
 
 idc_overthrow = {

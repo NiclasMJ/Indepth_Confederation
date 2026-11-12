@@ -1,5 +1,5 @@
 ﻿##################################################
-# Indepth Confederation - leadership elections (plan 4.7)
+# Indepth Confederation - leadership elections
 # 0001 an election is called: stand, back a candidate or abstain
 # 0010 result
 ##################################################

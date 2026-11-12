@@ -1,5 +1,5 @@
 ﻿##################################################
-# Indepth Confederation - dissolution (plan 4.11)
+# Indepth Confederation - dissolution
 # 0001 The First Secession, 0002 The Collapse of Trust (pulse)
 # 0100 peaceful dissolution
 # 0110 the separatists won, 0111 the loyalists won

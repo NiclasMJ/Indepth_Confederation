@@ -1,5 +1,5 @@
 ﻿##################################################
-# Indepth Confederation - decisions (plan section 5)
+# Indepth Confederation - decisions
 # Founding and inviting are character interactions (a confederation
 # needs two members from day one), see idc_interactions.txt.
 ##################################################
@@ -247,7 +247,7 @@ idc_defend_rights_decision = {
 }
 
 ##################################################
-# Leadership (plan 4.7)
+# Leadership
 ##################################################
 
 idc_stand_for_leadership_decision = {
@@ -373,7 +373,7 @@ idc_no_confidence_decision = {
 }
 
 ##################################################
-# Assembly and reforms (plan 4.12)
+# Assembly and reforms
 ##################################################
 
 idc_call_assembly_decision = {
@@ -559,7 +559,7 @@ idc_declare_ambition_decision = {
 }
 
 ##################################################
-# Unification (plan 4.8)
+# Unification
 ##################################################
 
 # Unifier route
@@ -661,7 +661,7 @@ idc_proclaim_constitution_decision = {
 }
 
 ##################################################
-# Domination (plan 4.9)
+# Domination
 ##################################################
 
 idc_gather_supporters_decision = {
@@ -806,7 +806,7 @@ idc_issue_ultimatum_decision = {
 }
 
 ##################################################
-# Dissolution (plan 4.11)
+# Dissolution
 ##################################################
 
 idc_propose_dissolution_decision = {

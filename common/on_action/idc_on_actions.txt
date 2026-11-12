@@ -1,7 +1,5 @@
 ﻿##################################################
 # Indepth Confederation - on_actions
-# Vanilla on_actions are only extended through `on_actions = { ... }`,
-# so nothing in vanilla is overwritten.
 ##################################################
 
 on_death = {

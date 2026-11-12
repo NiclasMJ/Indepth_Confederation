@@ -123,7 +123,7 @@ idc_mandate.0002 = {
 	}
 }
 
-# Declare an ambition (plan section 5)
+# Declare an ambition
 idc_mandate.0010 = {
 	type = character_event
 	title = idc_mandate.0010.t
@@ -264,7 +264,7 @@ idc_mandate.0012 = {
 }
 
 ##################################################
-# Founding Assembly (plan 4.8)
+# Founding Assembly
 ##################################################
 
 # Choose the constitution and the crown. root = crown candidate

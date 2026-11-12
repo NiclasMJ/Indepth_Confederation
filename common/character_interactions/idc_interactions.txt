@@ -263,7 +263,7 @@ idc_invite_to_confederation_interaction = {
 }
 
 ##################################################
-# Elections (plan 4.7)
+# Elections
 ##################################################
 
 # The actor declares support for a candidate
@@ -374,7 +374,7 @@ idc_pressure_vote_interaction = {
 	ai_will_do = { base = 100 }
 }
 
-# Promise a member a right in the coming realm (plan 4.8 concessions)
+# Promise a member a right in the coming realm
 idc_offer_concession_interaction = {
 	category = interaction_category_diplomacy
 	icon = offer_confederation_interaction
@@ -648,7 +648,7 @@ idc_demand_contribution_interaction = {
 }
 
 ##################################################
-# Foreign protection (plan 4.10)
+# Foreign protection
 ##################################################
 idc_seek_protection_interaction = {
 	category = interaction_category_diplomacy
@@ -717,7 +717,7 @@ idc_seek_protection_interaction = {
 
 # Declares idc_member_feud_cb on a fellow member. Members cannot declare war
 # on each other through the normal war screen (engine rule), so this is the
-# only way in. Lawful while the Right of War is protected, a violation after.
+# only way in. Lawful while the Right of War is protected, a violation without.
 idc_settle_by_arms_interaction = {
 	category = interaction_category_hostile
 	icon = declare_war_interaction

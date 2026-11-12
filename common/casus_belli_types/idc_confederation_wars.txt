@@ -1,7 +1,7 @@
 ﻿##################################################
 # Indepth Confederation - wars
-# idc_war_for_supremacy_cb  - script only (ultimatum, plan 4.9)
-# idc_separatist_war_cb     - script only (violent dissolution, plan 4.11)
+# idc_war_for_supremacy_cb  - script only (ultimatum)
+# idc_separatist_war_cb     - script only (violent dissolution, plan)
 # idc_founding_claim_cb     - declarable: founding monarch vs members who refused the crown
 # idc_restore_union_cb      - declarable: leader vs member who seceded without the right to
 # idc_member_feud_cb        - script only: a private war between two members (idc_settle_by_arms_interaction)
@@ -434,11 +434,6 @@ idc_restore_union_cb = {
 }
 
 # A private war between two members, declared with idc_settle_by_arms_interaction.
-# Script only (members cannot declare war on each other through the normal UI).
-# Nobody else may take part: idc_on_war_started_effect and
-# idc_on_join_war_as_secondary remove every secondary participant.
-# Domination, catalysts and the Right of War are handled by the generic
-# member-war hooks in idc_politics_effects.txt.
 idc_member_feud_cb = {
 	icon = humiliation_cb
 	group = event

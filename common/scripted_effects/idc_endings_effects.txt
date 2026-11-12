@@ -1,7 +1,7 @@
 ﻿##################################################
 # Indepth Confederation - endings
-# Founding Assembly (plan 4.8), Ultimatum and War for Supremacy (4.9),
-# foreign protection and hegemony (4.10), dissolution (4.11).
+# Founding Assembly, Ultimatum and War for Supremacy,
+# foreign protection and hegemony, dissolution.
 ##################################################
 
 ##################################################
@@ -277,7 +277,7 @@ idc_proclaim_realm_effect = {
 		}
 	}
 
-	# Privileges for those who recognised the crown (plan 9.1 concessions)
+	# Privileges for those who recognised the crown (concessions)
 	every_in_list = {
 		list = idc_new_vassals
 		if = {
@@ -345,7 +345,7 @@ idc_proclaim_realm_effect = {
 }
 
 ##################################################
-# Ultimatum and War for Supremacy (plan 4.9)
+# Ultimatum and War for Supremacy
 ##################################################
 
 # Character scope = issuer
@@ -599,7 +599,7 @@ idc_establish_dictatorship_effect = {
 }
 
 ##################################################
-# Foreign protection and hegemony (plan 4.10)
+# Foreign protection and hegemony
 ##################################################
 
 # Character scope = member asking for protection. PROTECTOR = outsider
@@ -662,7 +662,7 @@ idc_hegemony_yearly_effect = {
 }
 
 ##################################################
-# Dissolution (plan 4.11)
+# Dissolution
 ##################################################
 
 # Confederation scope
@@ -733,7 +733,7 @@ idc_raise_separatist_banner_effect = {
 }
 
 # Character scope = member leaving. Secession while the right is protected
-# is peaceful, otherwise it is a violation (plan 4.11, 4.13)
+# is peaceful, otherwise it is a violation
 idc_secede_effect = {
 	save_scope_as = idc_seceder
 	confederation = {

@@ -5,7 +5,7 @@
 # government. Every instance owns exactly one `idc_confederation_fate`
 # situation (see common/situation/situations/idc_confederation_fate.txt).
 #
-# Confederation variables (always initialised, the GUI reads them):
+# Confederation variables (read by the GUI):
 #   idc_political         = yes          (marks our type)
 #   idc_situation         = <situation>
 #   idc_leader            = <character>
@@ -22,7 +22,7 @@
 idc_political_confederation = {
 	house_based_confederation = no
 
-	# Dissolves when fewer than two independent members remain (forced dissolution, plan 4.11)
+	# Dissolves when fewer than two independent members remain (forced dissolution)
 	is_valid_confederation = {
 		any_confederation_member = {
 			is_independent_ruler = yes
@@ -34,7 +34,7 @@ idc_political_confederation = {
 		idc_on_confederation_destroyed_effect = yes
 	}
 
-	# Native cohesion drift (plan 4.4)
+	# Native cohesion drift
 	cohesion_base_change_monthly = {
 		value = idc_cohesion_monthly_change_value
 	}

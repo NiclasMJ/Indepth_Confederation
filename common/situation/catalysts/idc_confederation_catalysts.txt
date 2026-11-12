@@ -1,5 +1,5 @@
 ﻿##################################################
-# Indepth Confederation - catalysts (plan 4.5)
+# Indepth Confederation - catalysts
 # Fired with trigger_situation_catalyst = { catalyst = X character = Y }
 # Y must be a participant of the confederation's situation.
 ##################################################

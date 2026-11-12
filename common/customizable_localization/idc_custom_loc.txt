@@ -2,7 +2,7 @@
 # Indepth Confederation - customizable localization
 ##################################################
 
-# Title of the confederation leader (plan 3 #12). Character = the leader.
+# Title of the confederation leader. Character = the leader.
 IdcLeaderTitle = {
 	type = character
 

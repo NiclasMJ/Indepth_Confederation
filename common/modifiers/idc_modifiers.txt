@@ -2,7 +2,7 @@
 # Indepth Confederation - character modifiers
 ##################################################
 
-# Leader of a political confederation (plan 4.7)
+# Leader of a political confederation
 idc_confed_leader_modifier = {
 	icon = diplomacy_positive
 	diplomacy = 1
@@ -18,7 +18,7 @@ idc_recognized_protector_modifier = {
 	diplomacy = 1
 }
 
-# Gather Military Supporters (plan 4.9)
+# Gather Military Supporters 
 idc_military_supporters_modifier = {
 	icon = martial_positive
 	levy_size = 0.1
@@ -26,7 +26,7 @@ idc_military_supporters_modifier = {
 	fellow_confederation_member_opinion = -10
 }
 
-# Legitimate unification (plan 4.8)
+# Legitimate unification
 idc_founding_monarch_modifier = {
 	icon = prestige_positive
 	vassal_opinion = 15
@@ -40,7 +40,7 @@ idc_founding_member_privileges_modifier = {
 	domain_tax_mult = 0.05
 }
 
-# Military unification (plan 4.9)
+# Military unification
 idc_dictator_modifier = {
 	icon = martial_positive
 	dread_baseline_add = 15
@@ -54,7 +54,7 @@ idc_dictatorship_unstable_modifier = {
 	monthly_legitimacy_add = -0.5
 }
 
-# Dissolution (plan 4.11)
+# Dissolution
 idc_peaceful_dissolution_modifier = {
 	icon = social_positive
 	monthly_prestige = 0.5

@@ -7,8 +7,6 @@
 #   REGION    geographical region the ruler's capital must lie in
 #   MIN_TIER  lowest primary tier that counts as a "ruler" (tier_county, tier_duchy, tier_kingdom)
 #
-# Rulers who are vassals are made independent first (their own vassals stay
-# with them). Rulers already in another confederation leave it.
 # If the player is one of them, the player founds the confederation.
 ##################################################
 

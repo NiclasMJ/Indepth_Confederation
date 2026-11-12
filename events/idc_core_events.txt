@@ -1,6 +1,6 @@
 ﻿##################################################
 # Indepth Confederation - core events
-# 0001 founder picks the starting constitution (plan section 19)
+# 0001 founder picks the starting constitution
 # 0002 member joined, 0003 member left
 # 0010 choose political stance
 # 0050 phase changed

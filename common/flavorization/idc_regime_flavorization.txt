@@ -1,8 +1,7 @@
 ﻿##################################################
 # Indepth Confederation - dictator titles by regime law
 # The regime laws set a character flag (idc_set_regime_title_effect) that
-# picks the title. Only the dictator personally (not vassals, not the spouse).
-# Priority is above every AGOT title holder entry (max ~300).
+# picks the title.
 ##################################################
 
 idc_regime_despot_male = {

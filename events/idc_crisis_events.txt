@@ -1,5 +1,5 @@
 ﻿##################################################
-# Indepth Confederation - crises (concept section 14) and treasury
+# Indepth Confederation - crises and treasury
 # 0001 Succession Crisis: the leader is dead
 # 0002 Foreign Crisis: an outsider attacks a member
 # 0003 Economic Crisis: a member does not pay

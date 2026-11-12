@@ -1,7 +1,7 @@
 ﻿##################################################
 # Indepth Confederation - politics effects
-# Leader (plan 4.7), elections, yes/no votes, reforms and institutions
-# (4.12), treasury, wars between members and external threats (4.13).
+# Leader, elections, yes/no votes, reforms and institutions
+# treasury, wars between members and external threats.
 ##################################################
 
 ##################################################
@@ -56,7 +56,7 @@ idc_set_leader_effect = {
 }
 
 ##################################################
-# Elections (plan 4.7)
+# Elections
 ##################################################
 
 # Character scope: the character stands for leadership
@@ -394,7 +394,7 @@ idc_close_election_effect = {
 		limit = { exists = local_var:idc_best_cand }
 		local_var:idc_best_cand = { save_scope_as = idc_election_winner }
 		idc_set_leader_effect = { LEADER = scope:idc_election_winner }
-		# Contested result (plan 4.7: losers with 30% or more)
+		# Contested result (losers with 30% or more)
 		if = {
 			limit = {
 				local_var:idc_second_support >= {
@@ -727,7 +727,7 @@ idc_form_alliances_effect = {
 }
 
 ##################################################
-# Treasury (plan 4.12)
+# Treasury
 ##################################################
 
 # Confederation scope, monthly
@@ -789,7 +789,7 @@ idc_change_treasury_effect = {
 }
 
 ##################################################
-# Wars (plan 4.13)
+# Wars
 ##################################################
 
 # on_war_started: scope:attacker, scope:defender, scope:war
@@ -920,7 +920,7 @@ idc_on_war_ended_effect = {
 			scope:idc_loser = { idc_is_political_member_trigger = yes }
 			scope:idc_winner.confederation = scope:idc_loser.confederation
 		}
-		# Domination is earned, not owned (plan 4.9)
+		# Domination is earned, not owned
 		scope:idc_winner = {
 			if = {
 				limit = { var:idc_ambition ?= flag:supremacy }
